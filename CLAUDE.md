@@ -29,7 +29,7 @@ npm run map            # refresh docs/CODE_MAP.md after adding or renaming top-l
 | Tests, screenshots, writing a new check | `docs/TESTING.md` |
 | What was asked for, what is unfinished | `docs/STATUS.md` |
 
-`docs/reference/` holds the owner's reference photos and pictures of the game now (`now-*.jpg`).
+`docs/reference/` holds the owner's reference photos and pictures of the game now (`now-*.jpg`). It exists **only on the owner's Mac**. It is in `.gitignore`: never commit it, because the repository is public.
 
 ## Rules that break the game when ignored
 
@@ -54,6 +54,15 @@ Metres, metres per second, radians. `g.vs` is in **feet per minute**. The HUD sh
 - New airports, aircraft and modes must match the quality of the existing ones and use the same landing physics.
 - Liveries and airlines are **invented**. Do not copy real airline logos or paint schemes (Qantas, Lufthansa and so on); this came up before.
 - Plain, short explanations in simple words.
+
+## Publishing: the repository and the site are public
+
+- A push to `main` puts the game online: `.github/workflows/publish.yml` runs `npm run build` and publishes the result with GitHub Pages. If the build fails, the old version stays online.
+- After you finish **and test** a change the owner asked for, commit it and push it to `main`. The owner has approved these pushes, so do not ask again.
+- **Never push unfinished or failing work.** Do not force-push or change settings on GitHub without asking.
+- Before each commit, check that nothing private goes in: emails, passwords, keys, personal folder paths, `docs/reference/`.
+- Commit with the owner's GitHub noreply address, which is set in this repository's git config (`git config user.email`). Never use another email.
+- After a push, check that the publish run succeeded.
 
 ## Before you say it is done
 

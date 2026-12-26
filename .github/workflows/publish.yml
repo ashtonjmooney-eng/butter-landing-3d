@@ -1,0 +1,51 @@
+# Builds the game on every push to main and puts it online with GitHub Pages.
+# The deploy job runs only when the build job succeeds, so a failed build leaves the old version online.
+name: Publish the game
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch: # adds a "Run workflow" button on the Actions page
+
+permissions:
+  contents: read
+
+# one at a time, and never stop a publish half way
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - name: Build
+        run: |
+          rm -rf dist
+          npm run build
+      - name: Make the site
+        run: |
+          mkdir site
+          cp dist/butter_landing_3d_v2.html site/index.html
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: site
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - id: deploy
+        uses: actions/deploy-pages@v5

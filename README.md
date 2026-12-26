@@ -11,7 +11,7 @@ Land airliners as softly as you can, fly between four airports, or take Concorde
 | | |
 |---|---|
 | `CLAUDE.md` | loaded by Claude Code at the start of every session |
-| `docs/` | how the game works, recipes, tests, status, reference pictures |
+| `docs/` | how the game works, recipes, tests, status |
 | `src/` | the game: `index.html`, `js/`, `styles/`, `assets/` |
 | `dist/` | the finished game, made by the build |
 | `app/` | the Mac app: its window, updater and icon |

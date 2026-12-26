@@ -14,6 +14,10 @@
 
 The build parses each script on its own (so a syntax error names its file and line), then the joined script (so duplicate names are caught).
 
+## The website
+
+`.github/workflows/publish.yml` builds the game on every push to `main` and publishes it as the `index.html` of the GitHub Pages site. It builds from `src/`, not from the `dist/` in the repository.
+
 ## The Mac app
 
 `/Applications/Butter Landing 3D.app` is Electron (its own Chromium) plus `app/main.mjs`. `tools/mac-app.mjs` puts it together; `Install App.command` runs that on a double-click.

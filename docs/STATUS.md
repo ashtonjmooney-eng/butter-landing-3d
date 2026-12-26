@@ -11,6 +11,7 @@
 7. Rebuilt Airbus and Boeing cockpits: realistic, 4K panels, normal-size windows.
 8. This project hand-off.
 9. A Mac app in Applications that does not use the installed Chrome and updates itself when the source changes.
+10. A public website on GitHub Pages that updates on every push to `main`.
 
 Real airline liveries (Qantas, Lufthansa, Midwest) were requested once and not made, because those are protected designs. The game uses invented airlines.
 

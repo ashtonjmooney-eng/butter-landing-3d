@@ -2,3 +2,5 @@ node_modules/
 tests/out/
 .DS_Store
 .app-cache/
+# reference photos stay on the owner's Mac: this repository is public
+docs/reference/
