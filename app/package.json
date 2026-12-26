@@ -1,0 +1,8 @@
+{
+  "name": "butter-landing-3d-app",
+  "productName": "Butter Landing 3D",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "main": "main.mjs"
+}

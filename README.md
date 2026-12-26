@@ -2,9 +2,9 @@
 
 Land airliners as softly as you can, fly between four airports, or take Concorde to Mach 2.
 
-**Play:** open `dist/butter_landing_3d_v2.html` in Chrome.
+**Play:** open **Butter Landing 3D** in Applications. To install it, double-click `Install App.command` (Macs with Apple silicon). Or open `dist/butter_landing_3d_v2.html` in Chrome.
 
-**Change it:** edit `src/`, run `npm run build`, refresh the browser. Needs Node 20 or newer; no install is needed to build.
+**Change it:** edit `src/`. The Mac app rebuilds and reloads by itself, during a flight only once you are back at the menu. For the browser, run `npm run build` and refresh. Needs Node 20 or newer; no install is needed to build.
 
 **Work on it with Claude Code:** open this folder, run `claude`, and paste the text from `START_PROMPT.md`.
 
@@ -14,4 +14,5 @@ Land airliners as softly as you can, fly between four airports, or take Concorde
 | `docs/` | how the game works, recipes, tests, status, reference pictures |
 | `src/` | the game: `index.html`, `js/`, `styles/`, `assets/` |
 | `dist/` | the finished game, made by the build |
+| `app/` | the Mac app: its window, updater and icon |
 | `tests/` | automatic checks and screenshots |

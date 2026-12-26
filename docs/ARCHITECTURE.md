@@ -14,6 +14,17 @@
 
 The build parses each script on its own (so a syntax error names its file and line), then the joined script (so duplicate names are caught).
 
+## The Mac app
+
+`/Applications/Butter Landing 3D.app` is Electron (its own Chromium) plus `app/main.mjs`. `tools/mac-app.mjs` puts it together; `Install App.command` runs that on a double-click.
+
+- It looks at `build.mjs`, `src/` and `vendor/` every 1.5 s. When files have changed and settled, it runs the project's `build.mjs` and loads the result. No separate Node is needed for this.
+- It waits while `mode` is not `'title'`, or `#load` or `#settings` is open. It reads those names from the page, so renaming them means changing `busy()` in `app/main.mjs`.
+- A build that fails, or a game that leaves its `#load` screen up, is refused. The last good one stays, and is saved for when the project folder is missing.
+- The window title says when an update waits or fails. Cmd+R loads the newest version at once.
+- All network access is blocked.
+- Changes to `app/`, a moved project folder or a new Electron version need `npm run app` again.
+
 ## Folders of `src/js`
 
 | Folder | Numbers | What is in it |

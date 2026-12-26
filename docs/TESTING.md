@@ -44,6 +44,10 @@ await open(async T => {
 | crash | pass: sea, hill, gear-up runway |
 | trips | pass: all 4 flights arrive, 152 to 225 ft/min |
 
+## The Mac app
+
+`npm run test:app` tests the app in `/Applications`, so run `npm run app` first. It needs no Playwright. It works on a throwaway copy of the project with its own settings, shows no window (`--quiet`), and takes under a minute.
+
 ## Not tested
 
 - Frame rate on a real graphics card.

@@ -13,6 +13,8 @@ npm run test:concorde  # takeoff, climb to Mach 2, sonic boom, engines, cockpit 
 npm run test:trips     # slow: a robot pilot flies 4 complete free flights
 npm run test:crash     # sea, hill and belly-landing crashes
 npm run shots -- cockpit-a320 menu   # screenshots into tests/out/ (no names = every scene)
+npm run app            # make the Mac app and put it in /Applications (first time, or after changing app/)
+npm run test:app       # the installed Mac app: updates itself, waits during flights, survives bad source
 npm run map            # refresh docs/CODE_MAP.md after adding or renaming top-level code
 ```
 
@@ -32,7 +34,7 @@ npm run map            # refresh docs/CODE_MAP.md after adding or renaming top-l
 ## Rules that break the game when ignored
 
 1. **All files in `src/js` share one script scope.** There is no import or export. The number in a file name is its load order, and it must be unique. A top-level `const` cannot be used at load time by a lower-numbered file. Functions called later can use anything.
-2. **Never edit `dist/`.** Edit `src/`, then build.
+2. **Never edit `dist/`.** Edit `src/`, then build. The Mac app watches `src/` and may build at the same time; that is harmless.
 3. **Names are short and global** (`g` state, `cfg` settings, `T` three.js, `V3`, `M()` material, `U` uniforms). Grep for a name before you declare it at the top level; the build fails on a duplicate.
 4. **Everything visible in flight must be a function of the state `g` and the time.** That is how replay rewinds. Do not keep hidden per-frame state in models or particles. A new `g` value that is seen or heard goes in `newG()` **and** `FIELDS`; if it jumps instead of sliding, add it to `STEPF` too (`src/js/sim/51-state.js`).
 5. **No network.** No CDN, web fonts or remote files. Images and voices in `src/assets` are embedded by the build.

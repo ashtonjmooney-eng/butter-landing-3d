@@ -10,6 +10,7 @@
 6. Ten more airliner liveries, and Concorde: droop nose, four separate engines with reheat, heat haze, Mach 2.04 design speed, 55,000 to 60,000 ft, fuel and temperatures, cabin, sonic boom, tilting main gear, its own liveries and cockpit.
 7. Rebuilt Airbus and Boeing cockpits: realistic, 4K panels, normal-size windows.
 8. This project hand-off.
+9. A Mac app in Applications that does not use the installed Chrome and updates itself when the source changes.
 
 Real airline liveries (Qantas, Lufthansa, Midwest) were requested once and not made, because those are protected designs. The game uses invented airlines.
 
