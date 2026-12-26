@@ -1,0 +1,46 @@
+# Recipes
+
+## Add an airliner livery
+
+1. Add an entry with `LIV.push({...})` in `aircraft/12-liveries-more.js`: `n` menu name, `t` title on the fuselage, `base` `belly` `eng` `ring` `tip` `tc` `fin` colours, `font`, `ls` letter spacing, `reg` registration.
+2. Add `art.<n>` for the fuselage and `finArt.<n>` for the fin. They draw in unit space: `x` 0 nose to 1 tail, `y` 0 top to 1 bottom.
+3. **Add it at the end of the list.** The saved setting is an index, so inserting in the middle changes everyone's choice. Indexes 15 to 19 are Concorde only (`sst: 1`), so airliner liveries added now start at 20.
+4. Airlines must be invented.
+
+Concorde liveries need `sst: 1`; their paint is drawn in `concTex()` in `concorde/20-model.js`.
+
+## Add an aircraft
+
+1. A new object in `SPEC` (`aircraft/10-specs.js`) with the same keys as the others, and handling in `HV`. The index in `SPEC` is `cfg.type`. Concorde is index 3 (added by `SPEC.push(CS)`), and code tests `cfg.type == '3'` and `plane.type`, so add new ones after it.
+2. `buildPlane()` builds from the numbers. A very different shape needs its own builder, as `buildConc()` is.
+3. The menu entry in `ui/80-interface.js`, a cockpit in `jetDeck()`, and a parked version in `parkKinds`.
+4. Add it to `tests/smoke.mjs`.
+
+## Change a cockpit
+
+- Panels are drawn in **millimetres** with `Pnl(parent, W, H, position, rotation, colour)` from `cockpit/60-kit.js`. It paints colour, back-light and bump canvases together, and places solid parts on top.
+- Tools on a panel: `t` text, `sec` framed section, `key`, `kor` lit push button, `knob`, `tog` toggle, `guard`, `scr` display with bezel, `line`, `screw`. Finish with `done()`.
+- Live displays are in `cockpit/61-displays.js`: `dPFD`, `dND`, `dEW` (engines), `dSD` (systems). `b7` selects the Boeing drawing style.
+- Both jets come from `jetDeck(b7, name)`. Concorde is `concDeck()`.
+- Clickable controls: hit boxes in `userData.hit` with a `tip`. Keep the boxes thin and apart; overlapping boxes once made a click land on the wrong switch.
+- Keep the windows at real size. Compare with `docs/reference/a320-cockpit.jpg` and `a350-cockpit.jpg`.
+
+## Add an airport
+
+1. A site in `SITES` (`world/40-sites-and-coasts.js`): code, name, runway length, world position `x z`, turn `ro`, height `y`, runway numbers.
+2. A height function in `siteH`, a builder in `buildMap`, options in `apOpt`. Copy the island (`world/41-...`) as the model.
+3. The runway sits at local `z=-1500` toward `-z` at `y=0`. Keep `maxH()` clear so nothing stands in the approach.
+4. A menu card in `src/index.html` with a real picture of the place taken in the game, saved in `src/assets/maps/`.
+5. Add it at the end of `SITES`: `g.fr` depends on the order. Then extend `tests/trips.mjs`.
+
+## Add a setting
+
+Default in `cfg` (`sim/51-state.js`), a control with `data-k="name"` (see how others are listed in `ui/80-interface.js`), and an action in `applyCfg()` if it must take effect at once.
+
+## Add a key
+
+One line in `ACT` (`ui/81-key-bindings.js`). It then appears in Settings and can be rebound. Handle its id where the others are handled.
+
+## Voice clips
+
+`src/assets/voices/{captain,officer,british}/<clip>.mp3`. An underscore in a file name is a space in the code: `pull_up.mp3` is `say('pull up')`. All three voices need the same 18 clips. They were made with the open Piper voices `en_US-norman-medium`, `en_US-john-medium` and `en_GB-cori-high`.

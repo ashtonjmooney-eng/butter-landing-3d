@@ -1,0 +1,26 @@
+// Screenshots to look at with your own eyes. Usage:
+//   node tests/shots.mjs                      every scene
+//   node tests/shots.mjs cockpit-a320 menu    only those
+import { open } from './lib/harness.mjs';
+const deck = t => ({ mode: 'sim', type: t, map: 'city', js: "cfg.seat='c';setView('Cockpit');reset();for(let i=0;i<240;i++)step(1/60)" });
+const chase = map => ({ mode: 'sim', type: 2, map, js: "setView('Chase');reset();for(let i=0;i<300;i++)step(1/60)" });
+const SCENES = {
+  'menu': { js: "setMode('sim');demo.st=3" },
+  'menu-free': { js: "setMode('free');demo.st=3" },
+  'cockpit-a330': deck(0), 'cockpit-777': deck(1), 'cockpit-a320': deck(2), 'cockpit-concorde': deck(3),
+  'map-city': chase('city'), 'map-valley': chase('valley'), 'map-island': chase('island'), 'map-bay': chase('bay'),
+  'gear-cam': { mode: 'sim', type: 0, map: 'city', js: "setView('Gear cam');reset();for(let i=0;i<300;i++)step(1/60)" },
+  'concorde-reheat': { mode: 'free', type: 3, js: "cfg.cst='rwy';setView('Chase');reset();setThrust(2);for(let i=0;i<1200;i++)step(1/60)" },
+  'concorde-mach2': { mode: 'free', type: 3, js: "cfg.cst='m2';setView('Side');reset();for(let i=0;i<180;i++)step(1/60)" },
+  'concorde-cabin': { mode: 'free', type: 3, js: "cfg.cst='m2';setView('Cabin');reset();for(let i=0;i<60;i++)step(1/60)" }
+};
+const want = process.argv.slice(2);
+const bad = want.filter(n => !SCENES[n]);
+if (bad.length) { console.error('unknown scene: ' + bad.join(', ') + '\nscenes: ' + Object.keys(SCENES).join(', ')); process.exit(1); }
+for (const [name, s] of Object.entries(SCENES)) {
+  if (want.length && !want.includes(name)) continue;
+  await open(async T => {
+    if (s.mode) await T.start(s.mode, s.type, s.map);
+    await T.shot(name, s.js);
+  }, { w: 1440, h: 810 });
+}

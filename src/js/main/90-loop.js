@@ -1,0 +1,205 @@
+// ---------- main loop ----------
+let last = performance.now(),
+  slow = 1;
+function frame(now) {
+  requestAnimationFrame(frame);
+  tick(Math.min(now - last, 60) / 1000, now);
+  const real = now - last;
+  last = now;
+  adapt(real, mode != 'replay' && !(mode == 'fly' && g && g.phase == 'air' && g.last < 120));
+}
+function tick(rdt, now) {
+  let s = null,
+    on = false,
+    T0 = 0;
+  U.uT.value += paused ? 0 : rdt;
+  if (mode == 'title') {
+    if (!demo) return;
+    demoStep(rdt);
+    T0 = demo.t;
+    particles(-1);
+    junkM[0].visible = junkM[1].visible = false;
+    markG.setDrawRange(0, 0);
+    markV = -1;
+    markR = null;
+  } else {
+    if (!plane) return;
+    let dt = rdt;
+    if (mode == 'replay') {
+      if (rp.play) {
+        rp.t += rdt * rp.sp * rp.dir;
+        if (rp.t >= rp.b) {
+          rp.t = rp.b;
+          rp.play = false;
+        }
+        if (rp.t <= rp.a) {
+          rp.t = rp.a;
+          rp.play = false;
+        }
+      }
+      if (rp.play && rp.dir > 0 && rp.sp >= 0.5)
+        events.forEach(e => {
+          if (e.t > rp.last && e.t <= rp.t) onEvent(e);
+        });
+      dt = Math.abs(rp.t - rp.last);
+      rp.last = rp.t;
+      s = sample(rp.t);
+      on = rp.play && rp.dir > 0;
+      T0 = rp.t;
+      $('rBar').value = ((rp.t - rp.a) / (rp.b - rp.a)) * 1000;
+      $('rBar').style.setProperty('--f', ((rp.t - rp.a) / (rp.b - rp.a)) * 100 + '%');
+      $('rTm').textContent = (rp.t - rp.a).toFixed(1) + ' / ' + (rp.b - rp.a).toFixed(1) + ' s';
+      $('rPlay').textContent = rp.play && rp.dir > 0 ? '❚❚' : '▶';
+      $('rBack').classList.toggle('on', rp.play && rp.dir < 0);
+    } else {
+      if (!paused) {
+        const cr = g.phase == 'crash' ? simT - g.crT : 9;
+        slow = cr < 0.75 ? 0.45 : cr < 1.3 ? lerp(0.45, 1, (cr - 0.75) / 0.55) : 1;
+        if (tx > 1 && (g.phase != 'air' || g.agl < 1800)) txSet(1);
+        dt = rdt * slow * tx;
+        let n = dt;
+        while (n > 1e-5) {
+          const q = Math.min(n, 1 / 60);
+          if (!g.done || (g.phase == 'crash' && simT - g.crT < 16)) step(q);
+          else {
+            simT += 0;
+          }
+          n -= q;
+        }
+      } else dt = 0;
+      s = { ...g, t: simT };
+      if (crash) s.pose = crash.pose;
+      if (mode == 'fly' && !g) return;
+      T0 = simT;
+      on = !paused;
+    }
+    applyFrame(s);
+    siteLod(s);
+    const v = s.crashed && !['Side', 'Runway'].includes(view) ? 'Chase' : view,
+      cp = v == 'Cockpit',
+      cb = v == 'Cabin';
+    plane.hideNose = cp || cb;
+    plane.cabin = cb;
+    posePlane(plane, s);
+    if (plane.C) for (const n of ['mid', 'aft', 'fin']) plane.P[n].visible = !cb;
+    highSky(s);
+    applyDents(plane, s.t);
+    if (felled.length) fellAt(s.t);
+    showJunk(s.t);
+    showMarks(s.t);
+    cfgHud(s);
+    cameraStep(s, plane, view, mode == 'replay' && !rp.play ? 0.1 : dt, rdt);
+    if (cb) plane.P.gearN.visible = false;
+    {
+      const q = new V3(s.x, freeOn ? s.h + plane.S.yc * 0.6 : Math.max(rough() ? -60 : 2, s.h + plane.S.yc * 0.6), 0).applyMatrix4(_K);
+      focus(q.x, q.y, q.z, s.d, plane.S.L);
+    }
+    particles(s.t);
+    if (cp || cb) {
+      const D = cb ? cabinDeck() : plane.S.conc ? concDeck() : jetDeck(plane.S.id == 'B777', plane.S.id),
+        u = D.userData,
+        n = U.uNight.value,
+        q = seatOf(),
+        f = deckSc !== D;
+      if (f) u.fresh = 1;
+      deckSc = D;
+      D.environment = deckEnv(n);
+      u.l.intensity = lerp(4.4, 0.05, n);
+      u.l.color.copy(sun.color);
+      u.hm.intensity = lerp(2.0, 0.1, n);
+      u.dome.intensity = lerp(0.9, 0.55, n);
+      u.fl.intensity = lerp(0.55, 0.5, n);
+      u.scr.forEach(m => m.color.setScalar(lerp(1.25, 0.85, n)));
+      u.pn.forEach(m => (m.emissiveIntensity = lerp(0.22, 0.95, n)));
+      u.tick(s, n, f);
+      dCam.fov = cam.fov;
+      dCam.far = cb ? 17 : 12;
+      dCam.aspect = cam.aspect;
+      dCam.updateProjectionMatrix();
+      deckCam = dCam;
+      dCam.position.set(q.x, q.y, q.z);
+      dCam.rotation.set(q.p + lookS.p, lookS.yaw, 0);
+    } else deckSc = null;
+    finalM.uniforms.red.value = cfg.red ? s.red : 0;
+    finalM.uniforms.fade.value = 0;
+    spot.intensity = (spot.userData.n || 0) > 0.35 && !s.crashed ? 900 : 0;
+    spot.position.set(s.x, s.h + 2.5, -plane.S.L * 0.2);
+    spot.target.position.set(s.x, s.h - 14 * Math.min(1, s.h / 14 + 0.3), -120);
+    if (freeOn) {
+      const y = s.yaw,
+        c = Math.cos(y),
+        n = Math.sin(y),
+        L = plane.S.L * 0.2;
+      spot.position.set(s.x - n * L, s.h + 2.5, -c * L).applyMatrix4(_K);
+      spot.target.position.set(s.x - n * 120, s.h - 14 * Math.min(1, Math.max(0, s.h) / 14 + 0.3), -c * 120).applyMatrix4(_K);
+    }
+    spot.target.updateMatrixWorld();
+    const dist = 1800 - s.d,
+      hh = s.h,
+      ang = dist > 1 ? Math.atan2(hh, dist) * 57.2958 : 90;
+    papi.forEach((l, i) => l.material.color.set(ang > PA[i] ? 0xffffff : 0xff1a1a).multiplyScalar(2.6));
+    hud(s, ang, dist);
+  }
+  dome.position.copy(cam.position);
+  const at = mode == 'title' ? demo.t : mode == 'replay' ? rp.t + 40 : simT + 40;
+  for (const a of anims) if (a.map.visible || (a.map.parent && a.map.parent.visible && a.map.visible)) a.f(at);
+  if (airport && airport.userData.dish) airport.userData.dish.rotation.y = at * 1.6;
+  if (freeOn) for (const k of SKEY) if (siteA[k].userData.dish) siteA[k].userData.dish.rotation.y = at * 1.6;
+  if (mode != 'title') sound(s, on);
+  else if (vol) vol.gain.setTargetAtTime(0, au.currentTime, 0.1);
+  if (toastT && mode == 'fly' && ready && performance.now() - toastT > 6500) {
+    toast('');
+    toastT = 0;
+  }
+  parkStep();
+  draw();
+}
+let hudT = 0;
+function hud(s, ang, dist) {
+  if (performance.now() - hudT < 50) return;
+  hudT = performance.now();
+  const alt = Math.max(0, s.down ? 0 : (s.h - plane.S.ext) * 3.2808);
+  $('spd').textContent = Math.round(s.v * 1.944);
+  $('alt').textContent = Math.round(alt);
+  const vs = s.down ? 0 : Math.round(s.vs / 10) * 10;
+  $('vsi').textContent = vs;
+  $('vsi').style.color = s.down ? '' : s.vs < -1200 ? '#ff8a80' : s.vs < -900 ? '#ffd66b' : '#9dffb8';
+  $('pch').style.color =
+    s.crashed || (freeOn && !s.down && (g.agl || 0) > 90) ? '' : s.p > plane.S.ta - 0.01 ? '#ff8a80' : s.p > plane.S.ta - 0.045 ? '#ffd66b' : '';
+  $('pch').textContent = (Math.round(s.p * 573) / 10 + 0).toFixed(1);
+  $('adi').firstChild.style.transform = `translateY(${s.p * 57.3 * 2.4}px) rotate(${-s.roll}rad)`;
+  const n = PA.filter(a => ang > a).length,
+    pp = dist > 0 && !s.down;
+  $('papi').classList.toggle('off', !pp);
+  if (pp && $('papi').n !== n) {
+    $('papi').n = n;
+    $('papi').innerHTML = PA.map((a, i) => `<i style="color:${i < n ? '#fff' : '#ff3b30'};background:${i < n ? '#fff' : '#ff3b30'}"></i>`).join('');
+  }
+  const left = Math.round(1500 + len - s.d),
+    app = s.d < 1500;
+  $('altL').textContent = 'Altitude';
+  $('rwl').textContent = app ? (1500 - s.d >= 3000 ? ((1500 - s.d) / 1000).toFixed(1) + ' km' : Math.round(1500 - s.d) + ' m') : left + ' m';
+  $('rwn').textContent = app ? 'To runway' : 'Runway left';
+  $('rwl').style.color = s.down && left < 400 ? '#ff8a80' : '';
+  $('rwp').style.width = clamp(app ? (s.d - g.d0) / (1500 - g.d0) : left / len) * 100 + '%';
+  $('rwp').style.background = !app && left < 400 ? '#ff8a80' : '#fff';
+  if (freeOn) freeHud(s);
+  if (isC()) concHud(s);
+  $('roll').classList.toggle('on', !!s.down && !s.crashed && mode == 'fly' && !g.done);
+  if (s.down) {
+    $('revM').style.width = s.rev * 100 + '%';
+    $('brkM').style.width = s.brk * 100 + '%';
+  }
+}
+setQuality(cfg.qual);
+needMap('city');
+buildAirport(len);
+demoInit();
+ui();
+applyCfg('x');
+segSync();
+fillR();
+todT();
+lensAll();
+$('load').classList.remove('on');
+requestAnimationFrame(frame);

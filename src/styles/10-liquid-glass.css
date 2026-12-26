@@ -1,0 +1,259 @@
+/* ---- Liquid Glass: lensing on the rim, light blur, a bright specular edge. .thick is the frosted version for panels with a lot of text */
+.lg {
+  position: relative;
+  isolation: isolate;
+  border-radius: 26px;
+  background: linear-gradient(180deg, #ffffff24, #ffffff0d 45%, #ffffff17), var(--tint);
+  -webkit-backdrop-filter: blur(7px) saturate(1.7) brightness(1.04);
+  backdrop-filter: var(--lens, blur(7px)) saturate(1.7) brightness(1.04);
+  box-shadow:
+    0 10px 34px #00081a45,
+    0 2px 6px #00081a2b,
+    inset 0 0 18px #ffffff12;
+  text-shadow: 0 1px 3px #00102a73;
+}
+.lg::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: 1.4px;
+  background: conic-gradient(
+    from var(--la, -40deg),
+    #ffffffe6,
+    #ffffff38 16%,
+    #ffffff14 32%,
+    #ffffff8c 48%,
+    #ffffffbf 53%,
+    #ffffff24 70%,
+    #ffffff33 88%,
+    #ffffffe6
+  );
+  -webkit-mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask:
+    linear-gradient(#000 0 0) content-box exclude,
+    linear-gradient(#000 0 0);
+  pointer-events: none;
+  z-index: 2;
+}
+.lg::after {
+  content: "";
+  position: absolute;
+  inset: 1px;
+  border-radius: inherit;
+  background: radial-gradient(120% 70% at 50% -22%, #ffffff40, #fff0 62%);
+  pointer-events: none;
+  z-index: -1;
+}
+.lg.thick {
+  --tint: var(--panel);
+  -webkit-backdrop-filter: blur(26px) saturate(1.8);
+  backdrop-filter: blur(26px) saturate(1.8);
+}
+button,
+select,
+input {
+  font: inherit;
+  color: inherit;
+}
+button {
+  border: 0;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.b {
+  min-height: 44px;
+  padding: 0 20px;
+  border-radius: 99px;
+  background: #ffffff24;
+  font-weight: 650;
+  box-shadow:
+    inset 0 1px 0 #ffffff66,
+    inset 0 -1px 0 #ffffff1f,
+    0 2px 8px #00081a26;
+  transition:
+    transform 0.35s var(--sp),
+    background 0.2s;
+  text-shadow: inherit;
+  white-space: nowrap;
+}
+.b:hover {
+  background: #ffffff3d;
+  transform: scale(1.03);
+}
+.b:active,
+.ic:active {
+  transform: scale(0.94);
+}
+.b.main {
+  background: linear-gradient(180deg, #ffe28ff2, #ffbf3df2);
+  color: #3a2300;
+  text-shadow: none;
+  font-weight: 800;
+  box-shadow:
+    inset 0 1px 0 #fffc,
+    inset 0 -2px 5px #c97a0055,
+    0 6px 20px #ffb02e4d;
+}
+.b.main:hover {
+  background: linear-gradient(180deg, #ffeaa9, #ffcb58);
+}
+.ic {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: none;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  transition:
+    transform 0.35s var(--sp),
+    background 0.2s;
+}
+.ic:hover,
+.ic.on {
+  background: #ffffff2e;
+}
+.ic svg {
+  width: 21px;
+  height: 21px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  filter: drop-shadow(0 1px 2px #00102a80);
+}
+:is(button, select, input, .map):focus-visible {
+  outline: 3px solid #8fdcff;
+  outline-offset: 2px;
+}
+select {
+  appearance: none;
+  -webkit-appearance: none;
+  border: 0;
+  min-height: 36px;
+  padding: 0 32px 0 14px;
+  border-radius: 99px;
+  font-weight: 600;
+  cursor: pointer;
+  background: #ffffff24
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='14' fill='none' stroke='white' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m2 5 3-3 3 3M2 9l3 3 3-3'/%3E%3C/svg%3E")
+    no-repeat right 13px center;
+  box-shadow:
+    inset 0 1px 0 #ffffff4d,
+    inset 0 -1px 0 #ffffff17;
+  text-overflow: ellipsis;
+  max-width: 215px;
+}
+select:hover {
+  background-color: #ffffff38;
+}
+select option {
+  background: #1b2634;
+  color: #fff;
+}
+input[type="range"] {
+  appearance: none;
+  -webkit-appearance: none;
+  width: 130px;
+  height: 28px;
+  background: none;
+  margin: 0;
+  cursor: pointer;
+  vertical-align: middle;
+}
+input[type="range"]::-webkit-slider-runnable-track {
+  height: 6px;
+  border-radius: 9px;
+  background:
+    linear-gradient(90deg, #ffd66b, #ffc04d) 0 / var(--f, 50%) 100% no-repeat,
+    #ffffff3d;
+  box-shadow: inset 0 1px 2px #0004;
+}
+input[type="range"]::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 30px;
+  height: 20px;
+  margin-top: -7px;
+  border-radius: 99px;
+  background: linear-gradient(180deg, #fff, #e9eff5);
+  box-shadow:
+    0 2px 7px #00081a66,
+    inset 0 0 0 0.5px #0002;
+  transition: transform 0.3s var(--sp);
+}
+input[type="range"]:active::-webkit-slider-thumb {
+  transform: scale(1.18);
+  background: #ffffffb8;
+}
+input[type="range"]::-moz-range-track {
+  height: 6px;
+  border-radius: 9px;
+  background: #ffffff3d;
+}
+input[type="range"]::-moz-range-progress {
+  height: 6px;
+  border-radius: 9px;
+  background: #ffc04d;
+}
+input[type="range"]::-moz-range-thumb {
+  width: 30px;
+  height: 20px;
+  border: 0;
+  border-radius: 99px;
+  background: #fff;
+  box-shadow: 0 2px 7px #00081a66;
+}
+input[type="checkbox"] {
+  appearance: none;
+  -webkit-appearance: none;
+  flex: none;
+  width: 52px;
+  height: 30px;
+  margin: 0;
+  border-radius: 99px;
+  background: #ffffff33;
+  box-shadow: inset 0 1px 3px #0005;
+  position: relative;
+  cursor: pointer;
+  transition: background 0.25s;
+}
+input[type="checkbox"]::after {
+  content: "";
+  position: absolute;
+  left: 3px;
+  top: 3px;
+  width: 30px;
+  height: 24px;
+  border-radius: 99px;
+  background: #fff;
+  box-shadow: 0 2px 6px #0005;
+  transition: transform 0.35s var(--sp);
+}
+input[type="checkbox"]:checked {
+  background: #34c759;
+}
+input[type="checkbox"]:checked::after {
+  transform: translateX(16px);
+}
+.row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  min-height: 36px;
+}
+.btns {
+  display: flex;
+  gap: 10px;
+}
+output {
+  font-variant-numeric: tabular-nums;
+  color: var(--dim);
+  font-weight: 600;
+  margin-left: auto;
+}

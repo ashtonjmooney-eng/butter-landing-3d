@@ -1,0 +1,302 @@
+// ---------- flight, rollout, crash and replay. State is plain numbers so it can be recorded ----------
+const RAT = [
+    ['Butter! 🧈', '#ffe29a'],
+    ['Great landing', '#69db7c'],
+    ['Good landing', '#5ee0ff'],
+    ['Firm landing', '#a5d8ff'],
+    ['Hard landing', '#ffa94d'],
+    ['Severe landing', '#ff7b54'],
+    ['Crashed 💥', '#ff5c6c']
+  ],
+  LIM = [100, 220, 420, 650, 1000, 1300];
+let g,
+  plane = null,
+  mode = 'title',
+  paused = false,
+  my = 0.5,
+  mx = 0.5,
+  ready = false,
+  len = 3000,
+  view = 'Chase';
+const keys = {},
+  input = { rev: 0, brk: 0 };
+const cfg = {
+  map: 'city',
+  type: '2',
+  liv: '0',
+  ctl: '0',
+  time: 15.5,
+  tilt: 14,
+  setup: true,
+  mode: 'sim',
+  from: 'city',
+  to: 'bay',
+  app: 'normal',
+  fov: 60,
+  len: '3000',
+  view: 'Chase',
+  voice: 'captain',
+  snd: true,
+  vol: 80,
+  call: true,
+  shake: 100,
+  red: true,
+  qual: 'medium',
+  manual: true,
+  seat: 'm',
+  cst: 'rwy',
+  fuel: '40',
+  livJ: '0',
+  livC: '15'
+};
+let rec = [],
+  events = [],
+  puffs = [],
+  crash = null,
+  simT = 0,
+  recT = 0,
+  rp = null;
+const newG = () => ({
+  x: 0,
+  h: 94.2,
+  d: 0,
+  p: 0.04,
+  fs: 4,
+  fl: 1,
+  sm: 1,
+  gs: 1,
+  gr: 1,
+  gw: 0,
+  d0: 0,
+  hm: 274,
+  free: 0,
+  fr: 0,
+  th: 0,
+  tm: 1,
+  landed: 0,
+  ap: 0,
+  sx: 0,
+  sy: 0,
+  ts: 0,
+  tf: 0,
+  wl: 0,
+  wr: 0,
+  lk: 0,
+  fx: 0,
+  fv: 0,
+  ab: 0,
+  bL: 0,
+  bR: 0,
+  kL: 0,
+  kR: 0,
+  roll: 0,
+  yaw: 0,
+  v: 75,
+  vs: -750,
+  tl: 0,
+  ext: 1,
+  next: 1,
+  rev: 0,
+  brk: 0,
+  sp: 0,
+  tr: 0,
+  red: 0,
+  spin: 0,
+  down: 0,
+  crashed: 0,
+  ev: 0,
+  t: 0,
+  phase: 'air',
+  q: 0,
+  el: 0,
+  tq: 0,
+  idle: 0,
+  last: 999,
+  r: 0,
+  fpm: 0,
+  notes: [],
+  pk1: 0,
+  pk2: 0,
+  tdT: 0,
+  over: 0,
+  done: 0,
+  msgs: 0,
+  e1: 0,
+  e2: 0,
+  e3: 0,
+  e4: 0,
+  a1: 0,
+  a2: 0,
+  a3: 0,
+  a4: 0,
+  o1: 1,
+  o2: 1,
+  o3: 1,
+  o4: 1,
+  q1: 0,
+  q2: 0,
+  q3: 0,
+  q4: 0,
+  T1: 0,
+  T2: 0,
+  T3: 0,
+  T4: 0,
+  fq: 0,
+  hA: 0,
+  gy: 0,
+  agl: 0,
+  pa: 0,
+  ff: 0,
+  mm: 0
+});
+const FIELDS = [
+  't',
+  'x',
+  'h',
+  'd',
+  'p',
+  'roll',
+  'yaw',
+  'v',
+  'vs',
+  'tl',
+  'ext',
+  'next',
+  'rev',
+  'brk',
+  'sp',
+  'tr',
+  'red',
+  'spin',
+  'down',
+  'crashed',
+  'fpm',
+  'r',
+  'fs',
+  'sm',
+  'fl',
+  'ts',
+  'wl',
+  'wr',
+  'lk',
+  'fx',
+  'ab',
+  'gs',
+  'gr',
+  'sx',
+  'sy',
+  'fr',
+  'th',
+  'tm',
+  'e1',
+  'e2',
+  'e3',
+  'e4',
+  'a1',
+  'a2',
+  'a3',
+  'a4',
+  'o1',
+  'o2',
+  'o3',
+  'o4',
+  'q1',
+  'q2',
+  'q3',
+  'q4',
+  'fq',
+  'hA',
+  'gy',
+  'agl',
+  'pa',
+  'ff'
+];
+const STEPF = new Set(['fr', 'tm', 'o1', 'o2', 'o3', 'o4', 'q1', 'q2', 'q3', 'q4', 'pa', 'gs', 'down', 'crashed', 'fpm', 'r', 'fs', 'sm']);
+function reset() {
+  g = newG();
+  const ap = APP[cfg.app] || APP.normal;
+  if (!cfg.setup && cfg.app != 'short') {
+    g.fs = 1;
+    g.fl = 0.25;
+    g.sm = 0;
+  }
+  if (ap.d) {
+    g.d = g.d0 = ap.d;
+    g.h = (94.2 * (1800 - ap.d)) / 1800;
+    g.hm = Math.max(274, g.h + 190);
+  }
+  if (cfg.app == 'long') g.gs = g.gr = 0;
+  g.v = vref(g);
+  g.vs = -10 * g.v;
+  wipeDamage();
+  cfgHud(g, 1);
+  mx = 0.5;
+  g.tl = +cfg.type == 2 || !g.gr ? 0 : (cfg.tilt * Math.PI) / 180;
+  g.last = (g.h + low(g)) * 3.2808;
+  ready = false;
+  partG = 0;
+  showFar();
+  if (plane) plane.gk = -1;
+  rec = [];
+  events = [];
+  puffs = [];
+  crash = null;
+  simT = 0;
+  recT = 0;
+  rp = null;
+  camS.vk = null;
+  camS.cx = camS.cy = undefined;
+  $('rwrap').classList.remove('on');
+  card('');
+  toast(
+    matchMedia('(pointer:coarse)').matches ? 'Drag to start flying' : 'Move the mouse to start flying',
+    g.gs
+      ? 'Down lowers the nose, up raises it. Raise it gently just before the runway.'
+      : 'Long approach: the landing gear is up. ' + gearTip() + ' before you land.'
+  );
+  if (freeOn) initFree();
+  if (isC()) {
+    concInit();
+    g.last = freeOn ? 1e9 : (g.h + low(g)) * 3.2808;
+  }
+  cfgHud(g, 1);
+}
+const gearTip = () => (matchMedia('(pointer:coarse)').matches || !bind.gear ? 'Set Gear to Down' : 'Press ' + keyName(bind.gear) + ' to lower it');
+const ev = (id, o = {}) => {
+  const e = Object.assign({ t: simT, id }, o);
+  events.push(e);
+  onEvent(e);
+};
+// lowest wheel relative to the plane's origin
+function low(s, which) {
+  const S = plane.S,
+    cr = Math.cos(s.roll),
+    sr = Math.sin(s.roll),
+    cp = Math.cos(s.p),
+    sp = Math.sin(s.p),
+    L = ((S.ax - 1) * S.pitch) / 2;
+  let m = 1e9;
+  if (which != 'n')
+    for (const sd of [-1, 1])
+      for (let i = 0; i < S.ax; i++) {
+        const a = i * S.pitch - L,
+          y = S.tr - a * Math.sin(s.tl) - s.ext * S.ext,
+          z = a * Math.cos(s.tl),
+          x = sd * S.track;
+        m = Math.min(m, (y * cr - x * sr) * cp - z * sp - S.tr + tyreD(sd < 0 ? s.wl : s.wr) * S.tr);
+      }
+  if (which != 'm') m = Math.min(m, (S.nr - s.next * S.ext * 0.6) * cr * cp - S.nzG * sp - S.nr);
+  if (s.gr < 0.985) {
+    const e = S.eng,
+      q = (x, y, z) => (y * cr - x * sr) * cp - z * sp,
+      b = Math.min(q(e.x, e.y - e.r, e.z + e.l * 0.4), q(-e.x, e.y - e.r, e.z + e.l * 0.4), q(0, S.belly[2], 0), q(0, S.ty, S.tz));
+    m = lerp(b, m, s.gr);
+  }
+  return m;
+}
+const puff = (k, x, y, z, vx = 0, vy = 0, vz = 0, sz = 1, life = 1.5) => {
+  if (puffs.length > 6000) puffs.splice(0, 500);
+  puffs.push({ k, t: simT, x, y, z, vx, vy, vz, sz, life, s: Math.random() });
+};
+let partG = 0;
+const R1 = n => (Math.random() - 0.5) * 2 * n;

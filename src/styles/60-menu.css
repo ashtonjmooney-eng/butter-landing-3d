@@ -1,0 +1,167 @@
+/* ---- main menu */
+#title {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  display: none;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  padding: calc(clamp(14px, 4vh, 44px) + var(--sat)) 18px calc(clamp(14px, 3vh, 30px) + var(--sab));
+  overflow: auto;
+  background: linear-gradient(180deg, #06142a73, #06142a00 32%, #06142a00 55%, #06142a66);
+}
+[data-mode="title"] #title {
+  display: flex;
+}
+#title h1 {
+  margin: 0;
+  font:
+    900 clamp(40px, 8.2vw, 104px)/0.95 "Trebuchet MS",
+    "Segoe UI",
+    system-ui,
+    sans-serif;
+  letter-spacing: -0.03em;
+  text-align: center;
+  font-style: italic;
+  color: #ffe08a;
+  text-shadow:
+    0 2px 0 #d38b1c,
+    0 5px 0 #a8620f,
+    0 14px 34px #0009;
+}
+#title h1 span {
+  color: #fff;
+  text-shadow:
+    0 2px 0 #6fb4d6,
+    0 5px 0 #2d6f96,
+    0 14px 34px #0009;
+}
+#dock {
+  width: min(1060px, 100%);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1.1fr);
+  gap: 14px;
+  align-items: stretch;
+}
+.map {
+  border-radius: 30px;
+  padding: 9px;
+  cursor: pointer;
+  transition: transform 0.4s var(--sp);
+  display: flex;
+  flex-direction: column;
+}
+.map:hover {
+  transform: translateY(-5px) scale(1.01);
+}
+.map:active {
+  transform: scale(0.98);
+}
+.map.sel {
+  box-shadow:
+    0 0 0 3px #ffd05c,
+    0 10px 40px #ffb02e52;
+}
+.ph {
+  position: relative;
+  flex: 1;
+  min-height: 120px;
+  border-radius: 22px;
+  overflow: hidden;
+  background: #24405c center/cover;
+}
+.ph::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  box-shadow:
+    inset 0 0 0 1px #ffffff40,
+    inset 0 -40px 40px -28px #0006;
+}
+.tick {
+  position: absolute;
+  right: 10px;
+  top: 10px;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: #ffc94f;
+  color: #3a2300;
+  font-weight: 900;
+  box-shadow: 0 3px 10px #0006;
+  transform: scale(0);
+  transition: transform 0.4s var(--sp);
+}
+.map.sel .tick {
+  transform: none;
+}
+.nm {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 8px 0;
+}
+.nm input {
+  flex: 1;
+  width: 0;
+  min-width: 0;
+  background: none;
+  border: 0;
+  font-weight: 750;
+  font-size: 18px;
+  padding: 2px 0;
+  letter-spacing: -0.01em;
+  pointer-events: none;
+  text-shadow: inherit;
+}
+.nm input.ed {
+  pointer-events: auto;
+  border-radius: 8px;
+  background: #ffffff26;
+  padding: 2px 8px;
+}
+.nm .ic {
+  width: 34px;
+  height: 34px;
+}
+.nm .ic svg {
+  width: 16px;
+  height: 16px;
+}
+.map p {
+  margin: 0 8px 6px;
+  color: var(--dim);
+  font-size: 13px;
+}
+.row {
+  white-space: nowrap;
+}
+.form input[type="range"] {
+  width: 112px;
+  flex: 0 1 112px;
+  min-width: 60px;
+}
+.form {
+  border-radius: 30px;
+  padding: 16px 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+.form .main {
+  font-size: 20px;
+  min-height: 52px;
+  flex: 1;
+}
+.form .btns {
+  margin-top: auto;
+  padding-top: 6px;
+}
+.form .btns .b {
+  min-height: 52px;
+}

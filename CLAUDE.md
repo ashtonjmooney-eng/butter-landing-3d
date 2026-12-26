@@ -1,0 +1,58 @@
+# Butter Landing 3D
+
+A 3D airliner landing and flight game. It ships as **one self-contained HTML file** that runs offline by double-click. Plain JavaScript and three.js r160, no framework, no bundler.
+
+## Commands
+
+```bash
+npm run build          # src/ -> dist/butter_landing_3d_v2.html (Node only, no install needed)
+npm run watch          # rebuild on save; then refresh the browser
+npm install && npx playwright install chromium   # once, only for the tests
+npm test               # build + smoke test: 4 aircraft land, 7 cameras, replay (about 1 min)
+npm run test:concorde  # takeoff, climb to Mach 2, sonic boom, engines, cockpit clicks
+npm run test:trips     # slow: a robot pilot flies 4 complete free flights
+npm run test:crash     # sea, hill and belly-landing crashes
+npm run shots -- cockpit-a320 menu   # screenshots into tests/out/ (no names = every scene)
+npm run map            # refresh docs/CODE_MAP.md after adding or renaming top-level code
+```
+
+## Read before you change something
+
+| Working on | Read |
+|---|---|
+| Anything, first time | `docs/ARCHITECTURE.md` |
+| Finding a function | `docs/CODE_MAP.md` (generated), then grep `src/js` |
+| Flying, landing, damage, Concorde numbers | `docs/FLIGHT_MODEL.md` |
+| Aircraft, liveries, cockpits, airports, settings: how to add one | `docs/RECIPES.md` |
+| Tests, screenshots, writing a new check | `docs/TESTING.md` |
+| What was asked for, what is unfinished | `docs/STATUS.md` |
+
+`docs/reference/` holds the owner's reference photos and pictures of the game now (`now-*.jpg`).
+
+## Rules that break the game when ignored
+
+1. **All files in `src/js` share one script scope.** There is no import or export. The number in a file name is its load order, and it must be unique. A top-level `const` cannot be used at load time by a lower-numbered file. Functions called later can use anything.
+2. **Never edit `dist/`.** Edit `src/`, then build.
+3. **Names are short and global** (`g` state, `cfg` settings, `T` three.js, `V3`, `M()` material, `U` uniforms). Grep for a name before you declare it at the top level; the build fails on a duplicate.
+4. **Everything visible in flight must be a function of the state `g` and the time.** That is how replay rewinds. Do not keep hidden per-frame state in models or particles. A new `g` value that is seen or heard goes in `newG()` **and** `FIELDS`; if it jumps instead of sliding, add it to `STEPF` too (`src/js/sim/51-state.js`).
+5. **No network.** No CDN, web fonts or remote files. Images and voices in `src/assets` are embedded by the build.
+6. **Dispose what you rebuild** (geometries and canvas textures), or switching airports leaks memory.
+7. **`bake()` merges meshes.** A part that must move, change or stay clickable needs `userData.keep = 1`, or its own group outside the merge.
+8. **Shaders:** guard `pow()` and `normalize()` against negative or zero input. NaN shows as black blocks that bloom spreads.
+
+## Units
+
+Metres, metres per second, radians. `g.vs` is in **feet per minute**. The HUD shows knots and feet. Aircraft: `y=0` ground, `z=0` main gear axle, **nose toward -z**. Airport frame: runway threshold at `z=-1500`, runway toward `-z`, `g.d` is distance along `-z`, `g.x` is sideways.
+
+## What the owner cares about
+
+- Realism and detail: life-accurate cockpits with **normal-size windows**, real panel layouts, real aircraft proportions. They judge by looking, so take screenshots and look at them before saying a visual change is done.
+- **Every** HUD part, button and panel uses the Liquid Glass style (`.lg`, `.lg.thick` for text-heavy panels). Keep the HUD tidy, and check phone sizes: 390x844 and 844x390.
+- Heavy, slow nose movement with real inertia. Do not make the aircraft twitchy. Landing feel is the core of the game.
+- New airports, aircraft and modes must match the quality of the existing ones and use the same landing physics.
+- Liveries and airlines are **invented**. Do not copy real airline logos or paint schemes (Qantas, Lufthansa and so on); this came up before.
+- Plain, short explanations in simple words.
+
+## Before you say it is done
+
+Build, run `npm test`, and also the test for the area you touched. For anything visible, run `npm run shots -- <scene>` and look at the picture. Say what you did not test. The tests here ran without a real graphics card, so they say nothing about frame rate.

@@ -1,0 +1,233 @@
+/* ---- bottom: one instrument panel, messages above it, replay controls below it */
+#bot {
+  position: absolute;
+  z-index: 3;
+  left: var(--gap);
+  right: var(--gap);
+  bottom: calc(var(--gap) + var(--sab));
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  pointer-events: none;
+}
+#hud {
+  --tint: #101c2c66;
+  transform-origin: 50% 100%;
+  transition: transform 0.4s var(--sp);
+  display: none;
+  align-items: center;
+  height: 84px;
+  padding: 0 10px;
+  border-radius: 42px;
+}
+[data-mode="fly"] #hud,
+[data-mode="replay"] #hud {
+  display: flex;
+}
+#hud .c {
+  width: 104px;
+  text-align: center;
+  font-size: 12px;
+  color: var(--dim);
+  line-height: 1.15;
+}
+#hud .c + .c {
+  border-left: 1px solid #ffffff2e;
+}
+#hud b {
+  display: block;
+  font-size: 27px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: #fff;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.12;
+  transition: color 0.2s;
+}
+#adi {
+  position: relative;
+  flex: none;
+  overflow: hidden;
+  width: 68px;
+  height: 68px;
+  margin: 0 10px;
+  border-radius: 50%;
+  box-shadow:
+    0 0 0 1.5px #ffffff80,
+    0 3px 12px #0005;
+  background: #3a93e0;
+  isolation: isolate;
+}
+#adi > i {
+  position: absolute;
+  left: -60px;
+  right: -60px;
+  top: 50%;
+  height: 200px;
+  background: #8b5a2e;
+  border-top: 2px solid #fff;
+  box-shadow: 0 -200px 0 #3a93e0;
+  transform-origin: 50% 0;
+}
+#adi > i::before {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: -24px;
+  width: 20px;
+  height: 44px;
+  margin-left: -10px;
+  background:
+    linear-gradient(#fffc 0 0) 0 0/100% 1.5px no-repeat,
+    linear-gradient(#fffc 0 0) 50% 25%/50% 1.5px no-repeat,
+    linear-gradient(#fffc 0 0) 50% 75%/50% 1.5px no-repeat,
+    linear-gradient(#fffc 0 0) 0 100%/100% 1.5px no-repeat;
+}
+#adi > span {
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(#ffd43b 0 0) 9px 50%/16px 3px no-repeat,
+    linear-gradient(#ffd43b 0 0) calc(100% - 9px) 50%/16px 3px no-repeat,
+    radial-gradient(#ffd43b 0 2.4px, #0000 3px);
+}
+#toast {
+  max-width: min(560px, 100%);
+  padding: 11px 24px;
+  border-radius: 26px;
+  text-align: center;
+  opacity: 0;
+  transform: translateY(12px) scale(0.96);
+  transition:
+    opacity 0.25s,
+    transform 0.45s var(--sp);
+}
+#toast.on {
+  opacity: 1;
+  transform: none;
+}
+#toast b {
+  display: block;
+  font-size: 16px;
+}
+#toast small {
+  color: var(--dim);
+  font-size: 13px;
+}
+#toast:empty,
+.paused #toast {
+  display: none;
+}
+[data-view="Cockpit"] #hud,
+[data-mode="replay"] #hud {
+  transform: scale(0.8);
+}
+[data-mode="replay"] #hud {
+  margin-bottom: -4px;
+}
+#roll {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  display: none;
+  gap: 10px;
+  pointer-events: auto;
+}
+#roll.on {
+  display: flex;
+}
+#roll button {
+  overflow: hidden;
+  width: 116px;
+  height: 84px;
+  border-radius: 28px;
+  font-weight: 700;
+  font-size: 16px;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  transition: transform 0.35s var(--sp);
+}
+#roll button.on {
+  transform: scale(0.95);
+  --tint: #ffc04d59;
+}
+#roll small {
+  display: block;
+  font-weight: 500;
+  font-size: 12px;
+  color: var(--dim);
+  margin-top: 2px;
+}
+#roll i {
+  position: absolute;
+  left: 18px;
+  bottom: 9px;
+  height: 5px;
+  max-width: calc(100% - 36px);
+  border-radius: 9px;
+  background: var(--gold);
+  width: 0;
+}
+#rbar {
+  display: none;
+  flex-direction: column;
+  gap: 6px;
+  padding: 12px 16px 10px;
+  border-radius: 30px;
+  width: min(1060px, 100%);
+  pointer-events: auto;
+}
+[data-mode="replay"] #rbar {
+  display: flex;
+}
+#rbar .row {
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+#rbar .b {
+  min-height: 38px;
+  padding: 0 14px;
+}
+#rbar .main {
+  min-width: 58px;
+}
+#rTr {
+  position: relative;
+}
+#rBar {
+  width: 100% !important;
+  display: block;
+}
+#rTk {
+  position: absolute;
+  left: 15px;
+  right: 15px;
+  top: -2px;
+  height: 6px;
+  pointer-events: none;
+}
+#rTk i {
+  position: absolute;
+  width: 4px;
+  height: 8px;
+  border-radius: 3px;
+}
+#rBack.on {
+  background: #ffc04d;
+  color: #3a2300;
+  text-shadow: none;
+}
+#rTm {
+  font-variant-numeric: tabular-nums;
+  color: var(--dim);
+  min-width: 104px;
+  text-align: center;
+}
+#rbar label {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}

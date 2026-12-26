@@ -1,0 +1,34 @@
+# Status
+
+## What the owner asked for, in order (all delivered)
+
+1. A review of the original game: menu, settings, gameplay.
+2. Real pictures on map cards, gear camera centred under the fuselage, detailed cockpit, background aircraft as detailed as the player's, Liquid Glass for all HUD and buttons, heavier and slower nose, more realistic physics, tidier HUD.
+3. Better grass, a male cockpit warning voice, key bindings in settings, visible hard-landing damage (gear leaks, tyres, sparks), tail-strike fire and soft-body damage, flap and spoiler controls, reverse only with spoilers in Land.
+4. Cockpit camera at the left seat, a moving joystick, short, normal and long approaches, gear on G with folding doors.
+5. Free flight with a large map, two more airports, chosen departure and destination, take-off, a GPS map in Liquid Glass.
+6. Ten more airliner liveries, and Concorde: droop nose, four separate engines with reheat, heat haze, Mach 2.04 design speed, 55,000 to 60,000 ft, fuel and temperatures, cabin, sonic boom, tilting main gear, its own liveries and cockpit.
+7. Rebuilt Airbus and Boeing cockpits: realistic, 4K panels, normal-size windows.
+8. This project hand-off.
+
+Real airline liveries (Qantas, Lufthansa, Midwest) were requested once and not made, because those are protected designs. The game uses invented airlines.
+
+## About this source
+
+The game grew as one HTML file with very dense code. For the hand-off it was formatted and cut into 53 scripts and 10 stylesheets. Put through the same minifier, the rebuilt game script is byte-identical to the last delivered version, so nothing about the gameplay changed. The code is still written as one big script: files are cut by topic, not turned into modules.
+
+## Known limits
+
+- Many cockpit switches are decorative.
+- Time compression is offered only for Concorde.
+- The trip time shown in the menu is worked out for jets, not Concorde.
+- Concorde's descent from Mach 2 has no autopilot help, and the whole trip has not been flown start to finish in a test.
+- Liquid Glass bending works in Chromium browsers; others get blur.
+- Some global names are cryptic (`cCL`, `kM`, `isl`). Rename them when you work in that area, not all at once.
+
+## Ideas, not requested
+
+- Autopilot descent and approach for Concorde.
+- Weather: crosswind, rain, low visibility.
+- Gamepad support.
+- Performance pass on a real graphics card.

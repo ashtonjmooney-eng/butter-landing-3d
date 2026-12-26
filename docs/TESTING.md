@@ -1,0 +1,52 @@
+# Testing
+
+Tests open the **built** file in headless Chromium through Playwright. Set-up, once:
+
+```bash
+npm install
+npx playwright install chromium
+```
+
+`CHROMIUM_PATH=/path/to/chrome` uses another browser. On Linux the tests use a software renderer. On a Mac or Windows PC they use Chromium's default; if pages stay black, set `SOFT_GL=1`. These tests have only been run on Linux so far.
+
+## How the harness works
+
+`tests/lib/harness.mjs` switches off the game's animation loop, so a test moves time itself and gives the same result on a slow computer:
+
+- `step(1/60)` moves the simulation and draws nothing. It is fast.
+- `tick(dt, performance.now())` moves and draws one frame.
+
+Because the game is one global script, page code can use its names directly:
+
+```js
+import { open, check } from './lib/harness.mjs';
+await open(async T => {
+  await T.start('sim', 2, 'city');                    // mode, aircraft 0-3, map
+  const kt = await T.ev(() => { reset(); ready = true; for (let i = 0; i < 300; i++) step(1 / 60); return g.v * 1.944; });
+  check(kt > 120, `speed ${kt.toFixed(0)} kt`);
+  await T.shot('my-picture', "setView('Cockpit')");   // tests/out/my-picture.png
+});
+```
+
+`open(fn, { loop: true })` keeps the real loop running. `{ w, h }` sets the size; use 390x844 and 844x390 for phones.
+
+## Scripted pilots
+
+- `tests/lib/land.js`: `landJet(sink)` and `landConc(flareFeet)` fly one approach.
+- `tests/lib/bot.js`: `bot()` flies a whole free flight in the jets: take-off, climb, cruise, base, final, stop. It does not fly Concorde.
+
+## Results on 26 December 2026, from this source
+
+| Test | Result |
+|---|---|
+| smoke | pass: A320 202, A330 184, 777 176, Concorde 206 ft/min; 7 cameras; replay |
+| concorde | pass: lift-off 193 kt, Mach 2.02 at 56,098 ft, one boom, engine relight, 3 cockpit clicks |
+| crash | pass: sea, hill, gear-up runway |
+| trips | pass: all 4 flights arrive, 152 to 225 ft/min |
+
+## Not tested
+
+- Frame rate on a real graphics card.
+- How the sound and voices actually sound.
+- One complete Concorde trip including the descent from Mach 2 and the landing.
+- Safari and Firefox.

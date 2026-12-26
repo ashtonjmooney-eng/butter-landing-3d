@@ -1,0 +1,72 @@
+# Architecture
+
+## From source to one file
+
+`build.mjs` fills the placeholders in `src/index.html`:
+
+| Placeholder | Filled from |
+|---|---|
+| `/*{{css}}*/` | `src/styles/*.css` in number order |
+| `/*{{three}}*/` | `vendor/three.r160.min.js` (global `THREE`) |
+| `/*{{voices}}*/` | `src/assets/voices/<voice>/<clip>.mp3` as `window.VOICE_CLIPS` |
+| `/*{{js}}*/` | `src/js/**/*.js` in number order, joined into **one** strict-mode script |
+| `{{img:maps/x.jpg}}` | `src/assets/maps/x.jpg` (menu card pictures) |
+
+The build parses each script on its own (so a syntax error names its file and line), then the joined script (so duplicate names are caught).
+
+## Folders of `src/js`
+
+| Folder | Numbers | What is in it |
+|---|---|---|
+| `core` | 00-06 | helpers, shader hooks and fog, renderer and lights, material and geometry tools, sky, post effects and quality levels, time of day |
+| `aircraft` | 10-15 | `SPEC` sizes, 15 airliner liveries, paint and shared parts, retracting gear, `buildPlane()` |
+| `concorde` | 20-22 | model and liveries, atmosphere, engines, flight and autopilot, sound and sonic boom |
+| `world` | 30-42 | ground and building materials, terrain, airports, parked jets, road generator, landmarks, the two original areas, the wider world, the island and the bay |
+| `sim` | 50-58 | free flight, state and settings, damage, the step function, crash bodies, replay, posing, particles, cameras |
+| `cockpit` | 60-64 | panel drawing kit, live displays, Airbus and Boeing decks, Concorde deck, Concorde cabin |
+| `audio` | 70 | engine, wind, tyre and warning sounds made in Web Audio, plus the voice clips |
+| `ui` | 80-87 | settings, keys, flap panel, maps, menu, Liquid Glass lensing, title scene |
+| `main` | 90 | `frame()` and `tick()` |
+
+Older section comments inside a file (`// ---- wings`) are the quickest way to jump around.
+
+## One frame
+
+`frame(now)` runs on requestAnimationFrame, calls `tick(realDt, now)`, then `adapt()` lowers or raises the render resolution.
+
+`tick()`:
+1. `mode` is `'title'`, `'fly'` or `'replay'`.
+2. Fly: calls `step(dt)` in fixed small steps, times `slow` (crash slow motion) and `tx` (Concorde time compression). `snap()` records the state.
+3. Replay: `sample(t)` rebuilds a state from the recording.
+4. `posePlane(P, s)` or `poseConc(P, s)` moves every part from that state.
+5. Particles, marks, loose debris and dents are drawn for time `t`.
+6. `cameraStep()`, HUD, displays, sound, then `draw()`.
+
+`draw()` renders shadows, the scene (or the cockpit scene over it), Concorde's heat shimmer, bloom and the final grade.
+
+## State
+
+- `g`: the aircraft now. Plain numbers, created by `newG()`, recorded through `FIELDS`. `reset()` starts a new approach or flight.
+- `g.phase`: `'air'`, `'roll'`, `'crash'`. `g.done` ends the run.
+- `cfg`: settings, saved in `localStorage` under `butter3d`. Map names are under `butterMaps3`. HTML controls carry `data-k="<cfg key>"`; `applyCfg(key)` applies a change.
+- `events`: things that happened at a time (`touch`, `call`, `gear`, `boom`...). `ev(id, data)` adds one and `onEvent()` plays it, live and in replay.
+- `crash`: rigid bodies while breaking up.
+- `trip = {from, to}`: the free flight.
+
+## Two modes, one simulation
+
+**Landing sim** (`cfg.mode='sim'`): one airport, the start is on final approach, and the world slides under the aircraft.
+
+**Free flight** (`cfg.mode='free'`): four airports 27 to 52 km apart with sea between them. The simulation still runs in the local frame of the **nearest runway end**: `g.fr = siteIndex * 2 + flip`. So the landing code is identical in both modes. `SITES[k].M[0|1]` turns that frame into world space and `.I` turns it back. `setFr()` changes frame and converts position and yaw. The `LF` group holds everything that lives in the local frame. `gPos(s)` gives the world position. Heading is `270 - yaw` degrees, north is `+x`, east is `+z`. Sea level is `SEA = -5`.
+
+Distant towns and airports are switched by `siteLod()`. Above the clouds Concorde uses `highSky()`: dark sky, a far sea and a cloud deck.
+
+## Rendering notes
+
+- Quality levels are in `Q` (`core/05-post.js`): low, medium, high. Low also halves cockpit panel resolution.
+- `shareU()` adds the shared uniforms and fog to a material's shader. New shader materials that should fog need it.
+- Two sun shadow maps: near and far. `placeSun()` snaps them to texels to stop shimmer.
+- Ground markings are decals (`decal`, `drect`) drawn in order without depth writes, so they do not flicker.
+- Static scenery goes through `bake()`; repeated objects through `instanced()` or `instChunks()`.
+- The cockpit is a separate scene (`deckScene()`) drawn over the world with its own near plane.
+- Liquid Glass bends the background with an SVG displacement filter built per element size in `ui/86-liquid-glass.js`. Browsers without support fall back to blur.
