@@ -33,7 +33,7 @@ The build parses each script on its own (so a syntax error names its file and li
 
 | Folder | Numbers | What is in it |
 |---|---|---|
-| `core` | 00-06 | helpers, shader hooks and fog, renderer and lights, material and geometry tools, sky, post effects and quality levels, time of day |
+| `core` | 00-07 | helpers, shader hooks and fog, renderer and lights, material and geometry tools, sky, post effects and quality levels, time of day, the mirror for water and wet ground |
 | `aircraft` | 10-15 | `SPEC` sizes, 15 airliner liveries, paint and shared parts, retracting gear, `buildPlane()` |
 | `concorde` | 20-22 | model and liveries, atmosphere, engines, flight and autopilot, sound and sonic boom |
 | `world` | 30-44 | ground and building materials, terrain, airports, parked jets, road generator, landmarks, the two original areas, the wider world, the island and the bay, how weather looks |
@@ -57,7 +57,7 @@ Older section comments inside a file (`// ---- wings`) are the quickest way to j
 5. Particles, marks, loose debris and dents are drawn for time `t`.
 6. `cameraStep()`, HUD, displays, sound, then `draw()`.
 
-`draw()` renders shadows, the scene (or the cockpit scene over it), Concorde's heat shimmer, bloom and the final grade.
+`draw()` first draws the mirror picture (`drawMirror()`), then shadows, the scene (or the cockpit scene over it), Concorde's heat shimmer, contact shadows (`drawAO()`), bloom and the final grade.
 
 ## State
 
@@ -80,6 +80,9 @@ Distant towns and airports are switched by `siteLod()`. Above the clouds Concord
 
 - Quality levels are in `Q` (`core/05-post.js`): low, medium, high. Low also halves cockpit panel resolution.
 - `shareU()` adds the shared uniforms and fog to a material's shader. New shader materials that should fog need it.
+- **Mirror** (`core/07-reflections.js`): the scenery is drawn once more from below the water plane into `mirRT`. Water and wet ground read it with `mirrorAt()` in the shader. `noMir(mesh)` keeps a mesh out of it: do that for flat ground, water, rain and tiny details. There is one mirror height at a time (`mirY()`). Off in low quality, where water reflects only the sky.
+- **Water** (`world/29-water.js`): one shader for the sea (`waterD`), rivers and harbours (`waterMat`) and lakes (`waterL`). Waves, whitecaps, foam streaks and colour come from the wind and weather in `waterStep()`. `SHORE` gives each coast a depth map for shallows and surf.
+- `envPlace(k)` paints what stands on the horizon in reflections on glass and aircraft, per place (`ENVP`).
 - Two sun shadow maps: near and far. `placeSun()` snaps them to texels to stop shimmer.
 - Ground markings are decals (`decal`, `drect`) drawn in order without depth writes, so they do not flicker.
 - Static scenery goes through `bake()`; repeated objects through `instanced()` or `instChunks()`.

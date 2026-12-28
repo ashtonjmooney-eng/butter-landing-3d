@@ -818,7 +818,7 @@ const LM = {
     wf.renderOrder = 5;
     g.add(wf);
     // lake surface behind the wall
-    const lk = new T.Mesh(new T.PlaneGeometry(520, 470), waterD);
+    const lk = noMir(new T.Mesh(new T.PlaneGeometry(520, 470), waterL));
     lk.rotation.x = -Math.PI / 2;
     lk.position.set(0, H - 6, -245);
     lk.receiveShadow = true;

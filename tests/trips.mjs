@@ -4,7 +4,9 @@ await open(async T => {
   await T.ev(TRIP_BOT);
   await T.start('free', 2);
   const legs = [['city', 'bay'], ['bay', 'island'], ['island', 'valley'], ['valley', 'city']];
+  const only = process.argv[2]; // node tests/trips.mjs 0  flies only the first leg
   for (const [i, [a, b]] of legs.entries()) {
+    if (only && +only != i) continue;
     const r = JSON.parse(
       await T.ev(([a, b, t]) => { trip = { from: a, to: b }; trail = []; cfg.type = String(t); applyCfg('type'); loadPlane(); reset(); return bot(); }, [a, b, i % 3])
     );

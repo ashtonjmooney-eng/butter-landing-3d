@@ -160,6 +160,7 @@ function tick(rdt, now) {
     toastT = 0;
   }
   parkStep();
+  waterStep(s, at + (mode == 'title' ? 0 : wxClk));
   draw();
 }
 let hudT = 0;

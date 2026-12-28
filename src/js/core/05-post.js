@@ -1,8 +1,8 @@
 // ---------- post ----------
 const Q = {
   low: { pr: 1, ms: 0, sn: 1024, sf: 0, bloom: 0, fx: 0 },
-  medium: { pr: 1.25, ms: 4, sn: 2048, sf: 1024, bloom: 3, fx: 1 },
-  high: { pr: 2, ms: 4, sn: 4096, sf: 2048, bloom: 5, fx: 1 }
+  medium: { pr: 1.25, ms: 4, sn: 2048, sf: 1024, bloom: 3, fx: 1, ao: 1 },
+  high: { pr: 2, ms: 4, sn: 4096, sf: 2048, bloom: 5, fx: 1, ao: 1 }
 };
 let qual = 'medium',
   ratio = 1,
@@ -44,12 +44,15 @@ const finalM = pp(
     ht: { value: null },
     hk: { value: 0 },
     asp: { value: 1.6 },
+    ao: { value: null },
+    aok: { value: 0 },
     uT: U.uT
   },
-  `uniform sampler2D s,b;uniform vec2 px;uniform float bk,expo,red,fade,fxaa,tm,night,hk,asp,uT;uniform sampler2D ht;varying vec2 u;float hh(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}float hn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(hh(i),hh(i+vec2(1,0)),f.x),mix(hh(i+vec2(0,1)),hh(i+vec2(1,1)),f.x),f.y);}
+  `uniform sampler2D s,b,ao;uniform float aok;uniform vec2 px;uniform float bk,expo,red,fade,fxaa,tm,night,hk,asp,uT;uniform sampler2D ht;varying vec2 u;float hh(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}float hn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(hh(i),hh(i+vec2(1,0)),f.x),mix(hh(i+vec2(0,1)),hh(i+vec2(1,1)),f.x),f.y);}
 vec3 aces(vec3 c){const mat3 a=mat3(.59719,.076,.0284,.35458,.90834,.13383,.04823,.01566,.83777),o=mat3(1.60475,-.10208,-.00327,-.53108,1.10813,-.07276,-.07367,-.00605,1.07602);c=a*c;c=(c*(c+.0245786)-.000090537)/(c*(.983729*c+.4329510)+.238081);return clamp(o*c,0.,1.);}
 vec3 g(vec2 p){return texture2D(s,p).rgb;}float L(vec3 c){c=c/(1.+c);return dot(c,vec3(.3,.6,.1));}
 void main(){vec2 u0=u,u=u0;if(hk>.01){float m=min(1.,texture2D(ht,u0).r);if(m>.004){vec2 q=u0*vec2(asp,1.);float T=uT*9.;vec2 w=vec2(hn(q*38.+vec2(T*.7,T*2.1))+.5*hn(q*83.+vec2(-T,T*3.3)),hn(q*41.+vec2(-T*.6,T*2.4)+9.)+.5*hn(q*90.+vec2(T,T*3.)))-.75;u=u0+w*m*.015*vec2(1./asp,1.)*hk;}}vec3 c=g(u);if(fxaa>.5){float a=L(g(u+vec2(-px.x,-px.y))),d=L(g(u+vec2(px.x,-px.y))),e=L(g(u+vec2(-px.x,px.y))),f=L(g(u+px)),m=L(c);vec2 v=vec2(-((a+d)-(e+f)),(a+e)-(d+f));float r=1./(min(abs(v.x),abs(v.y))+.008);v=clamp(v*r,-6.,6.)*px;float lo=min(m,min(min(a,d),min(e,f))),hi=max(m,max(max(a,d),max(e,f)));if(hi-lo>.03)c=.5*(g(u-v/6.)+g(u+v/6.));}
+if(aok>0.)c*=mix(1.,texture2D(ao,u).r,aok*(1.-smoothstep(1.2,3.,max(c.r,max(c.g,c.b)))));
 if(bk>0.)c+=texture2D(b,u).rgb*bk;c=aces(c*expo);
 c=mix(vec3(dot(c,vec3(.25,.65,.1))),c,1.1);c=mix(c,c*c*(3.-2.*c),.22);
 vec2 q=u-.5;float r=length(q*vec2(1.08,1.))*1.414;c*=1.-.28*smoothstep(.55,1.05,r);
@@ -57,6 +60,47 @@ c=mix(c,vec3(.62,.07,.06),red*smoothstep(.55,1.05,r));c*=1.-fade;
 c=mix(c*12.92,1.055*pow(max(c,vec3(1e-5)),vec3(1./2.4))-.055,step(.0031308,c));
 c+=(fract(52.98*fract(dot(gl_FragCoord.xy+tm,vec2(.0671,.00584))))-.5)/255.;gl_FragColor=vec4(c,1.);}`
 );
+// soft contact shadows where surfaces meet. Half resolution, worked out from the depth picture. For the flight deck it uses the deck's own depth
+const aoM = pp(
+  { z: { value: null }, px: { value: new T.Vector2() }, P: { value: new T.Vector4() }, nf: { value: new T.Vector2() }, R: { value: new T.Vector3() } },
+  `uniform highp sampler2D z;uniform vec2 px,nf;uniform vec4 P;uniform vec3 R;varying vec2 u;
+float Z(vec2 p){float d=texture2D(z,p).r*2.-1.;return 2.*nf.x*nf.y/(nf.y+nf.x-d*(nf.y-nf.x));}
+vec3 X(vec2 p){p=(floor(p*P.zw)+.5)/P.zw;float d=Z(p);return vec3((p*2.-1.)*d/P.xy,-d);}
+void main(){vec3 c=X(u);float D=-c.z;if(D>R.z){gl_FragColor=vec4(1.,1.,0.,1.);return;}
+vec3 l=X(u-vec2(px.x,0.)),r=X(u+vec2(px.x,0.)),b=X(u-vec2(0.,px.y)),t=X(u+vec2(0.,px.y));
+vec3 dx=abs(l.z-c.z)<abs(r.z-c.z)?c-l:r-c,dy=abs(b.z-c.z)<abs(t.z-c.z)?c-b:t-c;vec3 N=normalize(cross(dx,dy));
+float rad=clamp(D*R.y,R.x,R.x*9.),a=fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))))*6.283,o=0.;
+vec2 s=min(rad/D*P.xy*.5,vec2(.12));
+for(int i=0;i<12;i++){float f=(float(i)+.5)/12.;vec2 q=u+vec2(cos(a),sin(a))*s*f;a+=2.399963;vec3 v=X(q)-c;float vv=dot(v,v),vn=dot(v,N)-D*.0012;o+=max(0.,vn)/(vv+rad*rad*.018)*max(0.,1.-vv/(rad*rad))*rad;}
+o=clamp(1.-o*.2,0.,1.);gl_FragColor=vec4(mix(o,1.,smoothstep(R.z*.45,R.z,D)),D/R.z,0.,1.);}`
+);
+const aoB = pp(
+  { s: { value: null }, d: { value: new T.Vector2() } },
+  'uniform sampler2D s;uniform vec2 d;varying vec2 u;void main(){vec2 c=texture2D(s,u).rg;float a=c.r*.3,w=.3;for(int i=-3;i<=3;i++){if(i==0)continue;vec2 q=texture2D(s,u+d*float(i)).rg;float k=(.26-.05*abs(float(i)))*max(0.,1.-abs(q.g-c.g)/(c.g*.06+.0004));a+=q.r*k;w+=k;}gl_FragColor=vec4(a/w,c.g,0.,1.);}'
+);
+let aoRT = null;
+function drawAO(c, r, k, far) {
+  const W = rt.width >> 1,
+    H = rt.height >> 1;
+  if (!aoRT || aoRT[0].width != W || aoRT[0].height != H) {
+    if (aoRT) aoRT.forEach(o => o.dispose());
+    aoRT = [0, 1].map(() => new T.WebGLRenderTarget(W, H, { type: T.HalfFloatType, depthBuffer: false }));
+  }
+  const u = aoM.uniforms,
+    p = c.projectionMatrix.elements;
+  u.z.value = rt.depthTexture;
+  u.px.value.set(1 / W, 1 / H);
+  u.P.value.set(p[0], p[5], rt.width, rt.height);
+  u.nf.value.set(c.near, c.far);
+  u.R.value.set(r, k, far);
+  pass(aoM, aoRT[0]);
+  aoB.uniforms.s.value = aoRT[0].texture;
+  aoB.uniforms.d.value.set(1 / W, 0);
+  pass(aoB, aoRT[1]);
+  aoB.uniforms.s.value = aoRT[1].texture;
+  aoB.uniforms.d.value.set(0, 1 / H);
+  pass(aoB, aoRT[0]);
+}
 const pass = (m, to) => {
   fsq.material = m;
   rn.setRenderTarget(to);
@@ -71,9 +115,13 @@ function resize(force) {
   rn.setPixelRatio(ratio);
   rn.setSize(w, h);
   const q = Q[qual];
-  if (rt) rt.dispose();
+  if (rt) {
+    if (rt.depthTexture) rt.depthTexture.dispose();
+    rt.dispose();
+  }
   bl.forEach(b => b.dispose());
   rt = new T.WebGLRenderTarget(W, H, { type: T.HalfFloatType, samples: q.ms, stencilBuffer: true });
+  if (q.ao) rt.depthTexture = new T.DepthTexture(W, H, T.UnsignedInt248Type, undefined, undefined, undefined, T.NearestFilter, T.NearestFilter, undefined, T.DepthStencilFormat);
   bl = [];
   let a = W >> 1,
     b = H >> 1;
@@ -106,6 +154,7 @@ let deckSc = null,
 function draw() {
   resize();
   rn.info.reset();
+  drawMirror();
   rn.setRenderTarget(rt);
   rn.clear();
   rn.render(sc, cam);
@@ -137,6 +186,12 @@ function draw() {
   }
   const f = finalM.uniforms;
   f.hk.value = 0;
+  f.aok.value = 0;
+  if (Q[qual].ao) {
+    deckSc && deckCam ? drawAO(deckCam, 0.05, 0.09, 6) : drawAO(cam, 0.7, 0.03, 900);
+    f.ao.value = aoRT[0].texture;
+    f.aok.value = 0.85;
+  }
   if (heatOn > 0.02 && !deckSc && mode != 'title' && Q[qual].fx && !calm()) {
     const w = Math.max(2, rt.width >> 2),
       h = Math.max(2, rt.height >> 2);

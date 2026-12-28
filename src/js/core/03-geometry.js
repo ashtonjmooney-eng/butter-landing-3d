@@ -153,6 +153,8 @@ function bake(root, chunk = 0, o = {}) {
     o2.receiveShadow = b.rs;
     o2.renderOrder = b.ro;
     o2.matrixAutoUpdate = false;
+    if (b.mat.userData.wet || (b.mat.depthWrite === false && b.mat.polygonOffset)) noMir(o2);
+    if (b.mat.userData.wet) wets.push(o2);
     root.add(o2);
     out.push(o2);
   }
@@ -199,6 +201,8 @@ function decal(p, verts, c, order, mat) {
   const o = new T.Mesh(g, m);
   o.receiveShadow = true;
   o.renderOrder = order;
+  noMir(o);
+  if (m.userData.wet) wets.push(o);
   p.add(o);
   return o;
 }

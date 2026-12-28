@@ -65,6 +65,7 @@ m.xy+=vec2(-d.y,d.x)*position.x*W+d*(.5-position.y)*W*2.;gl_Position=projectionM
     m.renderOrder = 34;
     m.visible = false;
     m.userData.o = o;
+    noMir(m);
     sc.add(m);
     return m;
   },
@@ -118,6 +119,7 @@ gl_FragColor=vec4(mix(col*.62,col*2.1,clamp(s+.25*m,0.,1.)),clamp(m*.34+s*.4,0.,
 wetM.frustumCulled = false;
 wetM.renderOrder = 60;
 wetM.visible = false;
+noMir(wetM);
 sc.add(wetM);
 // a bolt: a jagged ribbon with side branches, new for every flash
 const boltM = new T.Mesh(new T.BufferGeometry(), new T.MeshBasicMaterial({ transparent: true, fog: false, side: T.DoubleSide, depthWrite: false, blending: T.AdditiveBlending }));

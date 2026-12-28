@@ -246,6 +246,7 @@ const ocean = (() => {
   o.renderOrder = -95;
   o.position.y = SEA;
   o.visible = false;
+  noMir(o);
   world.add(o);
   return o;
 })();
@@ -345,7 +346,7 @@ function placeHouses(C, HS, ch = 1100) {
   instChunks(C, u, whiteM, HS.b, ch);
   instChunks(C, gableG, whiteM, HS.g, ch);
   instChunks(C, hipG, whiteM, HS.h, ch);
-  instChunks(C, u, whiteM, HS.t, ch, false);
-  instChunks(C, u, whiteM, HS.d, ch, false);
-  instChunks(C, u, winLit, HS.w, ch, false);
+  instChunks(C, u, whiteM, HS.t, ch, false).forEach(noMir);
+  instChunks(C, u, whiteM, HS.d, ch, false).forEach(noMir);
+  instChunks(C, u, winLit, HS.w, ch, false).forEach(noMir);
 }

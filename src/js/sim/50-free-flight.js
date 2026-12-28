@@ -64,6 +64,8 @@ async function freeWorld(note) {
 }
 function enterFree() {
   freeOn = true;
+  envPlace('free');
+  envBake();
   if (airport) airport.visible = false;
   ocean.visible = true;
   ocean.position.y = SEA;
@@ -104,6 +106,8 @@ function leaveFree() {
       if (t) t.visible = true;
       if (farM[k]) farM[k].visible = false;
     }
+  envPlace(simMap);
+  envBake();
   if (airport) airport.visible = true;
   world.position.set(0, 0, 0);
   LF.matrix.identity();
@@ -704,6 +708,10 @@ function needMap(k) {
 }
 function showMap(k) {
   needMap(k);
+  if (envKey != k && !freeOn) {
+    envPlace(k);
+    envBake();
+  }
   for (const i in maps) maps[i].visible = i == k;
   ocean.visible = k == 'island' || k == 'bay';
   ocean.position.y = k == 'island' ? isl.L : SEA;

@@ -155,22 +155,6 @@ tx*=mix(.62,1.42,n2)*mix(.78,1.2,n1)*mix(.9,1.1,n3);tx=mix(tx,tx*vec3(1.5,1.18,.
 float gk=(1.-smoothstep(20.,70.,vW.y))*(1.-clamp(vB,0.,1.));vec3 hd=vec3(mix(1.,lu,.62*(1.-smoothstep(900.,5000.,dv)))*mix(.86,1.14,n2));diffuseColor.rgb*=mix(hd,mix(vec3(dot(tx,vec3(.3,.6,.1))),tx,.86)*2.25,gk);`
     )
 );
-const waterMat = mulU(new T.MeshStandardMaterial({ color: 0x0f4a66, roughness: 0.13, metalness: 0.05, ...DEC }), wpos, s =>
-  s
-    .replace('#include <common>', '#include <common>\nvarying vec3 vW;uniform float uT,uNight;uniform vec3 uSkyTop,uSkyLow;' + NOI)
-    .replace(
-      '#include <normal_fragment_maps>',
-      `{vec2 p=vW.xz;float fd=1./(1.+length(vViewPosition)/420.);float e=1.;
-vec2 a=p/11.+uT*vec2(.22,.13),b=p/5.3-uT*vec2(.17,.3);float h0=nn(a)+.5*nn(b),hx=nn(a+vec2(.12,0.))+.5*nn(b+vec2(.12,0.)),hz=nn(a+vec2(0.,.12))+.5*nn(b+vec2(0.,.12));
-vec3 wn=normalize(vec3((h0-hx)*2.4*fd,1.,(h0-hz)*2.4*fd));normal=normalize((viewMatrix*vec4(wn,0.)).xyz);vec3 V0=normalize(vViewPosition),up=normalize((viewMatrix*vec4(0.,1.,0.,0.)).xyz),R0=reflect(-V0,normal);float ry=dot(R0,up);if(ry<.04)normal=normalize(V0+normalize(R0+up*(.08-ry)));}`
-    )
-    .replace('#include <color_fragment>', 'diffuseColor.rgb*=mix(.75,1.35,nn(vW.xz/160.));')
-);
-const waterD = waterMat.clone();
-waterD.depthTest = waterD.depthWrite = true;
-waterD.polygonOffset = false;
-waterD.onBeforeCompile = waterMat.onBeforeCompile;
-waterD.customProgramCacheKey = () => 'waterD';
 // facades: greyscale walls tinted per building, separate lit-window layer
 const facade = kind => {
   const N = 8,
@@ -392,6 +376,7 @@ class Traffic {
     this.c.forEach((_, i) => this.m.setColorAt(i, c.set(carCols[(r() * carCols.length) | 0])));
     this.m.castShadow = true;
     this.m.frustumCulled = false;
+    noMir(this.m);
     p.add(this.m);
     this.D = new T.Object3D();
   }

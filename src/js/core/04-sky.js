@@ -32,6 +32,43 @@ const envGround = new T.Mesh(new T.CircleGeometry(95, 24), new T.MeshBasicMateri
 envGround.rotation.x = -Math.PI / 2;
 envGround.position.y = -4;
 envSc.add(envGround);
+// what stands on the horizon in reflections: towns, hills or open sea, by place
+const ENVP = {
+    city: ['#66705a', '#59636b', 9, 0.8],
+    valley: ['#4f6a38', '#5d7060', 13, 0],
+    island: ['#1d4a62', '#48663c', 14, 0.1],
+    bay: ['#2a4f62', '#6b7770', 5, 0.35],
+    lax: ['#8b8468', '#8d9094', 5, 0.7],
+    free: ['#2c5364', '#64766a', 4, 0.1]
+  },
+  envBand = new T.Mesh(new T.CylinderGeometry(92, 92, 22, 48, 1, true).translate(0, 7, 0), new T.MeshBasicMaterial({ transparent: true, side: T.BackSide, fog: false }));
+envSc.add(envBand);
+let envKey = 'city';
+function envPlace(k) {
+  const [gr, ho, hi, town] = ENVP[k] || ENVP.city,
+    r = rng(k.length * 77 + 5);
+  envKey = k;
+  envGround.userData.c = new T.Color(gr);
+  if (envBand.material.map) envBand.material.map.dispose();
+  envBand.material.map = tex(1024, 128, (x, w, h) => {
+    const y0 = (18 / 22) * h * 0.79 + 18; // the horizon line
+    x.fillStyle = ho;
+    x.beginPath();
+    x.moveTo(0, h);
+    for (let i = 0; i <= w; i += 8) x.lineTo(i, y0 - hi * (1.2 + 1.3 * Math.sin((i / w) * 25.13 + 1) * Math.sin((i / w) * 12.57) + 0.7 * Math.sin((i / w) * 69)) - 2);
+    x.lineTo(w, h);
+    x.fill();
+    for (let i = 0; i < 260 * town; i++) {
+      const X = r() * w,
+        H = 4 + r() * r() * 26;
+      x.fillStyle = ['#aab4ba', '#8b96a0', '#c4bfb4', '#5f6f7d', '#b79f88'][(r() * 5) | 0];
+      x.fillRect(X, y0 - H, 5 + r() * 9, H + 8);
+    }
+    x.fillStyle = gr;
+    x.fillRect(0, y0 + 2, w, h);
+  });
+  envBand.material.needsUpdate = true;
+}
 const pm = new T.PMREMGenerator(rn);
 let envRT = null,
   envHr = -9;

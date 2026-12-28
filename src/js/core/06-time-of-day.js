@@ -48,7 +48,10 @@ function setTime(hr) {
 function envBake() {
   const k = clamp(Math.sin(((curHr - 6) / 12) * Math.PI) * 3 + 0.25),
     fl = skyMat.uniforms.fl.value;
-  envGround.material.color.set(0x9a9c8e).multiplyScalar(lerp(0.12, 0.75, k) * (1 - 0.6 * WV.dk));
+  if (!envGround.userData.c) envPlace(envKey);
+  const lm = lerp(0.03, 0.95, k) * (1 - 0.55 * WV.ov) * (1 - 0.5 * WV.dk);
+  envGround.material.color.copy(envGround.userData.c).multiplyScalar(lm * 1.25);
+  envBand.material.color.copy(U.uSkyLow.value).lerp(WV.tc.setRGB(1, 1, 1), 0.55).multiplyScalar(lm);
   skyMat.uniforms.disc.value = skyMat.uniforms.fl.value = 0;
   const o = envRT;
   envRT = pm.fromScene(envSc, 0.02, 0.1, 200);

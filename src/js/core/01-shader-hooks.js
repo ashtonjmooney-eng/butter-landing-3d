@@ -26,19 +26,30 @@
   C.fog_pars_vertex = '#ifdef USE_FOG\nvarying vec3 vFogRay;\n#endif';
   C.fog_vertex = '#ifdef USE_FOG\nvFogRay=mvPosition.xyz*mat3(viewMatrix);\n#endif';
   C.fog_pars_fragment =
-    '#ifdef USE_FOG\nuniform vec3 fogColor;uniform float fogNear;uniform float fogFar;uniform vec3 uSunDir;uniform vec3 uSunTint;uniform vec4 uWx,uRw;uniform float uRl;varying vec3 vFogRay;\n#endif';
+    '#ifdef USE_FOG\nuniform vec3 fogColor;uniform float fogNear;uniform float fogFar;uniform vec3 uSunDir;uniform vec3 uSunTint;uniform vec4 uWx,uRw;uniform float uRl;uniform sampler2D uMir;uniform mat4 uMirM;uniform vec4 uMir1;varying vec3 vFogRay;\nvec3 mirrorAt(vec3 r,vec2 o,float l){vec4 q=uMirM*vec4(cameraPosition+r,1.);return textureLod(uMir,clamp(q.xy/q.w+o,.002,.998),l).rgb;}\n#endif';
+  // the mirror: uMir1 = on, projection x and y, height in pixels
   // weather on the ground: uWx = snow, wetness, world offset. uRw = runway start and direction, uRl its length. Smooth things (water, glass) are left alone
   C.lights_physical_fragment =
     `#ifdef USE_FOG
+#define WETK
+ float wetK=0.;
  if(uWx.x+uWx.y>.001&&roughnessFactor>.2){float up=smoothstep(.5,.86,inverseTransformDirection(normal,viewMatrix).y);
  vec2 wp=cameraPosition.xz+vFogRay.xz,wr=wp-uRw.xy,wq=(wp-uWx.zw)*.045;float al=dot(wr,uRw.zw),sd=abs(wr.x*uRw.w-wr.y*uRw.z);
  float rw=(1.-smoothstep(23.,31.,sd))*step(-60.,al)*step(al,uRl+60.);
  float pt=.5+.25*sin(wq.x+1.7*sin(wq.y*.7))+.25*sin(wq.y*1.3+1.9*sin(wq.x*.6));
  float sk=uWx.x*up*mix(mix(.8,1.,pt),.16*pt,rw),wk=uWx.y*up;
  diffuseColor.rgb=mix(diffuseColor.rgb*(1.-.34*wk),vec3(.76,.81,.88),sk);
- roughnessFactor=mix(mix(roughnessFactor,mix(.5,.16,pt*rw),wk*mix(.45,.9,rw)),.85,sk);}
+ roughnessFactor=mix(mix(roughnessFactor,mix(.5,.16,pt*rw),wk*mix(.45,.9,rw)),.85,sk);
+ wetK=wk*(1.-sk)*smoothstep(.93,.99,up)*mix(.12+.5*smoothstep(.45,.8,pt),.75+.25*pt,rw);}
 #endif
 ` + C.lights_physical_fragment;
+  // puddles and wet runways mirror the lights and the scenery
+  C.opaque_fragment += `
+#if defined(USE_FOG)&&defined(WETK)
+ if(wetK>.01&&uMir1.x>.5){float wd=length(vFogRay),wc=max(-vFogRay.y/wd,0.);vec2 wo=(fract(sin((cameraPosition.xz+vFogRay.xz-uWx.zw)*mat2(12.98,78.23,39.34,11.13))*43758.5)-.5)*.006/(1.+wd*.03);
+ float wf=(.03+.97*pow(1.-wc,5.))*wetK;gl_FragColor.rgb=mix(gl_FragColor.rgb,(mirrorAt(vFogRay,wo,1.2)+mirrorAt(vFogRay,wo.yx+vec2(0.,-.012),2.2)+mirrorAt(vFogRay,-wo+vec2(0.,.012),2.2))*.333,wf);}
+#endif
+`;
   C.fog_fragment = `#ifdef USE_FOG
  {float d=length(vFogRay);vec3 fr=vFogRay/d;float k=fogFar*fr.y;
  float od=exp(-fogFar*max(cameraPosition.y,0.))*(abs(k*d)<1e-3?d:(1.-exp(-d*k))/k);
@@ -57,7 +68,10 @@ const U = {
   uAl: { value: 0 },
   uWx: { value: new T.Vector4() },
   uRw: { value: new T.Vector4() },
-  uRl: { value: 3000 }
+  uRl: { value: 3000 },
+  uMir: { value: null },
+  uMirM: { value: new T.Matrix4() },
+  uMir1: { value: new T.Vector4() }
 };
 const shareU = s => {
   s.uniforms.uSunDir = U.uSunDir;
@@ -65,6 +79,9 @@ const shareU = s => {
   s.uniforms.uWx = U.uWx;
   s.uniforms.uRw = U.uRw;
   s.uniforms.uRl = U.uRl;
+  s.uniforms.uMir = U.uMir;
+  s.uniforms.uMirM = U.uMirM;
+  s.uniforms.uMir1 = U.uMir1;
 };
 // aircraft stay clean in the snow
 const dryU = { value: new T.Vector4() };

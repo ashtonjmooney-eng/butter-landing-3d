@@ -2469,19 +2469,30 @@ const rng = s => () => {
   C.fog_pars_vertex = '#ifdef USE_FOG\nvarying vec3 vFogRay;\n#endif';
   C.fog_vertex = '#ifdef USE_FOG\nvFogRay=mvPosition.xyz*mat3(viewMatrix);\n#endif';
   C.fog_pars_fragment =
-    '#ifdef USE_FOG\nuniform vec3 fogColor;uniform float fogNear;uniform float fogFar;uniform vec3 uSunDir;uniform vec3 uSunTint;uniform vec4 uWx,uRw;uniform float uRl;varying vec3 vFogRay;\n#endif';
+    '#ifdef USE_FOG\nuniform vec3 fogColor;uniform float fogNear;uniform float fogFar;uniform vec3 uSunDir;uniform vec3 uSunTint;uniform vec4 uWx,uRw;uniform float uRl;uniform sampler2D uMir;uniform mat4 uMirM;uniform vec4 uMir1;varying vec3 vFogRay;\nvec3 mirrorAt(vec3 r,vec2 o,float l){vec4 q=uMirM*vec4(cameraPosition+r,1.);return textureLod(uMir,clamp(q.xy/q.w+o,.002,.998),l).rgb;}\n#endif';
+  // the mirror: uMir1 = on, projection x and y, height in pixels
   // weather on the ground: uWx = snow, wetness, world offset. uRw = runway start and direction, uRl its length. Smooth things (water, glass) are left alone
   C.lights_physical_fragment =
     `#ifdef USE_FOG
+#define WETK
+ float wetK=0.;
  if(uWx.x+uWx.y>.001&&roughnessFactor>.2){float up=smoothstep(.5,.86,inverseTransformDirection(normal,viewMatrix).y);
  vec2 wp=cameraPosition.xz+vFogRay.xz,wr=wp-uRw.xy,wq=(wp-uWx.zw)*.045;float al=dot(wr,uRw.zw),sd=abs(wr.x*uRw.w-wr.y*uRw.z);
  float rw=(1.-smoothstep(23.,31.,sd))*step(-60.,al)*step(al,uRl+60.);
  float pt=.5+.25*sin(wq.x+1.7*sin(wq.y*.7))+.25*sin(wq.y*1.3+1.9*sin(wq.x*.6));
  float sk=uWx.x*up*mix(mix(.8,1.,pt),.16*pt,rw),wk=uWx.y*up;
  diffuseColor.rgb=mix(diffuseColor.rgb*(1.-.34*wk),vec3(.76,.81,.88),sk);
- roughnessFactor=mix(mix(roughnessFactor,mix(.5,.16,pt*rw),wk*mix(.45,.9,rw)),.85,sk);}
+ roughnessFactor=mix(mix(roughnessFactor,mix(.5,.16,pt*rw),wk*mix(.45,.9,rw)),.85,sk);
+ wetK=wk*(1.-sk)*smoothstep(.93,.99,up)*mix(.12+.5*smoothstep(.45,.8,pt),.75+.25*pt,rw);}
 #endif
 ` + C.lights_physical_fragment;
+  // puddles and wet runways mirror the lights and the scenery
+  C.opaque_fragment += `
+#if defined(USE_FOG)&&defined(WETK)
+ if(wetK>.01&&uMir1.x>.5){float wd=length(vFogRay),wc=max(-vFogRay.y/wd,0.);vec2 wo=(fract(sin((cameraPosition.xz+vFogRay.xz-uWx.zw)*mat2(12.98,78.23,39.34,11.13))*43758.5)-.5)*.006/(1.+wd*.03);
+ float wf=(.03+.97*pow(1.-wc,5.))*wetK;gl_FragColor.rgb=mix(gl_FragColor.rgb,(mirrorAt(vFogRay,wo,1.2)+mirrorAt(vFogRay,wo.yx+vec2(0.,-.012),2.2)+mirrorAt(vFogRay,-wo+vec2(0.,.012),2.2))*.333,wf);}
+#endif
+`;
   C.fog_fragment = `#ifdef USE_FOG
  {float d=length(vFogRay);vec3 fr=vFogRay/d;float k=fogFar*fr.y;
  float od=exp(-fogFar*max(cameraPosition.y,0.))*(abs(k*d)<1e-3?d:(1.-exp(-d*k))/k);
@@ -2500,7 +2511,10 @@ const U = {
   uAl: { value: 0 },
   uWx: { value: new T.Vector4() },
   uRw: { value: new T.Vector4() },
-  uRl: { value: 3000 }
+  uRl: { value: 3000 },
+  uMir: { value: null },
+  uMirM: { value: new T.Matrix4() },
+  uMir1: { value: new T.Vector4() }
 };
 const shareU = s => {
   s.uniforms.uSunDir = U.uSunDir;
@@ -2508,6 +2522,9 @@ const shareU = s => {
   s.uniforms.uWx = U.uWx;
   s.uniforms.uRw = U.uRw;
   s.uniforms.uRl = U.uRl;
+  s.uniforms.uMir = U.uMir;
+  s.uniforms.uMirM = U.uMirM;
+  s.uniforms.uMir1 = U.uMir1;
 };
 // aircraft stay clean in the snow
 const dryU = { value: new T.Vector4() };
@@ -2732,6 +2749,8 @@ function bake(root, chunk = 0, o = {}) {
     o2.receiveShadow = b.rs;
     o2.renderOrder = b.ro;
     o2.matrixAutoUpdate = false;
+    if (b.mat.userData.wet || (b.mat.depthWrite === false && b.mat.polygonOffset)) noMir(o2);
+    if (b.mat.userData.wet) wets.push(o2);
     root.add(o2);
     out.push(o2);
   }
@@ -2778,6 +2797,8 @@ function decal(p, verts, c, order, mat) {
   const o = new T.Mesh(g, m);
   o.receiveShadow = true;
   o.renderOrder = order;
+  noMir(o);
+  if (m.userData.wet) wets.push(o);
   p.add(o);
   return o;
 }
@@ -2878,14 +2899,51 @@ const envGround = new T.Mesh(new T.CircleGeometry(95, 24), new T.MeshBasicMateri
 envGround.rotation.x = -Math.PI / 2;
 envGround.position.y = -4;
 envSc.add(envGround);
+// what stands on the horizon in reflections: towns, hills or open sea, by place
+const ENVP = {
+    city: ['#66705a', '#59636b', 9, 0.8],
+    valley: ['#4f6a38', '#5d7060', 13, 0],
+    island: ['#1d4a62', '#48663c', 14, 0.1],
+    bay: ['#2a4f62', '#6b7770', 5, 0.35],
+    lax: ['#8b8468', '#8d9094', 5, 0.7],
+    free: ['#2c5364', '#64766a', 4, 0.1]
+  },
+  envBand = new T.Mesh(new T.CylinderGeometry(92, 92, 22, 48, 1, true).translate(0, 7, 0), new T.MeshBasicMaterial({ transparent: true, side: T.BackSide, fog: false }));
+envSc.add(envBand);
+let envKey = 'city';
+function envPlace(k) {
+  const [gr, ho, hi, town] = ENVP[k] || ENVP.city,
+    r = rng(k.length * 77 + 5);
+  envKey = k;
+  envGround.userData.c = new T.Color(gr);
+  if (envBand.material.map) envBand.material.map.dispose();
+  envBand.material.map = tex(1024, 128, (x, w, h) => {
+    const y0 = (18 / 22) * h * 0.79 + 18; // the horizon line
+    x.fillStyle = ho;
+    x.beginPath();
+    x.moveTo(0, h);
+    for (let i = 0; i <= w; i += 8) x.lineTo(i, y0 - hi * (1.2 + 1.3 * Math.sin((i / w) * 25.13 + 1) * Math.sin((i / w) * 12.57) + 0.7 * Math.sin((i / w) * 69)) - 2);
+    x.lineTo(w, h);
+    x.fill();
+    for (let i = 0; i < 260 * town; i++) {
+      const X = r() * w,
+        H = 4 + r() * r() * 26;
+      x.fillStyle = ['#aab4ba', '#8b96a0', '#c4bfb4', '#5f6f7d', '#b79f88'][(r() * 5) | 0];
+      x.fillRect(X, y0 - H, 5 + r() * 9, H + 8);
+    }
+    x.fillStyle = gr;
+    x.fillRect(0, y0 + 2, w, h);
+  });
+  envBand.material.needsUpdate = true;
+}
 const pm = new T.PMREMGenerator(rn);
 let envRT = null,
   envHr = -9;
 // ---------- post ----------
 const Q = {
   low: { pr: 1, ms: 0, sn: 1024, sf: 0, bloom: 0, fx: 0 },
-  medium: { pr: 1.25, ms: 4, sn: 2048, sf: 1024, bloom: 3, fx: 1 },
-  high: { pr: 2, ms: 4, sn: 4096, sf: 2048, bloom: 5, fx: 1 }
+  medium: { pr: 1.25, ms: 4, sn: 2048, sf: 1024, bloom: 3, fx: 1, ao: 1 },
+  high: { pr: 2, ms: 4, sn: 4096, sf: 2048, bloom: 5, fx: 1, ao: 1 }
 };
 let qual = 'medium',
   ratio = 1,
@@ -2927,12 +2985,15 @@ const finalM = pp(
     ht: { value: null },
     hk: { value: 0 },
     asp: { value: 1.6 },
+    ao: { value: null },
+    aok: { value: 0 },
     uT: U.uT
   },
-  `uniform sampler2D s,b;uniform vec2 px;uniform float bk,expo,red,fade,fxaa,tm,night,hk,asp,uT;uniform sampler2D ht;varying vec2 u;float hh(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}float hn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(hh(i),hh(i+vec2(1,0)),f.x),mix(hh(i+vec2(0,1)),hh(i+vec2(1,1)),f.x),f.y);}
+  `uniform sampler2D s,b,ao;uniform float aok;uniform vec2 px;uniform float bk,expo,red,fade,fxaa,tm,night,hk,asp,uT;uniform sampler2D ht;varying vec2 u;float hh(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}float hn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(hh(i),hh(i+vec2(1,0)),f.x),mix(hh(i+vec2(0,1)),hh(i+vec2(1,1)),f.x),f.y);}
 vec3 aces(vec3 c){const mat3 a=mat3(.59719,.076,.0284,.35458,.90834,.13383,.04823,.01566,.83777),o=mat3(1.60475,-.10208,-.00327,-.53108,1.10813,-.07276,-.07367,-.00605,1.07602);c=a*c;c=(c*(c+.0245786)-.000090537)/(c*(.983729*c+.4329510)+.238081);return clamp(o*c,0.,1.);}
 vec3 g(vec2 p){return texture2D(s,p).rgb;}float L(vec3 c){c=c/(1.+c);return dot(c,vec3(.3,.6,.1));}
 void main(){vec2 u0=u,u=u0;if(hk>.01){float m=min(1.,texture2D(ht,u0).r);if(m>.004){vec2 q=u0*vec2(asp,1.);float T=uT*9.;vec2 w=vec2(hn(q*38.+vec2(T*.7,T*2.1))+.5*hn(q*83.+vec2(-T,T*3.3)),hn(q*41.+vec2(-T*.6,T*2.4)+9.)+.5*hn(q*90.+vec2(T,T*3.)))-.75;u=u0+w*m*.015*vec2(1./asp,1.)*hk;}}vec3 c=g(u);if(fxaa>.5){float a=L(g(u+vec2(-px.x,-px.y))),d=L(g(u+vec2(px.x,-px.y))),e=L(g(u+vec2(-px.x,px.y))),f=L(g(u+px)),m=L(c);vec2 v=vec2(-((a+d)-(e+f)),(a+e)-(d+f));float r=1./(min(abs(v.x),abs(v.y))+.008);v=clamp(v*r,-6.,6.)*px;float lo=min(m,min(min(a,d),min(e,f))),hi=max(m,max(max(a,d),max(e,f)));if(hi-lo>.03)c=.5*(g(u-v/6.)+g(u+v/6.));}
+if(aok>0.)c*=mix(1.,texture2D(ao,u).r,aok*(1.-smoothstep(1.2,3.,max(c.r,max(c.g,c.b)))));
 if(bk>0.)c+=texture2D(b,u).rgb*bk;c=aces(c*expo);
 c=mix(vec3(dot(c,vec3(.25,.65,.1))),c,1.1);c=mix(c,c*c*(3.-2.*c),.22);
 vec2 q=u-.5;float r=length(q*vec2(1.08,1.))*1.414;c*=1.-.28*smoothstep(.55,1.05,r);
@@ -2940,6 +3001,47 @@ c=mix(c,vec3(.62,.07,.06),red*smoothstep(.55,1.05,r));c*=1.-fade;
 c=mix(c*12.92,1.055*pow(max(c,vec3(1e-5)),vec3(1./2.4))-.055,step(.0031308,c));
 c+=(fract(52.98*fract(dot(gl_FragCoord.xy+tm,vec2(.0671,.00584))))-.5)/255.;gl_FragColor=vec4(c,1.);}`
 );
+// soft contact shadows where surfaces meet. Half resolution, worked out from the depth picture. For the flight deck it uses the deck's own depth
+const aoM = pp(
+  { z: { value: null }, px: { value: new T.Vector2() }, P: { value: new T.Vector4() }, nf: { value: new T.Vector2() }, R: { value: new T.Vector3() } },
+  `uniform highp sampler2D z;uniform vec2 px,nf;uniform vec4 P;uniform vec3 R;varying vec2 u;
+float Z(vec2 p){float d=texture2D(z,p).r*2.-1.;return 2.*nf.x*nf.y/(nf.y+nf.x-d*(nf.y-nf.x));}
+vec3 X(vec2 p){p=(floor(p*P.zw)+.5)/P.zw;float d=Z(p);return vec3((p*2.-1.)*d/P.xy,-d);}
+void main(){vec3 c=X(u);float D=-c.z;if(D>R.z){gl_FragColor=vec4(1.,1.,0.,1.);return;}
+vec3 l=X(u-vec2(px.x,0.)),r=X(u+vec2(px.x,0.)),b=X(u-vec2(0.,px.y)),t=X(u+vec2(0.,px.y));
+vec3 dx=abs(l.z-c.z)<abs(r.z-c.z)?c-l:r-c,dy=abs(b.z-c.z)<abs(t.z-c.z)?c-b:t-c;vec3 N=normalize(cross(dx,dy));
+float rad=clamp(D*R.y,R.x,R.x*9.),a=fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))))*6.283,o=0.;
+vec2 s=min(rad/D*P.xy*.5,vec2(.12));
+for(int i=0;i<12;i++){float f=(float(i)+.5)/12.;vec2 q=u+vec2(cos(a),sin(a))*s*f;a+=2.399963;vec3 v=X(q)-c;float vv=dot(v,v),vn=dot(v,N)-D*.0012;o+=max(0.,vn)/(vv+rad*rad*.018)*max(0.,1.-vv/(rad*rad))*rad;}
+o=clamp(1.-o*.2,0.,1.);gl_FragColor=vec4(mix(o,1.,smoothstep(R.z*.45,R.z,D)),D/R.z,0.,1.);}`
+);
+const aoB = pp(
+  { s: { value: null }, d: { value: new T.Vector2() } },
+  'uniform sampler2D s;uniform vec2 d;varying vec2 u;void main(){vec2 c=texture2D(s,u).rg;float a=c.r*.3,w=.3;for(int i=-3;i<=3;i++){if(i==0)continue;vec2 q=texture2D(s,u+d*float(i)).rg;float k=(.26-.05*abs(float(i)))*max(0.,1.-abs(q.g-c.g)/(c.g*.06+.0004));a+=q.r*k;w+=k;}gl_FragColor=vec4(a/w,c.g,0.,1.);}'
+);
+let aoRT = null;
+function drawAO(c, r, k, far) {
+  const W = rt.width >> 1,
+    H = rt.height >> 1;
+  if (!aoRT || aoRT[0].width != W || aoRT[0].height != H) {
+    if (aoRT) aoRT.forEach(o => o.dispose());
+    aoRT = [0, 1].map(() => new T.WebGLRenderTarget(W, H, { type: T.HalfFloatType, depthBuffer: false }));
+  }
+  const u = aoM.uniforms,
+    p = c.projectionMatrix.elements;
+  u.z.value = rt.depthTexture;
+  u.px.value.set(1 / W, 1 / H);
+  u.P.value.set(p[0], p[5], rt.width, rt.height);
+  u.nf.value.set(c.near, c.far);
+  u.R.value.set(r, k, far);
+  pass(aoM, aoRT[0]);
+  aoB.uniforms.s.value = aoRT[0].texture;
+  aoB.uniforms.d.value.set(1 / W, 0);
+  pass(aoB, aoRT[1]);
+  aoB.uniforms.s.value = aoRT[1].texture;
+  aoB.uniforms.d.value.set(0, 1 / H);
+  pass(aoB, aoRT[0]);
+}
 const pass = (m, to) => {
   fsq.material = m;
   rn.setRenderTarget(to);
@@ -2954,9 +3056,13 @@ function resize(force) {
   rn.setPixelRatio(ratio);
   rn.setSize(w, h);
   const q = Q[qual];
-  if (rt) rt.dispose();
+  if (rt) {
+    if (rt.depthTexture) rt.depthTexture.dispose();
+    rt.dispose();
+  }
   bl.forEach(b => b.dispose());
   rt = new T.WebGLRenderTarget(W, H, { type: T.HalfFloatType, samples: q.ms, stencilBuffer: true });
+  if (q.ao) rt.depthTexture = new T.DepthTexture(W, H, T.UnsignedInt248Type, undefined, undefined, undefined, T.NearestFilter, T.NearestFilter, undefined, T.DepthStencilFormat);
   bl = [];
   let a = W >> 1,
     b = H >> 1;
@@ -2989,6 +3095,7 @@ let deckSc = null,
 function draw() {
   resize();
   rn.info.reset();
+  drawMirror();
   rn.setRenderTarget(rt);
   rn.clear();
   rn.render(sc, cam);
@@ -3020,6 +3127,12 @@ function draw() {
   }
   const f = finalM.uniforms;
   f.hk.value = 0;
+  f.aok.value = 0;
+  if (Q[qual].ao) {
+    deckSc && deckCam ? drawAO(deckCam, 0.05, 0.09, 6) : drawAO(cam, 0.7, 0.03, 900);
+    f.ao.value = aoRT[0].texture;
+    f.aok.value = 0.85;
+  }
   if (heatOn > 0.02 && !deckSc && mode != 'title' && Q[qual].fx && !calm()) {
     const w = Math.max(2, rt.width >> 2),
       h = Math.max(2, rt.height >> 2);
@@ -3126,7 +3239,10 @@ function setTime(hr) {
 function envBake() {
   const k = clamp(Math.sin(((curHr - 6) / 12) * Math.PI) * 3 + 0.25),
     fl = skyMat.uniforms.fl.value;
-  envGround.material.color.set(0x9a9c8e).multiplyScalar(lerp(0.12, 0.75, k) * (1 - 0.6 * WV.dk));
+  if (!envGround.userData.c) envPlace(envKey);
+  const lm = lerp(0.03, 0.95, k) * (1 - 0.55 * WV.ov) * (1 - 0.5 * WV.dk);
+  envGround.material.color.copy(envGround.userData.c).multiplyScalar(lm * 1.25);
+  envBand.material.color.copy(U.uSkyLow.value).lerp(WV.tc.setRGB(1, 1, 1), 0.55).multiplyScalar(lm);
   skyMat.uniforms.disc.value = skyMat.uniforms.fl.value = 0;
   const o = envRT;
   envRT = pm.fromScene(envSc, 0.02, 0.1, 200);
@@ -3136,6 +3252,100 @@ function envBake() {
   if (o) o.dispose();
 }
 
+// ---------- mirror: the scenery is drawn once more, upside down, for water and wet ground ----------
+// Everything in layer 2 is seen by the normal camera only: flat ground, water, rain and other things that never show in a mirror
+const NOMIR = 2,
+  mirC = new T.PerspectiveCamera(),
+  mirQ = { low: 0, medium: 0.42, high: 0.6 },
+  _mp = new T.Plane(),
+  _mv = new T.Vector4(),
+  _mf = new T.Frustum(),
+  _mm = new T.Matrix4(),
+  mirNone = new T.DataTexture(new Uint8Array([0, 0, 0, 255]), 1, 1);
+mirNone.needsUpdate = true;
+cam.layers.enable(NOMIR);
+let mirRT = null,
+  mirOn = 0;
+const wets = []; // every mesh with a water surface
+const noMir = o => (o.layers.set(NOMIR), o);
+// height of the mirror in the scene: wet ground when low over a runway in the rain, otherwise the water
+function mirY() {
+  if (freeOn) {
+    const k = frK(g.fr),
+      s = SITES[k];
+    if (U.uWx.value.y > 0.05 && g.h < 220) return s.y;
+    return k == 'city' || k == 'valley' ? 0 : SEA;
+  }
+  if (U.uWx.value.y > 0.05 && mode != 'title' && g && g.h < 260) return 0;
+  return ocean.visible ? ocean.position.y : 0;
+}
+function mirSee() {
+  if (U.uWx.value.y > 0.05) return 1;
+  if (ocean.visible) return 1;
+  _mf.setFromProjectionMatrix(_mm.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse));
+  for (const o of wets) {
+    let p = o;
+    while (p && p.visible) p = p.parent;
+    if (!p && _mf.intersectsObject(o)) return 1;
+  }
+  return 0;
+}
+function drawMirror() {
+  const k = mirQ[qual];
+  cam.updateMatrixWorld();
+  const y = mirY();
+  mirOn = k > 0 && cam.position.y > y + 0.2 && cam.position.y < 6500 && mirSee() ? 1 : 0;
+  U.uMir1.value.x = mirOn;
+  if (!mirOn) {
+    U.uMir.value = mirNone;
+    return;
+  }
+  const W = Math.max(2, Math.round(rt.width * k)),
+    H = Math.max(2, Math.round(rt.height * k));
+  if (!mirRT || mirRT.width != W || mirRT.height != H) {
+    if (mirRT) mirRT.dispose();
+    mirRT = new T.WebGLRenderTarget(W, H, { type: T.HalfFloatType, generateMipmaps: true, minFilter: T.LinearMipmapLinearFilter, magFilter: T.LinearFilter });
+  }
+  // the camera, mirrored in the plane
+  const e = cam.matrixWorld.elements;
+  _a.set(e[12], 2 * y - e[13], e[14]);
+  mirC.position.copy(_a);
+  mirC.up.set(e[4], -e[5], e[6]);
+  _b.set(_a.x - e[8], _a.y + e[9], _a.z - e[10]);
+  mirC.lookAt(_b);
+  mirC.near = cam.near;
+  mirC.far = cam.far;
+  mirC.updateMatrixWorld();
+  mirC.matrixWorldInverse.copy(mirC.matrixWorld).invert();
+  mirC.projectionMatrix.copy(cam.projectionMatrix);
+  U.uMirM.value.set(0.5, 0, 0, 0.5, 0, 0.5, 0, 0.5, 0, 0, 0.5, 0.5, 0, 0, 0, 1).multiply(mirC.projectionMatrix).multiply(mirC.matrixWorldInverse);
+  U.uMir1.value.set(1, cam.projectionMatrix.elements[0], cam.projectionMatrix.elements[5], H);
+  // clip at the plane, so nothing below it shows
+  _mp.setFromNormalAndCoplanarPoint(_c.set(0, 1, 0), _b.set(0, y - 0.04, 0)).applyMatrix4(mirC.matrixWorldInverse);
+  const c = _mv.set(_mp.normal.x, _mp.normal.y, _mp.normal.z, _mp.constant),
+    p = mirC.projectionMatrix.elements,
+    q = new T.Vector4((Math.sign(c.x) + p[8]) / p[0], (Math.sign(c.y) + p[9]) / p[5], -1, (1 + p[10]) / p[14]);
+  c.multiplyScalar(2 / c.dot(q));
+  p[2] = c.x;
+  p[6] = c.y;
+  p[10] = c.z + 1;
+  p[14] = c.w;
+  mirC.projectionMatrixInverse.copy(mirC.projectionMatrix).invert();
+  const h = haloMat.uniforms.h,
+    h0 = h.value,
+    d = dome.position.clone();
+  U.uMir.value = mirNone;
+  h.value = H;
+  dome.position.copy(mirC.position);
+  rn.shadowMap.autoUpdate = false;
+  rn.setRenderTarget(mirRT);
+  rn.clear();
+  rn.render(sc, mirC);
+  rn.shadowMap.autoUpdate = true;
+  dome.position.copy(d);
+  h.value = h0;
+  U.uMir.value = mirRT.texture;
+}
 // ---------- aircraft, in metres: y=0 ground, z=0 main gear axle, nose toward -z ----------
 const SPEC = [
   {
@@ -8013,6 +8223,271 @@ function boom(h) {
     );
   }
 }
+// ---------- water: a real sea state from the wind, a mirror of the scenery, foam, shallows and rain rings ----------
+// waveT holds one tile of wind waves that run towards +x: slope x, slope z, height, breaking crests
+const waveT = (() => {
+  const N = 512,
+    H = new Float32Array(N * N),
+    X = new Float32Array(N * N),
+    Z = new Float32Array(N * N),
+    r = rng(1912),
+    d = new Uint8Array(N * N * 4);
+  for (let i = 0; i < 110; i++) {
+    // short waves are many and spread wide, long ones few and lined up with the wind
+    const m = 3 + Math.pow(r(), 1.7) * 46,
+      a = (r() + r() + r() - 1.5) * (0.75 + m * 0.018),
+      kx = Math.round(Math.cos(a) * m),
+      kz = Math.round(Math.sin(a) * m);
+    if (!kx && !kz) continue;
+    const k = Math.hypot(kx, kz),
+      A = Math.pow(k, -1.42) * (0.5 + r()),
+      w = (2 * Math.PI) / N,
+      ph = r() * 6.283,
+      c1 = Math.cos(kx * w),
+      s1 = Math.sin(kx * w);
+    for (let j = 0; j < N; j++) {
+      let c = Math.cos(kz * w * j + ph),
+        s = Math.sin(kz * w * j + ph);
+      for (let q = 0, o = j * N; q < N; q++, o++) {
+        H[o] += A * c;
+        X[o] += A * kx * s;
+        Z[o] += A * kz * s;
+        const t = c * c1 - s * s1;
+        s = s * c1 + c * s1;
+        c = t;
+      }
+    }
+  }
+  let sh = 0,
+    ss = 0;
+  for (let i = 0; i < N * N; i++) {
+    sh += H[i] * H[i];
+    ss += X[i] * X[i] + Z[i] * Z[i];
+  }
+  sh = Math.sqrt(sh / N / N);
+  ss = Math.sqrt(ss / N / N / 2);
+  const b = v => Math.max(0, Math.min(255, 127.5 + v * 127.5));
+  for (let i = 0; i < N * N; i++) {
+    const h = H[i] / sh,
+      sx = X[i] / ss;
+    // crests break on the side away from the wind
+    const f = clamp((h + sx * 0.55 - 0.9) / 2.6);
+    d[i * 4] = b(X[i] / ss / 3.2);
+    d[i * 4 + 1] = b(Z[i] / ss / 3.2);
+    d[i * 4 + 2] = b(h / 3.2);
+    d[i * 4 + 3] = f * 255;
+  }
+  const t = new T.DataTexture(d, N, N, T.RGBAFormat, T.UnsignedByteType);
+  t.wrapS = t.wrapT = T.RepeatWrapping;
+  t.magFilter = T.LinearFilter;
+  t.minFilter = T.LinearMipmapLinearFilter;
+  t.generateMipmaps = true;
+  t.anisotropy = 16;
+  t.needsUpdate = true;
+  return t;
+})();
+// lacy foam: bubbles between the strands, tiles too
+const foamT = (() => {
+  const N = 256,
+    r = rng(88),
+    d = new Uint8Array(N * N),
+    F = new Float32Array(N * N);
+  for (const [n, a] of [
+    [9, 0.5],
+    [21, 0.32],
+    [44, 0.18]
+  ]) {
+    const P = [];
+    for (let i = 0; i < n * n; i++) P.push([((i % n) + r()) / n, (((i / n) | 0) + r()) / n]);
+    for (let j = 0; j < N; j++)
+      for (let i = 0; i < N; i++) {
+        const x = i / N,
+          y = j / N,
+          cx = (x * n) | 0,
+          cy = (y * n) | 0;
+        let a1 = 9,
+          a2 = 9;
+        for (let v = -1; v < 2; v++)
+          for (let u = -1; u < 2; u++) {
+            const p = P[((cy + v + n) % n) * n + ((cx + u + n) % n)];
+            let dx = Math.abs(p[0] - x),
+              dy = Math.abs(p[1] - y);
+            if (dx > 0.5) dx = 1 - dx;
+            if (dy > 0.5) dy = 1 - dy;
+            const q = Math.hypot(dx, dy) * n;
+            if (q < a1) (a2 = a1), (a1 = q);
+            else if (q < a2) a2 = q;
+          }
+        F[j * N + i] += a * (1 - clamp((a2 - a1) * 1.5));
+      }
+  }
+  for (let i = 0; i < N * N; i++) d[i] = clamp(F[i]) * 255;
+  const t = new T.DataTexture(d, N, N, T.RedFormat, T.UnsignedByteType);
+  t.wrapS = t.wrapT = T.RepeatWrapping;
+  t.magFilter = T.LinearFilter;
+  t.minFilter = T.LinearMipmapLinearFilter;
+  t.generateMipmaps = true;
+  t.anisotropy = 8;
+  t.unpackAlignment = 1;
+  t.needsUpdate = true;
+  return t;
+})();
+// what all water shares. wind: direction in the scene, speed in m/s, rain. drift: how far the wind has carried the pattern
+const WU = {
+  wT: { value: waveT },
+  foT: { value: foamT },
+  wind: { value: new T.Vector4(1, 0, 3, 0) },
+  drift: { value: new T.Vector4() },
+  sunC: { value: new T.Color() },
+  amb: { value: new T.Color() },
+  ovc: { value: new T.Vector4() },
+  oc: skyMat.uniforms.oc,
+  shT: { value: null },
+  shM: { value: new T.Matrix4() },
+  shK: { value: 0 }
+};
+const WATER_FS = `
+uniform sampler2D wT,shT,foT;uniform vec4 wind,drift,ovc;uniform vec3 sunC,amb,oc,uSkyTop,uSkyLow;uniform mat4 shM;uniform float shK,calm,uNight,uT;uniform vec3 deep;
+#include <common>
+#include <fog_pars_fragment>
+float hh(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
+float nn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(hh(i),hh(i+vec2(1,0)),f.x),mix(hh(i+vec2(0,1)),hh(i+vec2(1,1)),f.x),f.y);}
+vec4 W(vec2 p){return texture2D(wT,p)*2.-1.;}
+vec3 skyAt(vec3 v){float y=max(v.y,0.),s=max(dot(v,uSunDir),0.);vec3 c=mix(uSkyLow,uSkyTop,1.-pow(1.-y,3.2))+uSunTint*(pow(s,6.)*.35*(1.-y)+pow(s,60.)*.5);return mix(c,oc,ovc.x);}
+// rings from rain drops: a drop falls somewhere in each cell, again and again
+vec2 rings(vec2 p,float t,float k){vec2 c=floor(p),f=p-c,o=vec2(0.);float h=hh(c),q=fract(t*(.9+.5*h)+h*7.),n=floor(t*(.9+.5*h)+h*7.);vec2 m=vec2(hh(c+n),hh(c-n+3.))*.5+.25,d=f-m;float l=length(d)+1e-4,w=(l-q*.42)*34.;
+return step(hh(c+n*1.7),k)*(d/l)*cos(w)*exp(-w*w*.12)*(1.-q)*1.5;}
+void main(){
+ float D=length(vFogRay);vec3 V=-vFogRay/D;vec2 wp=cameraPosition.xz+vFogRay.xz-uWx.zw;float U=wind.z*calm,cv=max(V.y,.004);
+ vec2 dx=dFdx(wp),dz=dFdy(wp);float fw=sqrt(max(length(dx)*length(dz),1e-6));
+ mat2 R=mat2(wind.x,-wind.y,wind.y,wind.x);vec2 p=R*(wp-drift.xy*.16),p2=R*(wp-drift.xy*.09);float t=drift.z;
+ // gusts darken patches of the surface; calm lanes stay smooth
+ float g1=nn(p2/vec2(620.,240.)+.31),g2=nn(p2/vec2(170.,70.)+t*.01),gu=clamp(g1*.7+g2*.42-.06,0.,1.);
+ p+=(vec2(nn(p/530.),nn(p/530.+37.))-.5)*56.;
+ float w=clamp(U/19.,0.,1.35),rp=clamp(.2+U/7.5,0.,1.25)*mix(.35,1.2,gu);
+ vec4 a=W(p/vec2(247.,263.)-vec2(t*.0105,0.)),b=W(mat2(.94,.34,-.34,.94)*p/71.3-vec2(t*.028,.004*t)),c=W(mat2(.83,-.56,.56,.83)*p/19.7-vec2(t*.062,-t*.011)),e=W(mat2(.6,.8,-.8,.6)*p/5.3-vec2(t*.15,t*.02)),f=W(mat2(-.96,.28,-.28,-.96)*p/8.1-vec2(t*.09,-t*.05));
+ float ka=(.055+.19*w)*mix(1.,.45,smoothstep(3.,14.,fw)),kb=(.05+.2*w)*mix(.7,1.15,gu)*mix(1.,.5,smoothstep(1.5,8.,fw)),kc=.06+.21*w,kd=.15*rp;
+ vec2 s=a.xy*ka+mat2(.94,-.34,.34,.94)*b.xy*kb+mat2(.83,.56,-.56,.83)*c.xy*kc+(mat2(.6,-.8,.8,.6)*e.xy+mat2(-.96,-.28,.28,-.96)*f.xy)*kd;s*=1.5;
+ // waves too small for the pixel become a rougher surface
+ float v2=1e-4+2.25*.1*(kb*kb*smoothstep(4.,40.,fw)+kc*kc*smoothstep(1.,11.,fw)+2.*kd*kd*smoothstep(.25,3.,fw)+ka*ka*smoothstep(20.,150.,fw));
+ s=s*R;
+ float rain=wind.w;if(rain>.01){v2+=.0016*rain;if(D<130.){float q=1.-smoothstep(50.,130.,D);s+=(rings(wp*1.1,uT*1.3,rain)+rings(wp*1.7+9.,uT*1.6+3.,rain)+rings(wp*2.9+4.,uT*1.9+5.,rain))*.34*q;}}
+ vec3 N=normalize(vec3(-s.x,1.,-s.y));
+ float nv=dot(N,V);if(nv<.03)N=normalize(N+V*(.03-nv));nv=max(dot(N,V),.02);
+ float sg=sqrt(v2),F=.02+.98*pow(1.-nv,5.*exp(-2.4*sg))/(1.+20.*pow(sg,1.5));
+ // light from the scenery, stretched downwards like real reflections on moving water
+ vec3 rf;vec2 fwd=normalize(vFogRay.xz+vec2(1e-5,0.));vec2 nh=N.xz/N.y;float sy=-dot(nh,fwd),sx=dot(nh,vec2(-fwd.y,fwd.x));
+ vec3 Rr=reflect(-V,N);Rr.y=abs(Rr.y)+.01;
+ if(uMir1.x>.5){float k=1./(1.+D*.0004),sp=sg*1.15+.02+.03*w;rf=vec3(0.);float sw=0.,ld=clamp(log2(1.+sp*uMir1.z*uMir1.w*.55),0.,4.5);
+  for(int i=0;i<5;i++){float j=(float(i)-2.)*.8,q=exp(-j*j*.5);vec2 of=vec2(-sx*V.y*uMir1.y,-(max(sy,-V.y*.48)*.62+j*sp*max(.35,1.-V.y))*uMir1.z);rf+=min(mirrorAt(vFogRay,of,ld),vec3(14.))*q;sw+=q;}rf/=sw;}
+ else rf=skyAt(normalize(Rr));
+ // the body of the water: depth from the shore map, silt in a storm
+ float dep=30.,sf=0.;if(shK>.5){vec4 h=shM*vec4(cameraPosition+vFogRay,1.);if(h.x>0.&&h.x<1.&&h.z>0.&&h.z<1.){float ed=min(min(h.x,1.-h.x),min(h.z,1.-h.z));dep=mix(30.,texture2D(shT,h.xz).r*30.,smoothstep(0.,.03,ed));}}
+ vec3 E=amb+sunC*max(uSunDir.y,0.)*.3183;
+ vec3 dc=mix(deep,vec3(.030,.044,.040),ovc.y*.55+.12*w),sh=mix(vec3(.16,.34,.30),vec3(.2,.24,.2),ovc.y);
+ vec3 body=mix(dc,sh,exp(-dep*.21)*.85);body=mix(body,vec3(.46,.42,.32),exp(-dep*1.5)*.6);
+ body*=mix(.72,1.25,gu)*(1.+.5*s.x*0.);
+ float hgt=a.z*ka*4.+b.z*kb*4.;body+=vec3(.004,.028,.024)*max(0.,hgt)*max(0.,.4+dot(-V.xz,uSunDir.xz))*w;
+ vec3 col=body*E*(1.-F)+rf*F;
+ // the sun's glitter path
+ if(uSunDir.y>0.){vec3 H=normalize(V+uSunDir);vec2 hs=H.xz/H.y+N.xz/N.y*-1.;hs=H.xz/H.y-N.xz/N.y;float vv=v2*1.3+.0011+.0009*w,pd=exp(-dot(hs,hs)/(2.*vv))/(6.283*vv);float Fh=.02+.98*pow(1.-max(dot(V,H),0.),5.);
+  col+=sunC*Fh*min(pd/(4.*max(nv,.08)*H.y*H.y*H.y*H.y),900.)*smoothstep(0.,.06,uSunDir.y);}
+ // whitecaps, foam streaks along the wind, surf on the shore
+ float cov=clamp(4e-6*pow(max(U,.01),3.4),0.,.62),fm=0.,fa=smoothstep(2.,26.,fw);
+ float fo=texture2D(foT,p/vec2(9.5,7.)-vec2(t*.02,0.)).r*.6+texture2D(foT,p.yx/2.7).r*.4;
+ if(cov>.0004){float th=mix(.80,.16,pow(cov/.62,.4));float cr=texture2D(wT,p/vec2(247.,263.)-vec2(t*.0105,0.)).a*.55+texture2D(wT,mat2(.94,.34,-.34,.94)*p/71.3-vec2(t*.028,.004*t)).a*.55+texture2D(wT,mat2(.83,-.56,.56,.83)*p/19.7-vec2(t*.062,-t*.011)).a*.3;
+  float m=smoothstep(th*.72,th*.72+.42,cr);fm=smoothstep(1.-m,1.45-m,fo+.12)*step(.001,m);fm=mix(fm,cov*.9,fa*.8);
+  float py=p.y+nn(p/vec2(60.,30.))*14.+nn(p/11.)*2.;float st=nn(vec2(p.x/70.-t*.05,py/5.5))*nn(vec2(p.x/27.-t*.08,py/2.1)+7.);float sm=smoothstep(.22,.75,st)*smoothstep(11.,27.,U);fm=max(fm,smoothstep(1.-sm,1.5-sm,fo+.1)*.75*step(.001,sm)*(1.-fa*.6));}
+ if(dep<8.){float br=nn(wp/23.+t*.02),ph=dep*.95+t*.21+br*1.6+nn(wp/90.)*2.;float m=smoothstep(.55,1.,sin(ph*3.1416))*exp(-dep*.42)*(.8+w)+smoothstep(1.1,.1,dep)*.9;m=clamp(m,0.,1.);fm=max(fm,smoothstep(1.-m,1.5-m,fo+.12)*step(.001,m));}
+ col=mix(col,vec3(.78,.82,.83)*E*1.05,clamp(fm,0.,1.)*.86);
+ // spray in a gale hides the surface
+ col=mix(col,oc*.9+uSkyLow*.1,smoothstep(20.,42.,U)*.34);
+ col+=vec3(.75,.85,1.1)*ovc.z*.12*F*4.;
+ gl_FragColor=vec4(max(col,vec3(0.)),1.);
+ #include <fog_fragment>
+}`;
+const mkWater = (calm, deep, o = {}) =>
+  new T.ShaderMaterial({
+    fog: true,
+    uniforms: {
+      ...WU,
+      calm: { value: calm },
+      deep: { value: new T.Color().setRGB(...deep) },
+      fogColor: { value: new T.Color() },
+      fogNear: { value: 0 },
+      fogFar: { value: 0 },
+      uSunDir: U.uSunDir,
+      uSunTint: U.uSunTint,
+      uWx: U.uWx,
+      uRw: U.uRw,
+      uRl: U.uRl,
+      uT: U.uT,
+      uNight: U.uNight,
+      uSkyTop: U.uSkyTop,
+      uSkyLow: U.uSkyLow,
+      uMir: U.uMir,
+      uMirM: U.uMirM,
+      uMir1: U.uMir1
+    },
+    vertexShader: '#include <fog_pars_vertex>\nvoid main(){vec4 mvPosition=modelViewMatrix*vec4(position,1.);gl_Position=projectionMatrix*mvPosition;\n#include <fog_vertex>\n}',
+    fragmentShader: WATER_FS,
+    userData: { wet: 1 },
+    ...o
+  });
+// inland water lies flat on the ground layers; the sea and the lake are real surfaces
+const waterMat = mkWater(0.62, [0.009, 0.045, 0.05], DEC),
+  waterL = mkWater(0.4, [0.008, 0.052, 0.056]),
+  waterD = mkWater(1, [0.006, 0.046, 0.072]);
+// how deep the sea is around each airport, from the land heights: turquoise shallows and surf
+const shoreMaps = {};
+function shoreMap(k) {
+  if (shoreMaps[k]) return shoreMaps[k];
+  const [x0, x1, z0, z1, nx, nz] = SHORE[k],
+    d = new Uint8Array(nx * nz),
+    H = siteH[k],
+    L = k == 'island' ? isl.L : SEA;
+  for (let j = 0, o = 0; j < nz; j++) for (let i = 0; i < nx; i++, o++) d[o] = clamp((L - H(lerp(x0, x1, (i + 0.5) / nx), lerp(z0, z1, (j + 0.5) / nz))) / 30) * 255;
+  const t = new T.DataTexture(d, nx, nz, T.RedFormat, T.UnsignedByteType);
+  t.magFilter = t.minFilter = T.LinearFilter;
+  t.unpackAlignment = 1;
+  t.needsUpdate = true;
+  return (shoreMaps[k] = { t, m: new T.Matrix4().makeScale(1 / (x1 - x0), 1, 1 / (z1 - z0)).multiply(new T.Matrix4().makeTranslation(-x0, 0, -z0)) });
+}
+const SHORE = {
+  city: [-7000, 7000, -11000, 12000, 256, 384],
+  valley: [-7000, 7000, -11000, 12000, 256, 384],
+  island: [-2600, 1400, -7200, 1200, 384, 768],
+  bay: [-3200, 3200, -5600, 1200, 512, 512]
+};
+const _wm = new T.Matrix4();
+// called once per frame: wind, light and the shore of the nearest place. s = null in the menu
+function waterStep(s, T1) {
+  const x = s ? s.wX : 2,
+    z = s ? s.wH : 2,
+    v = WV.v.set(x, 0, z).applyQuaternion(_Kq),
+    n = Math.hypot(x, z),
+    d = WU.wind.value;
+  if (n > 0.3) {
+    d.x = v.x / n;
+    d.y = v.z / n;
+  }
+  d.z = 2.2 + n * 1.05;
+  d.w = s ? s.wRa : 0;
+  const q = s ? WV.v.set(s.wPx + s.wX * wxClk, 0, s.wPz + s.wH * wxClk).applyQuaternion(_Kq) : WV.v.set(0, 0, 0);
+  WU.drift.value.set(q.x, q.z, T1, 0);
+  WU.sunC.value.copy(sun.color).multiplyScalar(Math.max(0, sun.intensity * (1 - U.uNight.value)));
+  WU.amb.value.copy(hemi.color).multiplyScalar(hemi.intensity * 0.3183);
+  WU.ovc.value.set(WV.ov, WV.dk, WV.fl, 0);
+  const k = freeOn ? frK(g.fr) : simMap;
+  WU.shK.value = ocean.visible && SHORE[k] ? 1 : 0;
+  if (WU.shK.value) {
+    const m = shoreMap(k);
+    WU.shT.value = m.t;
+    WU.shM.value.copy(m.m);
+    if (freeOn) WU.shM.value.multiply(_wm.copy(SITES[k].M[0]).invert());
+    WU.shM.value.multiply(_wm.makeTranslation(-world.position.x, 0, -world.position.z));
+  }
+}
 // ---------- world: x across, z = -distance flown. Runway threshold z=-1500 ----------
 const TH = -1500;
 const noiseN = (x, y) => {
@@ -8170,22 +8645,6 @@ tx*=mix(.62,1.42,n2)*mix(.78,1.2,n1)*mix(.9,1.1,n3);tx=mix(tx,tx*vec3(1.5,1.18,.
 float gk=(1.-smoothstep(20.,70.,vW.y))*(1.-clamp(vB,0.,1.));vec3 hd=vec3(mix(1.,lu,.62*(1.-smoothstep(900.,5000.,dv)))*mix(.86,1.14,n2));diffuseColor.rgb*=mix(hd,mix(vec3(dot(tx,vec3(.3,.6,.1))),tx,.86)*2.25,gk);`
     )
 );
-const waterMat = mulU(new T.MeshStandardMaterial({ color: 0x0f4a66, roughness: 0.13, metalness: 0.05, ...DEC }), wpos, s =>
-  s
-    .replace('#include <common>', '#include <common>\nvarying vec3 vW;uniform float uT,uNight;uniform vec3 uSkyTop,uSkyLow;' + NOI)
-    .replace(
-      '#include <normal_fragment_maps>',
-      `{vec2 p=vW.xz;float fd=1./(1.+length(vViewPosition)/420.);float e=1.;
-vec2 a=p/11.+uT*vec2(.22,.13),b=p/5.3-uT*vec2(.17,.3);float h0=nn(a)+.5*nn(b),hx=nn(a+vec2(.12,0.))+.5*nn(b+vec2(.12,0.)),hz=nn(a+vec2(0.,.12))+.5*nn(b+vec2(0.,.12));
-vec3 wn=normalize(vec3((h0-hx)*2.4*fd,1.,(h0-hz)*2.4*fd));normal=normalize((viewMatrix*vec4(wn,0.)).xyz);vec3 V0=normalize(vViewPosition),up=normalize((viewMatrix*vec4(0.,1.,0.,0.)).xyz),R0=reflect(-V0,normal);float ry=dot(R0,up);if(ry<.04)normal=normalize(V0+normalize(R0+up*(.08-ry)));}`
-    )
-    .replace('#include <color_fragment>', 'diffuseColor.rgb*=mix(.75,1.35,nn(vW.xz/160.));')
-);
-const waterD = waterMat.clone();
-waterD.depthTest = waterD.depthWrite = true;
-waterD.polygonOffset = false;
-waterD.onBeforeCompile = waterMat.onBeforeCompile;
-waterD.customProgramCacheKey = () => 'waterD';
 // facades: greyscale walls tinted per building, separate lit-window layer
 const facade = kind => {
   const N = 8,
@@ -8407,6 +8866,7 @@ class Traffic {
     this.c.forEach((_, i) => this.m.setColorAt(i, c.set(carCols[(r() * carCols.length) | 0])));
     this.m.castShadow = true;
     this.m.frustumCulled = false;
+    noMir(this.m);
     p.add(this.m);
     this.D = new T.Object3D();
   }
@@ -9937,7 +10397,7 @@ const LM = {
     wf.renderOrder = 5;
     g.add(wf);
     // lake surface behind the wall
-    const lk = new T.Mesh(new T.PlaneGeometry(520, 470), waterD);
+    const lk = noMir(new T.Mesh(new T.PlaneGeometry(520, 470), waterL));
     lk.rotation.x = -Math.PI / 2;
     lk.position.set(0, H - 6, -245);
     lk.receiveShadow = true;
@@ -11571,6 +12031,7 @@ const ocean = (() => {
   o.renderOrder = -95;
   o.position.y = SEA;
   o.visible = false;
+  noMir(o);
   world.add(o);
   return o;
 })();
@@ -11670,9 +12131,9 @@ function placeHouses(C, HS, ch = 1100) {
   instChunks(C, u, whiteM, HS.b, ch);
   instChunks(C, gableG, whiteM, HS.g, ch);
   instChunks(C, hipG, whiteM, HS.h, ch);
-  instChunks(C, u, whiteM, HS.t, ch, false);
-  instChunks(C, u, whiteM, HS.d, ch, false);
-  instChunks(C, u, winLit, HS.w, ch, false);
+  instChunks(C, u, whiteM, HS.t, ch, false).forEach(noMir);
+  instChunks(C, u, whiteM, HS.d, ch, false).forEach(noMir);
+  instChunks(C, u, winLit, HS.w, ch, false).forEach(noMir);
 }
 // ---------- Santa Vela: the cliffside island ----------
 function buildIsland() {
@@ -12449,6 +12910,7 @@ m.xy+=vec2(-d.y,d.x)*position.x*W+d*(.5-position.y)*W*2.;gl_Position=projectionM
     m.renderOrder = 34;
     m.visible = false;
     m.userData.o = o;
+    noMir(m);
     sc.add(m);
     return m;
   },
@@ -12502,6 +12964,7 @@ gl_FragColor=vec4(mix(col*.62,col*2.1,clamp(s+.25*m,0.,1.)),clamp(m*.34+s*.4,0.,
 wetM.frustumCulled = false;
 wetM.renderOrder = 60;
 wetM.visible = false;
+noMir(wetM);
 sc.add(wetM);
 // a bolt: a jagged ribbon with side branches, new for every flash
 const boltM = new T.Mesh(new T.BufferGeometry(), new T.MeshBasicMaterial({ transparent: true, fog: false, side: T.DoubleSide, depthWrite: false, blending: T.AdditiveBlending }));
@@ -12845,6 +13308,8 @@ async function freeWorld(note) {
 }
 function enterFree() {
   freeOn = true;
+  envPlace('free');
+  envBake();
   if (airport) airport.visible = false;
   ocean.visible = true;
   ocean.position.y = SEA;
@@ -12885,6 +13350,8 @@ function leaveFree() {
       if (t) t.visible = true;
       if (farM[k]) farM[k].visible = false;
     }
+  envPlace(simMap);
+  envBake();
   if (airport) airport.visible = true;
   world.position.set(0, 0, 0);
   LF.matrix.identity();
@@ -13485,6 +13952,10 @@ function needMap(k) {
 }
 function showMap(k) {
   needMap(k);
+  if (envKey != k && !freeOn) {
+    envPlace(k);
+    envBake();
+  }
   for (const i in maps) maps[i].visible = i == k;
   ocean.visible = k == 'island' || k == 'bay';
   ocean.position.y = k == 'island' ? isl.L : SEA;
@@ -22212,6 +22683,7 @@ function tick(rdt, now) {
     toastT = 0;
   }
   parkStep();
+  waterStep(s, at + (mode == 'title' ? 0 : wxClk));
   draw();
 }
 let hudT = 0;
