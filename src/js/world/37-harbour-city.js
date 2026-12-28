@@ -1,7 +1,7 @@
 // ---------- Harbour City ----------
 function urban(C, { reg, core, ex, r, L, segs, trA, mh = maxH }) {
   const pal = {
-    core: [0x6f9dbd, 0x86adbd, 0x4c6c86, 0xc9d3da, 0xb9a78e, 0x93a0aa, 0xd8dbd8],
+    core: [0x9fb0ba, 0xa9b7bd, 0x74818b, 0xc9d3da, 0xb9a78e, 0x93a0aa, 0xd8dbd8],
     old: [0xb5654a, 0xd8b98a, 0xe6d7bc, 0x9c5a45, 0xc98a62, 0xd9cdb8, 0x8f7a66],
     ind: [0x98a3aa, 0xb0694c, 0xd2c6ae, 0x7f94a3, 0xc8ccd0],
     res: [0xe8dfcf, 0xc9a58a, 0xa9b7b0, 0xd6c3a0, 0xb98872, 0xf0eae0, 0x9fb0bd]
@@ -137,10 +137,13 @@ function urban(C, { reg, core, ex, r, L, segs, trA, mh = maxH }) {
     g.position.set(x, 0, z);
     g.rotation.y = ry;
     C.add(g);
-    const F = ty == 'core' ? FAC[[2, 2, 1, 0][(r() * 4) | 0]] : ty == 'old' ? FAC[r() < 0.5 ? 0 : 3] : ty == 'ind' ? FAC[1] : FAC[[0, 3, 0, 1][(r() * 4) | 0]],
+    const fk = r() * 6,
+      F = FAC[{ core: [2, 6, 2, 1, 7, 0], old: [4, 3, 4, 0, 3, 4], ind: [1, 1, 1, 1, 1, 1], res: [0, 5, 4, 5, 7, 1] }[ty][fk | 0]],
       sh = r();
     const box = (ring, a, b, rf = roofL, X = 0, Z = 0) => {
-        add(g, walls(ring, a, b, col, r), F, X, 0, Z);
+        const sb = a < 1 && b > 9 && ty != 'ind' ? 4.2 : a;
+        if (sb > a) add(g, shops(ring, a, sb, r), shopM, X, 0, Z);
+        add(g, walls(ring, sb, b, col, r), F, X, 0, Z);
         add(g, capG(ring, b), rf, X, 0, Z);
       },
       par = (w, d, y, X = 0, Z = 0) => {

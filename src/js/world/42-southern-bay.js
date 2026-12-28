@@ -243,8 +243,7 @@ function buildBay() {
     trA.push(...k);
   }
   bake(C, 1300);
-  treeA.forEach(o => instChunks(C, o.geometry, o.material, trA, 1300, false));
-  treeB.forEach(o => instChunks(C, o.geometry, o.material, hw, 1300, false));
+  forest(C, trA, hw, 800, false);
   halos(C, L);
   const tr = new Traffic(C, segs, 300, r);
   anims.push({ map: C, f: t => tr.step(t) });
@@ -271,8 +270,7 @@ function coastPlate(k) {
     n++;
     (h > 50 || i % 4 == 0 ? B : A).push([x, h - 0.5, z, r() * 6, 1 + r() * 1.1, h > 50 ? [0x2c4f2c, 0x355c33, 0x28472b][(r() * 3) | 0] : leafs[(r() * 5) | 0]]);
   }
-  treeA.forEach(o => instChunks(p, o.geometry, o.material, A, 1200, false));
-  treeB.forEach(o => instChunks(p, o.geometry, o.material, B, 1200, false));
+  forest(p, A, B, 900, false);
   return p;
 }
 const buildMap = { city: () => buildCity(), valley: () => buildValley(), island: () => buildIsland(), bay: () => buildBay() };

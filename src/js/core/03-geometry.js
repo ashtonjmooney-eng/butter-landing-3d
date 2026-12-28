@@ -61,7 +61,15 @@ const speck = (x, w, h, cols, n, sz) => {
   }
 };
 // merge a tree of static meshes into few draw calls: plain colours become vertex colours; chunks along z keep culling useful
-let LODMIN = 0;
+let LODMIN = 0,
+  bakeAir = 0, // aircraft and cockpits: clean parts with their own materials
+  bakeHook = m => m; // scenery: weathered walls and roofs, set in world/43-ground.js
+const clean = f => {
+  bakeAir = 1;
+  const o = f();
+  bakeAir = 0;
+  return o;
+};
 const bakeMats = {},
   DEC = { depthWrite: false, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -90, side: T.DoubleSide },
   decalVC = new T.MeshStandardMaterial({ vertexColors: true, roughness: 0.9, ...DEC });
@@ -95,10 +103,10 @@ function bake(root, chunk = 0, o = {}) {
     let mat = m,
       col = null;
     if (m.userData.simple && !m.map) {
-      const k = ((m.roughness * 20) | 0) + '_' + ((m.metalness * 10) | 0) + (m.flatShading ? 'f' : '');
+      const k = ((m.roughness * 20) | 0) + '_' + ((m.metalness * 10) | 0) + (m.flatShading ? 'f' : '') + (bakeAir ? 'a' : '');
       mat =
         bakeMats[k] ||
-        (bakeMats[k] = new T.MeshStandardMaterial({ vertexColors: true, roughness: m.roughness, metalness: m.metalness, flatShading: m.flatShading }));
+        (bakeMats[k] = (bakeAir ? q => q : bakeHook)(new T.MeshStandardMaterial({ vertexColors: true, roughness: m.roughness, metalness: m.metalness, flatShading: m.flatShading })));
       col = m.color;
     } else if (m.userData.decal) {
       mat = decalVC;

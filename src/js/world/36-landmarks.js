@@ -548,7 +548,8 @@ const LM = {
         cl.push(k.r, k.g, k.b);
       }
       n.setAttribute('color', new T.Float32BufferAttribute(cl, 3));
-      add(g, n, new T.MeshStandardMaterial({ vertexColors: true, roughness: 0.95, flatShading: true }));
+      n.setAttribute('bare', new T.BufferAttribute(new Float32Array(P.count).fill(1), 1));
+      add(g, n, terrMat).userData.keep = 1;
     }
     const y = top - 1,
       win = (a, b, c, ry = 0) => {
@@ -667,7 +668,7 @@ const LM = {
     // cliffs with tunnel portals at both ends
     for (const s of [-1, 1]) {
       const [a, c, t] = pt(s * ((n / 2) * sp + 6));
-      const h = new T.SphereGeometry(66, 13, 8, 0, Math.PI * 2, 0, Math.PI / 2).scale(1, 80 / 66, 1).translate(0, -46, 0),
+      const h = new T.SphereGeometry(66, 48, 22, 0, Math.PI * 2, 0, Math.PI / 2).scale(1, 80 / 66, 1).translate(0, -46, 0),
         q = h.attributes.position;
       const vm = {};
       for (let i = 0; i < q.count; i++) {
@@ -679,7 +680,8 @@ const LM = {
       }
       h.computeVertexNormals();
       const off = 48;
-      const o = add(g, h, M(0x5e6b4a, { flatShading: true }), a + s * off * Math.cos(t), 44, c - s * off * Math.sin(t) * 1);
+      const o = add(g, hillG(h, 0x4a5e34), terrMat, a + s * off * Math.cos(t), 44, c - s * off * Math.sin(t) * 1);
+      o.userData.keep = 1;
       const pr = new T.Group();
       pr.position.set(a, 0, c);
       pr.rotation.y = t;

@@ -169,7 +169,7 @@ const dryAir = P => (P.root.traverse(o => o.material && [].concat(o.material).fo
 function loadPlane() {
   livFill();
   if (plane) freePlane(plane);
-  plane = dryAir(buildPlane(+cfg.type, +cfg.liv));
+  plane = dryAir(clean(() => buildPlane(+cfg.type, +cfg.liv)));
   LF.add(plane.root);
   $('tiltB').hidden = cfg.type == '2';
   document.body.dataset.ac = isC() ? 'conc' : 'jet';

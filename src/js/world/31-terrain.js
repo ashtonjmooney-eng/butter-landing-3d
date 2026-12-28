@@ -39,7 +39,7 @@ const cityH = (x, z) => {
 };
 function terrain(p, H, snow, r) {
   const nx = 130,
-    nz = 240,
+    nz = 360,
     X = i => {
       const u = (i / nx) * 2 - 1;
       return Math.sign(u) * (Math.abs(u) * 1300 + Math.pow(Math.abs(u), 3.2) * 4900);

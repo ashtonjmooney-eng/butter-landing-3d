@@ -18,11 +18,11 @@ Renderer
 
 `rn` `sc` `cam` `world` `LF` `hemi` `sun` `sunFar` `_q` `_a` `_b` `_c` `placeSun()`
 
-## `src/js/core/03-geometry.js` (271 lines)
+## `src/js/core/03-geometry.js` (279 lines)
 
 Materials and geometry helpers
 
-`mcache` `M` `glowMat` `glows` `G` `add` `gc` `memo` `Box` `Cyl` `Ball` `Ico` `Lathe` `beam` `rod` `tex` `speck` `LODMIN` `bakeMats` `DEC` `decalVC` `bake()` `decalMats` `lawnC` `lawn` `decal()` `drect` `instanced()` `instChunks()` `haloMat` `halos()`
+`mcache` `M` `glowMat` `glows` `G` `add` `gc` `memo` `Box` `Cyl` `Ball` `Ico` `Lathe` `beam` `rod` `tex` `speck` `LODMIN` `bakeAir` `bakeHook` `clean` `bakeAir` `bakeMats` `DEC` `decalVC` `bake()` `decalMats` `lawnC` `lawn` `decal()` `drect` `instanced()` `instChunks()` `haloMat` `halos()`
 
 ## `src/js/core/04-sky.js` (74 lines)
 
@@ -106,11 +106,11 @@ Water: a real sea state from the wind, a mirror of the scenery, foam, shallows a
 
 `waveT` `sh` `foamT` `WU` `WATER_FS` `mkWater` `waterMat` `waterL` `waterD` `shoreMaps` `shoreMap()` `SHORE` `_wm` `waterStep()`
 
-## `src/js/world/30-materials.js` (397 lines)
+## `src/js/world/30-materials.js` (281 lines)
 
 World: x across, z = -distance flown. Runway threshold z=-1500
 
-`TH` `noiseN` `fbmN` `ridge` `maxH` `grassT` `mulU` `NOI` `wpos` `terrMat` `facade` `FAC` `walls()` `capG` `rectR` `ngon` `roofM` `roofL` `conc` `wallW` `greyM` `redM` `yelM` `leafs` `bark` `cone` `treeA` `treeB` `forest` `carG` `carCols`
+`TH` `noiseN` `fbmN` `ridge` `maxH` `grassT` `mulU` `NOI` `wpos` `walls()` `capG` `rectR` `ngon` `roofM` `roofL` `conc` `wallW` `greyM` `redM` `yelM` `leafs` `bark` `cone` `carG` `carCols`
 
 ## `src/js/world/31-terrain.js` (99 lines)
 
@@ -122,7 +122,7 @@ Terrain
 
 Airport (rebuilt when the runway length changes)
 
-`asphT` `rwMat` `twMat` `simMap` `airport` `papi` `PA` `textM`
+`PAVE` `rwMat` `twMat` `pave()` `simMap` `airport` `papi` `PA` `textM`
 
 ## `src/js/world/33-parked-jets.js` (133 lines)
 
@@ -140,13 +140,13 @@ Polygon tools for the road generator
 
 `area` `cen` `clipP` `insetP` `obb` `inP` `streets()` `lots()`
 
-## `src/js/world/36-landmarks.js` (1009 lines)
+## `src/js/world/36-landmarks.js` (1011 lines)
 
 Landmarks
 
 `anims` `LM`
 
-## `src/js/world/37-harbour-city.js` (630 lines)
+## `src/js/world/37-harbour-city.js` (633 lines)
 
 Harbour City
 
@@ -158,7 +158,7 @@ Maple valley
 
 `buildValley()`
 
-## `src/js/world/39-countryside.js` (316 lines)
+## `src/js/world/39-countryside.js` (315 lines)
 
 Countryside under the long approach: farms, villages, a highway, a river and woods. Built the first time it is needed
 
@@ -176,17 +176,35 @@ Santa Vela: the cliffside island
 
 `buildIsland()` `cone4` `G2h`
 
-## `src/js/world/42-southern-bay.js` (295 lines)
+## `src/js/world/42-southern-bay.js` (293 lines)
 
 Southern Bay: twin runways reaching into the harbour
 
 `buildBay()` `coastPlate()` `buildMap` `apOpt` `siteAirport()`
+
+## `src/js/world/43-ground.js` (207 lines)
+
+The look of the ground: soft noise, tree tops, rock, and the terrain, paving and wall shaders
+
+`LOWT` `dataT` `noiseTile` `slopes` `nzT` `cnT` `GU` `mulG` `mkTerr` `terrMat` `terrDry` `bakeLook` `hillG()`
 
 ## `src/js/world/44-weather-view.js` (399 lines)
 
 Weather you can see and hear. Everything is worked out from the state s and the time, so replays show the same weather
 
 `wxClk` `WV` `wxBase()` `DROPN` `dropG` `dropM` `fmod` `wxDrops()` `wetM` `boltM` `boltShape()` `FOGF` `torU` `torG` `TORP` `socks` `sockMake()` `sockM` `wxSock()` `wxDraw()` `wxSound()`
+
+## `src/js/world/45-trees.js` (411 lines)
+
+Trees: leaves on cards with soft light close by, a picture of the same tree far away
+
+`cutT` `leafLook` `leafMat` `cards` `leafT` `needleT` `frondT` `barkM` `palmBark` `joinG` `limb` `broadleaf()` `conifer()` `palm()` `treeKinds` `lodT` `treeKind()` `plant()` `forest` `treeStep()`
+
+## `src/js/world/46-facades.js` (216 lines)
+
+Building walls: eight kinds of facade, 8 by 8 windows each, with depth, glass that mirrors the sky and lit rooms at night
+
+`facade` `FAC` `shopM` `shops()`
 
 ## `src/js/sim/50-free-flight.js` (726 lines)
 
@@ -338,7 +356,7 @@ The Tab wheel: weather, crosswind, time of day, camera. The flight stands still 
 
 `wheelOn` `whPg` `whAt` `whOf` `WI` `whGust` `whKt` `TOD` `whTod` `WHP` `WHT` `RO` `RI` `whL` `whArc` `whDraw()` `whMark()` `whPanel()` `whOpen()` `whPick()` `whBack` `wheelShow()` `whEase()` `wheelKey()` `whSlice` `whOwn` `whDir` `windChip()`
 
-## `src/js/main/90-loop.js` (215 lines)
+## `src/js/main/90-loop.js` (216 lines)
 
 Main loop
 

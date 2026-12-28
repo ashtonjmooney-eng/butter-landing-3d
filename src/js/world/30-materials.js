@@ -140,99 +140,6 @@ const wpos = s =>
   s
     .replace('#include <common>', '#include <common>\nvarying vec3 vW;uniform float uD;')
     .replace('#include <project_vertex>', '#include <project_vertex>\nvW=transformed;');
-const terrMat = mulU(
-  new T.MeshStandardMaterial({ vertexColors: true, roughness: 0.95, map: grassT, flatShading: true }),
-  s => wpos(s).replace('#include <common>', '#include <common>\nattribute float bare;varying float vB;').replace('vW=transformed;', 'vW=transformed;vB=bare;'),
-  s =>
-    s.replace('#include <common>', '#include <common>\nvarying vec3 vW;varying float vB;' + NOI).replace(
-      '#include <map_fragment>',
-      `float dv=length(vViewPosition);vec2 gp=vW.xz;float n1=nn(gp/37.),n2=nn(gp/140.+7.),n3=nn(gp/11.+3.);
-// three sizes of the same turf, each turned differently and mixed by noise, so no repeat shows
-vec3 g1=texture2D(map,gp/7.5).rgb,g2=texture2D(map,mat2(.79,.61,-.61,.79)*gp/11.3+.37).rgb,g3=texture2D(map,mat2(.31,-.95,.95,.31)*gp/46.).rgb;
-vec3 nr=mix(g1,g2,smoothstep(.35,.65,n1)),fr=mix(g3,vec3(.052,.088,.020),smoothstep(500.,2200.,dv)*.8);vec3 tx=mix(nr,fr,smoothstep(35.,260.,dv));tx=mix(tx,sqrt(max(tx*fr,0.)),.35);
-float lu=clamp(dot(tx,vec3(.3,.6,.1))/.062,.5,1.75);
-tx*=mix(.62,1.42,n2)*mix(.78,1.2,n1)*mix(.9,1.1,n3);tx=mix(tx,tx*vec3(1.5,1.18,.72),smoothstep(.62,.9,nn(gp/63.+19.))*.55);
-float gk=(1.-smoothstep(20.,70.,vW.y))*(1.-clamp(vB,0.,1.));vec3 hd=vec3(mix(1.,lu,.62*(1.-smoothstep(900.,5000.,dv)))*mix(.86,1.14,n2));diffuseColor.rgb*=mix(hd,mix(vec3(dot(tx,vec3(.3,.6,.1))),tx,.86)*2.25,gk);`
-    )
-);
-// facades: greyscale walls tinted per building, separate lit-window layer
-const facade = kind => {
-  const N = 8,
-    sz = 512,
-    c = sz / N,
-    r = rng(kind * 31 + 7),
-    lit = [];
-  for (let i = 0; i < N * N; i++) lit.push(r() < 0.36 ? ['#ffd9a0', '#ffe9c8', '#ffc678', '#cfe2ff'][(r() * 4) | 0] : null);
-  const dr = (x, k) => {
-    x.fillStyle = k == 1 ? '#000' : k == 2 ? 'rgb(0,215,0)' : ['#f2f2f2', '#e9e9e9', '#c9d3dc', '#efe9e0'][kind];
-    x.fillRect(0, 0, sz, sz);
-    if (!k) speck(x, sz, sz, ['#0000000c', '#ffffff30'], 900, 3);
-    for (let i = 0; i < N; i++)
-      for (let j = 0; j < N; j++) {
-        const [a, b, w, h] = [
-            [0.24, 0.2, 0.52, 0.56],
-            [0.0, 0.26, 1, 0.46],
-            [0.04, 0.05, 0.92, 0.9],
-            [0.3, 0.16, 0.4, 0.64]
-          ][kind],
-          X = (i + a) * c,
-          Y = (j + b) * c,
-          W = w * c,
-          Hh = h * c,
-          l = lit[j * N + i];
-        if (k == 1) {
-          if (l) {
-            x.fillStyle = l;
-            x.globalAlpha = 0.55 + r() * 0.45;
-            x.fillRect(X + 2, Y + 2, W - 4, Hh - 4);
-            x.globalAlpha = 1;
-          }
-        } else if (k == 2) {
-          x.fillStyle = 'rgb(0,40,90)';
-          x.fillRect(X, Y, W, Hh);
-        } else {
-          const g = x.createLinearGradient(0, Y, 0, Y + Hh);
-          g.addColorStop(0, '#5b7890');
-          g.addColorStop(1, '#2b3c4c');
-          x.fillStyle = g;
-          x.fillRect(X, Y, W, Hh);
-          if (kind != 2) {
-            x.fillStyle = '#00000030';
-            x.fillRect(X, Y, W, 4);
-            x.fillStyle = '#ffffffb0';
-            x.fillRect(X - 2, Y + Hh, W + 4, 4);
-          } else {
-            x.fillStyle = '#ffffff30';
-            x.fillRect(X, Y, W * 0.3, Hh);
-          }
-          if (kind == 1 && i % 2) {
-            x.fillStyle = '#d5d5d5';
-            x.fillRect(X - 3, Y, 6, Hh);
-          }
-          if (kind == 3) {
-            x.fillStyle = '#f5efe4';
-            x.fillRect(X - 4, Y - 4, W + 8, 4);
-          }
-        }
-      }
-  };
-  const o = tex(sz, sz, x => dr(x, 2), { data: 1 }),
-    m = new T.MeshStandardMaterial({
-      vertexColors: true,
-      map: tex(sz, sz, x => dr(x, 0)),
-      emissive: 0xffffff,
-      emissiveMap: tex(sz, sz, x => dr(x, 1)),
-      emissiveIntensity: 0,
-      roughnessMap: o,
-      metalnessMap: o,
-      roughness: 1,
-      metalness: 1,
-      envMapIntensity: 1.2
-    });
-  nightCbs.push(n => (m.emissiveIntensity = n * 1.7));
-  return m;
-};
-const FAC = [0, 1, 2, 3].map(facade);
 // wall geometry with window-sized UVs and vertex tint. ring = convex outline [x,z] about the origin
 function walls(ring, y0, y1, col, r) {
   const p = [],
@@ -315,29 +222,6 @@ const cone = (r, h, n) => {
   const g = new T.ConeGeometry(r, h, n).toNonIndexed();
   g.computeVertexNormals();
   return g;
-};
-// trees: broadleaf and conifer instances
-const treeA = (() => {
-  const g = new T.Group();
-  add(g, Cyl(0.3, 0.45, 3, 5), M(0x8a6a4a), 0, 1.5);
-  const w = M(0xffffff, { flatShading: true, roughness: 0.9 });
-  add(g, Ico(2.8, 1), w, 0, 4.9);
-  add(g, Ico(1.9, 0), w, 1.3, 3.9, 0.9);
-  add(g, Ico(1.7, 0), w, -1.2, 4.2, -0.8);
-  bake(g);
-  return g.children.map(o => o);
-})();
-const treeB = (() => {
-  const g = new T.Group(),
-    w = M(0xffffff, { flatShading: true, roughness: 0.9 });
-  add(g, Cyl(0.25, 0.35, 2, 5), M(0x8a6a4a), 0, 1);
-  for (let i = 0; i < 3; i++) add(g, cone(2.5 - i * 0.65, 3.6, 7), w, 0, 3 + i * 2.1);
-  bake(g);
-  return g.children.map(o => o);
-})();
-const forest = (p, A, B) => {
-  treeA.forEach(o => instChunks(p, o.geometry, o.material, A));
-  treeB.forEach(o => instChunks(p, o.geometry, o.material, B));
 };
 // cars
 const carG = (() => {

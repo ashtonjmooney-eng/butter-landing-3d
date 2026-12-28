@@ -31,7 +31,7 @@ const parkPaint = new T.MeshPhysicalMaterial({
 const parkStill = { x: 0, h: 0, d: 0, p: 0, yaw: 0, roll: 0, t: 0.3, tl: 0, ext: 0, next: 0, rev: 0, sp: 0, spin: 0.4, crashed: 0 };
 function parkMerge(kind, min) {
   LODMIN = min;
-  const P = buildPlane(kind[0], kind[1], 1);
+  const P = clean(() => buildPlane(kind[0], kind[1], 1));
   LODMIN = 0;
   posePlane(P, parkStill, false);
   P.flaps.forEach(o => (o.visible = false));

@@ -104,7 +104,7 @@ function tick(rdt, now) {
     }
     particles(s.t);
     if (cp || cb) {
-      const D = cb ? cabinDeck() : plane.S.conc ? concDeck() : jetDeck(plane.S.id == 'B777', plane.S.id),
+      const D = clean(() => (cb ? cabinDeck() : plane.S.conc ? concDeck() : jetDeck(plane.S.id == 'B777', plane.S.id))),
         u = D.userData,
         n = U.uNight.value,
         q = seatOf(),
@@ -160,6 +160,7 @@ function tick(rdt, now) {
     toastT = 0;
   }
   parkStep();
+  treeStep();
   waterStep(s, at + (mode == 'title' ? 0 : wxClk));
   draw();
 }

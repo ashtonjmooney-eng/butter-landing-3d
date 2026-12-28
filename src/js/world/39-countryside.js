@@ -295,8 +295,7 @@ function buildFar(kind) {
   }
   for (let z = 1050; z < 8950; z += 70) for (const e of [-1, 1]) L.push([hx(z) + e * 16, 8, z, '#ffd9a0', 5]);
   bake(C, 1500);
-  treeA.forEach(o => instChunks(C, o.geometry, o.material, A, 1000, false));
-  treeB.forEach(o => instChunks(C, o.geometry, o.material, B, 1000, false));
+  forest(C, A, B, 700, false);
   halos(C, L);
   const tr = new Traffic(C, segs, 150, r);
   anims.push({

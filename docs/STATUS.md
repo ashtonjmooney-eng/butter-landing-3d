@@ -15,6 +15,7 @@
 11. A Liquid Glass wheel on Tab: eight kinds of weather with their own crosswind presets, wind speed, direction and gusts, time of day and camera. Realistic crosswind physics.
 12. No automatic straightening in a crosswind, neither before nor after touchdown: the pilot does it with the rudder.
 13. Water with real waves, reflections, foam, surf and rain rings that follow the wind and the weather; mirrors on wet runways; contact shadows.
+14. More detailed maps: woods, rock and meadows on the hills, new trees, eight kinds of building walls with real depth and shop fronts, concrete slabs, tyre marks and joints at the airports.
 
 Real airline liveries (Qantas, Lufthansa, Midwest) were requested once and not made, because those are protected designs. The game uses invented airlines.
 
