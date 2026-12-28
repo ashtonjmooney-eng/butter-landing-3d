@@ -47,7 +47,12 @@ const cfg = {
   cst: 'rwy',
   fuel: '40',
   livJ: '0',
-  livC: '15'
+  livC: '15',
+  wx: 'clear',
+  wlv: 0,
+  wsp: 0,
+  wdr: 90,
+  wgu: 0
 };
 let rec = [],
   events = [],
@@ -147,7 +152,35 @@ const newG = () => ({
   agl: 0,
   pa: 0,
   ff: 0,
-  mm: 0
+  mm: 0,
+  wmX: 0,
+  wmH: 0,
+  wgX: 0,
+  wgH: 0,
+  wX: 0,
+  wH: 0,
+  wPx: 0,
+  wPz: 0,
+  wOv: 0,
+  wDk: 0,
+  wRa: 0,
+  wSn: 0,
+  wFo: 0,
+  wLi: 0,
+  wTo: 0,
+  wTb: 0,
+  wBu: 0,
+  wmZ: 0,
+  wS: 0,
+  wdX: 0,
+  wdH: 0,
+  wV: 0,
+  wR: 0,
+  sl: 0,
+  cb: 0,
+  yr: 0,
+  dl: 0,
+  lv: 0
 });
 const FIELDS = [
   't',
@@ -209,7 +242,19 @@ const FIELDS = [
   'gy',
   'agl',
   'pa',
-  'ff'
+  'ff',
+  'wX',
+  'wH',
+  'wPx',
+  'wPz',
+  'wOv',
+  'wDk',
+  'wRa',
+  'wSn',
+  'wFo',
+  'wLi',
+  'wTo',
+  'wBu'
 ];
 const STEPF = new Set(['fr', 'tm', 'o1', 'o2', 'o3', 'o4', 'q1', 'q2', 'q3', 'q4', 'pa', 'gs', 'down', 'crashed', 'fpm', 'r', 'fs', 'sm']);
 function reset() {
@@ -259,6 +304,7 @@ function reset() {
     concInit();
     g.last = freeOn ? 1e9 : (g.h + low(g)) * 3.2808;
   }
+  wxReset();
   cfgHud(g, 1);
 }
 const gearTip = () => (matchMedia('(pointer:coarse)').matches || !bind.gear ? 'Set Gear to Down' : 'Press ' + keyName(bind.gear) + ' to lower it');

@@ -22,6 +22,7 @@ const ACT = [
     ['brk', 'Brakes (hold)', 'Space'],
     ['rev', 'Reverse thrust (hold)', 'KeyT'],
     ['Game'],
+    ['wheel', 'Weather and options wheel', 'Tab'],
     ['pause', 'Pause', 'KeyP'],
     ['again', 'Restart', 'Backspace'],
     ['map', 'Large map (free flight)', 'KeyM'],

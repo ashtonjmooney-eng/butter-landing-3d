@@ -11,6 +11,7 @@ npm install && npx playwright install chromium   # once, only for the tests
 npm test               # build + smoke test: 4 aircraft land, 7 cameras, replay (about 1 min)
 npm run test:concorde  # takeoff, climb to Mach 2, sonic boom, engines, cockpit clicks
 npm run test:trips     # slow: a robot pilot flies 4 complete free flights
+npm run test:weather   # the Tab wheel, every weather, crosswind landings, replay
 npm run test:crash     # sea, hill and belly-landing crashes
 npm run shots -- cockpit-a320 menu   # screenshots into tests/out/ (no names = every scene)
 npm run app            # make the Mac app and put it in /Applications (first time, or after changing app/)
@@ -24,8 +25,8 @@ npm run map            # refresh docs/CODE_MAP.md after adding or renaming top-l
 |---|---|
 | Anything, first time | `docs/ARCHITECTURE.md` |
 | Finding a function | `docs/CODE_MAP.md` (generated), then grep `src/js` |
-| Flying, landing, damage, Concorde numbers | `docs/FLIGHT_MODEL.md` |
-| Aircraft, liveries, cockpits, airports, settings: how to add one | `docs/RECIPES.md` |
+| Flying, landing, wind, damage, Concorde numbers | `docs/FLIGHT_MODEL.md` |
+| Aircraft, liveries, cockpits, airports, weather, settings: how to add one | `docs/RECIPES.md` |
 | Tests, screenshots, writing a new check | `docs/TESTING.md` |
 | What was asked for, what is unfinished | `docs/STATUS.md` |
 

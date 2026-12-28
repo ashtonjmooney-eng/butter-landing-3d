@@ -1,0 +1,42 @@
+// About a minute: the Tab wheel, a landing in every weather, how crab grows with crosswind, wind in replay, and one free flight in rain.
+// Gusts differ on every run, so the figures move a little; the limits are wide enough for that.
+import { open, check, LAND_BOT, TRIP_BOT } from './lib/harness.mjs';
+await open(async T => {
+  const key = async (k, js) => { await T.page.keyboard.press(k); return T.ev(js); };
+  await T.ev(LAND_BOT);
+  await T.start('sim', 2, 'city');
+  await T.ev(() => { reset(); ready = true; for (let i = 0; i < 60; i++) step(1 / 60); });
+  check(await key('Tab', 'wheelOn == 1 && whPg'), 'Tab opens the wheel');
+  check((await key('Digit1', 'whPg')) == 'weather', '1 opens the weather page');
+  check((await key('Digit4', 'cfg.wx + cfg.wsp')) == 'storm32', '4 chooses Storm with its own 32 kt crosswind');
+  check((await key('Escape', 'whPg')) == 'root', 'Escape goes back');
+  check((await key('Tab', 'wheelOn')) == 0, 'Tab closes the wheel');
+  const land = (w, l, ctl) =>
+    T.ev(([w, l, ctl]) => {
+      cfg.ctl = String(ctl);
+      wxPick(w);
+      if (l != null) wxLevel(l);
+      const r = landJet();
+      return { ...r, x: Math.round(g.x) };
+    }, [w, l, ctl]);
+  const say = r => `${r.fpm} fpm, rating ${r.r}, ${r.x} m off the centreline ${r.notes.join(', ')}`;
+  const calm = await land('clear', 0, 0);
+  check(calm.fpm == 202 && calm.r == 1, `no wind lands exactly as it did before there was weather: ${say(calm)}`);
+  for (const w of ['clear', 'cloudy', 'rain', 'storm', 'fog', 'snow', 'tornado', 'hurricane']) {
+    const r = await land(w, null, 0);
+    check(r.r <= (w == 'hurricane' ? 6 : 4), `${w}: ${say(r)}`);
+  }
+  const crab = await T.ev(() => [0, 1, 2, 3, 4].map(l => { cfg.wx = 'clear'; wxLevel(l); reset(); ready = true; for (let i = 0; i < 180; i++) step(1 / 60); return Math.abs(g.yaw * 57.3); }));
+  check(crab.every((c, i) => !i || c > crab[i - 1] + 2), `crab angle for the five presets: ${crab.map(c => c.toFixed(1)).join(', ')} degrees`);
+  const rep = await T.ev(() => { wxPick('snow'); landJet(); wxPick('clear'); startReplay(); for (let i = 0; i < 4; i++) tick(0.03, performance.now()); const a = [mode, snowM.visible]; stopReplay(); return a.join(); });
+  check(rep == 'replay,true', 'replay shows the weather that was flown');
+  await T.ev(() => { cfg.type = '3'; applyCfg('type'); loadPlane(); wxPick('rain'); });
+  const c = await T.ev(() => ({ ...landConc(), x: Math.round(g.x) }));
+  check(c.r <= 4, `Concorde in rain, 18 kt crosswind: ${say(c)}`);
+});
+await open(async T => {
+  await T.ev(TRIP_BOT);
+  await T.start('free', 2);
+  const r = JSON.parse(await T.ev(() => { trip = { from: 'city', to: 'bay' }; trail = []; wxPick('rain'); reset(); return bot(); }));
+  check(r.done && r.at == 'bay' && r.r <= 4, `free flight in rain, city to bay: ${r.fpm} fpm, rating ${r.r}, ${r.notes.join(', ')}`);
+});

@@ -22,6 +22,7 @@ function tick(rdt, now) {
     markG.setDrawRange(0, 0);
     markV = -1;
     markR = null;
+    wxDraw(null);
   } else {
     if (!plane) return;
     let dt = rdt;
@@ -52,7 +53,8 @@ function tick(rdt, now) {
       $('rPlay').textContent = rp.play && rp.dir > 0 ? '❚❚' : '▶';
       $('rBack').classList.toggle('on', rp.play && rp.dir < 0);
     } else {
-      if (!paused) {
+      const was = simT;
+      if (!paused && !wheelOn) {
         const cr = g.phase == 'crash' ? simT - g.crT : 9;
         slow = cr < 0.75 ? 0.45 : cr < 1.3 ? lerp(0.45, 1, (cr - 0.75) / 0.55) : 1;
         if (tx > 1 && (g.phase != 'air' || g.agl < 1800)) txSet(1);
@@ -67,6 +69,11 @@ function tick(rdt, now) {
           n -= q;
         }
       } else dt = 0;
+      if (wheelOn) {
+        wxEase(rdt, 1);
+        wxTrim();
+      }
+      if (!paused && simT == was) wxClk += rdt;
       s = { ...g, t: simT };
       if (crash) s.pose = crash.pose;
       if (mode == 'fly' && !g) return;
@@ -89,6 +96,7 @@ function tick(rdt, now) {
     showMarks(s.t);
     cfgHud(s);
     cameraStep(s, plane, view, mode == 'replay' && !rp.play ? 0.1 : dt, rdt);
+    wxDraw(s);
     if (cb) plane.P.gearN.visible = false;
     {
       const q = new V3(s.x, freeOn ? s.h + plane.S.yc * 0.6 : Math.max(rough() ? -60 : 2, s.h + plane.S.yc * 0.6), 0).applyMatrix4(_K);
@@ -104,9 +112,9 @@ function tick(rdt, now) {
       if (f) u.fresh = 1;
       deckSc = D;
       D.environment = deckEnv(n);
-      u.l.intensity = lerp(4.4, 0.05, n);
+      u.l.intensity = lerp(4.4, 0.05, n) * (1 - 0.82 * WV.ov);
       u.l.color.copy(sun.color);
-      u.hm.intensity = lerp(2.0, 0.1, n);
+      u.hm.intensity = lerp(2.0, 0.1, n) * (1 - 0.45 * WV.dk) + WV.fl * 1.6;
       u.dome.intensity = lerp(0.9, 0.55, n);
       u.fl.intensity = lerp(0.55, 0.5, n);
       u.scr.forEach(m => m.color.setScalar(lerp(1.25, 0.85, n)));
@@ -122,7 +130,7 @@ function tick(rdt, now) {
     } else deckSc = null;
     finalM.uniforms.red.value = cfg.red ? s.red : 0;
     finalM.uniforms.fade.value = 0;
-    spot.intensity = (spot.userData.n || 0) > 0.35 && !s.crashed ? 900 : 0;
+    spot.intensity = Math.max(spot.userData.n || 0, WV.lamp * 0.8) > 0.35 && !s.crashed ? 900 : 0;
     spot.position.set(s.x, s.h + 2.5, -plane.S.L * 0.2);
     spot.target.position.set(s.x, s.h - 14 * Math.min(1, s.h / 14 + 0.3), -120);
     if (freeOn) {
@@ -159,7 +167,7 @@ function hud(s, ang, dist) {
   if (performance.now() - hudT < 50) return;
   hudT = performance.now();
   const alt = Math.max(0, s.down ? 0 : (s.h - plane.S.ext) * 3.2808);
-  $('spd').textContent = Math.round(s.v * 1.944);
+  $('spd').textContent = Math.round((s.v + (s.down ? s.wH * clamp(s.v / 30) : 0)) * 1.944);
   $('alt').textContent = Math.round(alt);
   const vs = s.down ? 0 : Math.round(s.vs / 10) * 10;
   $('vsi').textContent = vs;

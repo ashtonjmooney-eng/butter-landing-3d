@@ -295,6 +295,7 @@ function sound(s, on) {
   S(hsG.gain, (s.lk || 0) * 0.34);
   S(scG.gain, sc * 0.75);
   S(sdG.gain, sc * 1.5);
+  wxSound(s, on, t, S);
   if (isC()) {
     S(eng.gain, 0.0);
     S(rg.gain, 0);

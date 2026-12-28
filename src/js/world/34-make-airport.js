@@ -210,14 +210,6 @@ function makeAirport(len, op = {}) {
     const o = add(A, Box(1.7, 1.4, 0.2), textM(String(n), '#111', '#fff'), 36, 1.1, TH - D);
     add(A, Box(1.4, 0.5, 0.12), greyM, 36, 0.25, TH - D);
   }
-  for (const s of [-1, 1])
-    for (let i = 0; i < len / 900; i++) {
-      const x = s * 44,
-        z = TH - 260 - i * 900;
-      add(A, Cyl(0.12, 0.12, 6, 6), greyM, x, 3, z);
-      for (let k = 0; k < 5; k++)
-        add(A, Cyl(0.62 - k * 0.09, 0.7 - k * 0.09, 0.8, 10), k % 2 ? wallW : M(0xf0641e), x + 0.7 + k * 0.78, 5.7 - k * 0.07, z, 0, 0, Math.PI / 2);
-    }
   // perimeter fence line and service road
   if (!op.bare && !in0) for (const s of [-1, 1]) drect(A, s * 236, mid, 7, len + 200, 0x4a4c50, -57);
   bake(A, 500);

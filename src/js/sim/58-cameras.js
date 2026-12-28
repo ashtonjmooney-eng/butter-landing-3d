@@ -110,8 +110,8 @@ function cameraStep(s, P, v, dt, rt_) {
   camS.fov = c.fov;
   cam.position.copy(c.pos);
   cam.quaternion.copy(c.q);
-  const sh = calm() ? 0 : ((s.tr * s.tr * cfg.shake) / 100) * (v == 'Chase' || v == 'Side' || v == 'Runway' ? 1 : 0.42),
-    t = (s.t || 0) * 15,
+  const sh = calm() ? 0 : (((s.tr * s.tr + Math.min(0.3, (s.wBu || 0) * 0.026) * clamp(s.v / 40)) * cfg.shake) / 100) * (v == 'Chase' || v == 'Side' || v == 'Runway' ? 1 : 0.42),
+    t = ((s.t || 0) + (s.wBu ? wxClk : 0)) * 15,
     N = i => (noiseN(t + i * 31, i * 7.7) - 0.5) * 2;
   if (sh > 0.0005) {
     cam.position.x += N(1) * sh * 0.62;

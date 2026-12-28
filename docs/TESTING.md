@@ -33,7 +33,7 @@ await open(async T => {
 ## Scripted pilots
 
 - `tests/lib/land.js`: `landJet(sink)` and `landConc(flareFeet)` fly one approach.
-- `tests/lib/bot.js`: `bot()` flies a whole free flight in the jets: take-off, climb, cruise, base, final, stop. It does not fly Concorde.
+- `tests/lib/bot.js`: `bot()` flies a whole free flight in the jets: take-off, climb, cruise, base, final, stop. It does not fly Concorde. In wind it holds a wing low and steers on the runway.
 
 ## Results on 26 December 2026, from this source
 
@@ -42,6 +42,7 @@ await open(async T => {
 | smoke | pass: A320 202, A330 184, 777 176, Concorde 206 ft/min; 7 cameras; replay |
 | concorde | pass: lift-off 193 kt, Mach 2.02 at 56,098 ft, one boom, engine relight, 3 cockpit clicks |
 | crash | pass: sea, hill, gear-up runway |
+| weather (29 December) | pass: the wheel, a landing in each of 8 weathers, crab 0 to 27 degrees, replay, Concorde in rain, free flight in rain |
 | trips | pass: all 4 flights arrive, 152 to 225 ft/min |
 
 ## The Mac app
@@ -54,3 +55,4 @@ await open(async T => {
 - How the sound and voices actually sound.
 - One complete Concorde trip including the descent from Mach 2 and the landing.
 - Safari and Firefox.
+- Rain, wind and thunder sounds, by ear.

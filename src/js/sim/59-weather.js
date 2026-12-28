@@ -1,0 +1,204 @@
+// ---------- weather and wind: presets, the wind the aircraft feels, crab, slip and the push on the runway ----------
+// Directions are in the runway frame. g.wX is wind blowing towards +x (the right), g.wH is a headwind. cfg.wdr is where the wind comes FROM:
+// 0 straight ahead, 90 from the right, 180 from behind, 270 from the left.
+const KT = 0.5144,
+  WLV = ['No crosswind', 'Slight crosswind', 'Crosswind', 'Heavy crosswind', 'Severe crosswind'];
+// l: the wind preset a weather starts with, d: the side it comes from, w: [knots, extra knots in gusts] for the five presets
+// ov overcast, dk dark, ra rain, sn snow, fo fog density, li lightning, to tornado, tb rough air
+const WX = {
+    clear: { n: 'Clear', l: 0, d: 90, w: [[0, 0], [8, 2], [16, 4], [26, 7], [38, 10]] },
+    cloudy: { n: 'Cloudy', l: 1, d: 270, ov: 0.88, dk: 0.12, fo: 0.00005, tb: 0.08, w: [[0, 0], [9, 3], [17, 5], [27, 8], [40, 12]] },
+    rain: { n: 'Rain', l: 2, d: 90, ov: 1, dk: 0.34, ra: 0.5, fo: 0.00026, tb: 0.25, w: [[0, 0], [10, 4], [18, 7], [29, 10], [42, 14]] },
+    storm: { n: 'Storm', l: 3, d: 270, ov: 1, dk: 0.68, ra: 0.85, fo: 0.00034, li: 1, tb: 0.7, w: [[0, 0], [14, 8], [22, 12], [32, 17], [46, 22]] },
+    fog: { n: 'Fog', l: 1, d: 270, ov: 0.9, dk: 0.06, fo: 0.0034, w: [[0, 0], [5, 1], [10, 2], [16, 3], [24, 5]] },
+    snow: { n: 'Snow', l: 2, d: 90, ov: 0.96, dk: 0.1, sn: 1, fo: 0.0008, tb: 0.18, w: [[0, 0], [10, 3], [18, 6], [28, 10], [40, 15]] },
+    tornado: { n: 'Tornado', l: 3, d: 270, ov: 1, dk: 0.62, ra: 0.2, fo: 0.00012, li: 0.6, to: 1, tb: 0.75, w: [[0, 0], [14, 10], [22, 14], [32, 20], [44, 28]] },
+    hurricane: { n: 'Hurricane', l: 3, d: 90, ov: 1, dk: 0.56, ra: 1, fo: 0.001, li: 0.3, tb: 1, w: [[0, 0], [22, 10], [34, 14], [48, 18], [70, 28]] }
+  },
+  WXK = Object.keys(WX),
+  WXP = { wOv: 'ov', wDk: 'dk', wRa: 'ra', wSn: 'sn', wFo: 'fo', wLi: 'li', wTo: 'to', wTb: 'tb' };
+if (!WX[cfg.wx]) cfg.wx = 'clear';
+const wxPick = k => {
+    cfg.wx = k;
+    cfg.wdr = WX[k].d;
+    wxLevel(WX[k].l);
+  },
+  // a preset is a pure crosswind; it keeps the side the wind already comes from
+  wxLevel = n => {
+    [cfg.wsp, cfg.wgu] = WX[cfg.wx].w[n];
+    cfg.wlv = n;
+    cfg.wdr = cfg.wdr > 180 ? 270 : 90;
+  };
+// the wind you asked for, metres per second at 10 m above the runway: [towards the right, headwind, the same for gusts]
+const wxWant = () => {
+  const a = (cfg.wdr * Math.PI) / 180,
+    x = -Math.sin(a) * KT,
+    h = Math.cos(a) * KT;
+  return [x * cfg.wsp, h * cfg.wsp, x * cfg.wgu, h * cfg.wgu];
+};
+// smooth noise from -1 to 1, a function of time only
+const wxN = (t, k) => (noiseN(t * 0.47 + k * 17.3, k * 5.1) - 0.5) * 1.5 + (noiseN(t * 1.6 + k * 7.7, k * 3.7 + 40) - 0.5) * 0.6;
+// the tornado wanders beside the runway
+const torAt = t => ({ x: 380 + 170 * Math.sin(t * 0.031 + 1), d: 2150 + 700 * Math.sin(t * 0.017 + 0.6) });
+// wind at the aircraft now. It grows with height above the ground, gusts, and near a tornado it swirls
+function wxWind() {
+  const hh = Math.max(3, g.h),
+    k = clamp(Math.pow(hh / 10, 0.15), 0.84, 1.55),
+    t = simT + g.wS,
+    gp = smooth(0.4, 0.78, noiseN(t * 0.31 + 9, 2.5)) * (0.8 + 0.2 * noiseN(t * 1.1, 8.5)),
+    top = freeOn ? 1 - smooth(2300, 3400, gPos(g, _wv).y) : 1,
+    sg = g.wTb * top * 2.4 + Math.hypot(g.wmX, g.wmH) * 0.1;
+  let x = g.wmX * k + g.wgX * gp,
+    h = g.wmH * k + g.wgH * gp,
+    u = 0;
+  if (sg > 1e-4) {
+    x += wxN(t, 1) * sg;
+    h += wxN(t, 2) * sg;
+    u = wxN(t, 3) * sg;
+  }
+  if (g.wTo > 0.01) {
+    const T1 = torAt(simT),
+      dx = g.x - T1.x,
+      dd = g.d - T1.d,
+      r = Math.hypot(dx, dd) + 1,
+      v = 40 * g.wTo * (r < 50 ? r / 50 : 50 / r) * (1 - smooth(500, 900, g.h));
+    x += (dd / r) * v - (dx / r) * v * 0.3;
+    h += (dx / r) * v + (dd / r) * v * 0.3;
+    u += v * 0.35 * wxN(t, 4) + (r < 120 ? 6 * (1 - r / 120) : 0);
+  }
+  g.wX = x;
+  g.wH = h;
+  g.wmZ = g.wmH * k;
+  const alt = Math.max(0, g.h * 3.28);
+  g.wV = u * 98 * lerp(0.3, 1, clamp(alt / 400));
+  g.wR = wxN(t, 5) * sg * 0.011;
+  g.wBu = sg * lerp(0.45, 1, clamp(alt / 60));
+}
+const _wv = new V3();
+function wxEase(dt, quick) {
+  const W = WX[cfg.wx],
+    w = wxWant(),
+    a = 1 - Math.exp(-dt / (quick ? 0.5 : 1.4)),
+    b = 1 - Math.exp(-dt / (quick ? 0.5 : 6));
+  for (const k in WXP) g[k] = Math.abs((W[WXP[k]] || 0) - g[k]) < 1e-6 ? W[WXP[k]] || 0 : lerp(g[k], W[WXP[k]] || 0, a);
+  ['wmX', 'wmH', 'wgX', 'wgH'].forEach((k, i) => (g[k] = Math.abs(w[i] - g[k]) < 1e-3 ? w[i] + 0 : lerp(g[k], w[i], b)));
+}
+// put the aircraft in balance with the wind: used at the start and while the wheel changes the wind
+function wxTrim() {
+  wxWind();
+  g.wdX = g.wdH = g.sl = g.yr = 0;
+  if (g.phase != 'air') return;
+  const c = Math.asin(clamp(g.wX / g.v, -0.8, 0.8)) * (g.free ? g.ap : 1);
+  g.yaw += c - g.cb;
+  g.cb = c;
+  g.dl = g.wX - g.v * Math.sin(c);
+}
+function wxReset() {
+  g.wS = Math.random() * 900; // other gusts on every approach
+  wxEase(1e9, 1);
+  g.cb = 0;
+  wxTrim();
+  wxClk = 0;
+}
+function wxStep(dt) {
+  wxEase(dt);
+  const x = g.wX,
+    h = g.wH;
+  wxWind();
+  g.wdX = g.wX - x;
+  g.wdH = g.wH - h;
+  g.wPx += g.wX * dt;
+  g.wPz += g.wH * dt;
+}
+// Sideways motion in moving air. An aircraft is heavy: when the wind changes it first feels it as slip (g.sl, m/s through the air towards its right),
+// the fin then swings the nose into the wind and the slip dies away while the aircraft starts to drift.
+// g.cb is the crab angle on final. In the flare the rudder pushes the nose straight, which is slip again, so the drift builds up only slowly.
+// ap: how much the approach assist flies the crab (0 to 1). Call with g.yaw free of g.cb; it returns the new yaw with it.
+const RUD = 0.23; // about 13 degrees: all the rudder can take out
+function wxLat(dt, ap, alt) {
+  const V = Math.max(30, g.v),
+    y = g.yaw + g.cb,
+    c = Math.cos(y),
+    n = Math.sin(y);
+  g.sl -= g.wdX * c - g.wdH * n;
+  g.v += g.wdX * n + g.wdH * c;
+  const f = smooth(36, 8, alt) * ap,
+    c0 = Math.asin(clamp(g.wX / V, -0.8, 0.8)),
+    hold = Math.asin(clamp((g.wX + g.sl) / V, -0.8, 0.8)) * (+cfg.ctl || g.free ? 0.88 : 1),
+    want = lerp(hold, Math.sign(c0) * Math.max(0, Math.abs(c0) - RUD), f),
+    w = lerp(0.8, 1.5, f);
+  g.yr += ((want - g.cb) * w * w * ap - 1.7 * w * g.yr - (0.45 * g.sl) / V) * dt;
+  g.cb += g.yr * dt;
+  g.sl += (V * g.yr * lerp(1, f, ap) - 0.09 * g.sl) * dt;
+  let yn = g.yaw;
+  if (ap < 1) {
+    const q = g.cb * (1 - ap) * Math.min(dt * 2, 1);
+    yn += q;
+    g.cb -= q;
+  }
+  g.dl = g.wX + g.sl - V * Math.sin(g.cb);
+  return yn + g.cb;
+}
+// slip lifts the wing on the windward side, rough air rocks both
+const wxRoll = () => g.wR - (0.35 * g.sl) / Math.max(30, g.v),
+  // "Pitch only": the autopilot holds the centreline and lowers a wing into the wind
+  wxAuto = () => clamp((-0.3 * g.x - g.dl) / (0.6 * g.v), -0.17, 0.17);
+// wheels on the ground: airspeed becomes ground speed, and what is left of the crab scrubs off through the tyres
+function wxTouch(cap) {
+  const c = Math.abs(g.cb);
+  g.lv = clamp(g.dl + (g.free ? -g.v * Math.sin(g.yaw - g.cb) : Math.sin(g.roll) * g.v * 0.6), -9, 9);
+  g.v = Math.max(0, g.v - g.wH);
+  if (c > 0.07)
+    for (let i = 0; i < 40 * c; i++) for (const s of [-1, 1]) puff('tyre', g.x + s * plane.S.track + R1(1), 0.4, -g.d + R1(3), R1(2) + g.lv, 1, -g.v * 0.2, 1.3, 1.8);
+  if (c > 0.17) cap(c > 0.45 ? 6 : c > 0.31 ? 5 : 4, 'Landed sideways');
+  g.cb = g.sl = g.yr = 0;
+  return c;
+}
+const wxGrip = () => 1 - 0.3 * Math.min(1, g.wRa * 1.3) - 0.5 * g.wSn;
+// rolling: the last drift dies out, the fin turns the nose into the wind, the windward wing gets light. Returns the yaw the wind asks for
+function wxGround(dt, k, S, H) {
+  const gr = wxGrip(),
+    hand = +cfg.ctl || g.free,
+    t = clamp(g.wX / H.v, -0.6, 0.6) * 0.055 * (0.4 + 0.6 * Math.min(k, 1)) * clamp(g.v / 10) * (1.6 - 0.6 * gr);
+  g.lv *= Math.exp(-dt * 2.6 * gr);
+  g.x += (g.lv - (hand ? g.v * Math.sin(t) : 0)) * dt;
+  g.roll += (g.wX / 20) * 0.012 * Math.min(k, 1) * Math.min(dt * 3, 1);
+  if (g.wRa + g.wSn > 0.15 && g.v > 14 && Math.random() < dt * 46)
+    for (const s of [-1, 1]) puff('mist', g.x + s * S.track + R1(0.8), 0.4, -g.d + 2, s * 3 + g.wX * 0.4 + R1(1.5), 1.6 + Math.random() * 2, -g.v * 0.3, 1.1, 0.9);
+  return hand ? t : t * 0.4;
+}
+// off the ground: ground speed becomes airspeed, and the crosswind is suddenly all slip
+function wxLift() {
+  g.v += g.wH;
+  g.cb = g.yr = 0;
+  g.sl = g.v * Math.sin(g.yaw) - g.wX;
+}
+// a new runway frame turns the wind numbers with it, so the wind over the ground does not jump
+function wxTurn(a) {
+  const c = Math.cos(a),
+    n = Math.sin(a);
+  for (const [x, h] of [
+    ['wmX', 'wmH'],
+    ['wgX', 'wgH'],
+    ['wX', 'wH']
+  ]) {
+    const X = g[x],
+      Z = g[h];
+    g[x] = X * c + Z * n;
+    g[h] = Z * c - X * n;
+  }
+  g.wTo = 0;
+}
+// lightning: at most one flash in every 4.2 s, all worked out from the time
+const wxH = n => {
+  const v = Math.sin(n * 127.1 + 11.7) * 43758.5453;
+  return v - Math.floor(v);
+};
+function boltAt(t, li) {
+  const n = Math.floor(t / 4.2),
+    on = wxH(n) < li * 0.72,
+    t0 = n * 4.2 + wxH(n + 0.3) * 2.6,
+    a = t - t0,
+    d = 1100 + wxH(n + 0.6) * 3200;
+  return { n, on, t0, d, a: (wxH(n + 0.8) - 0.5) * (wxH(n + 0.1) < 0.75 ? 1.5 : 6.28), f: !on || a < 0 ? 0 : (Math.exp(-a * 7) + (a > 0.17 ? 0.6 * Math.exp(-(a - 0.17) * 8) : 0)) * lerp(1, 0.45, (d - 1100) / 3200) };
+}

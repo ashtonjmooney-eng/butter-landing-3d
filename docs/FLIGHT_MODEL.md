@@ -12,6 +12,17 @@ Per-aircraft handling is `HV` in `world/33-parked-jets.js`: `v` approach speed (
 - Flap steps `g.fs` 0 to 4, moving position `g.fl` 0 to 1. Spoiler modes `g.sm`: 0 off, 1 land (armed), 2 half, 3 full. **Reverse thrust works only with spoilers in Land.**
 - Gear selector `g.gs`, real position `g.gr` 0 to 1.
 
+## Wind and weather (`sim/59-weather.js`)
+
+`WX` lists the weathers: looks (rain, snow, fog, lightning...), rough air, and five `[knots, extra gust knots]` crosswind presets each. `cfg.wx`, `cfg.wsp`, `cfg.wgu` and `cfg.wdr` are what the player chose (`wdr`: where the wind comes **from**, 0 ahead, 90 right). `cfg.wlv` is the preset, or -1 when set by hand.
+
+- `g.v` is **airspeed** in the air and **ground speed** on the wheels. `wxTouch()` and `wxLift()` convert.
+- `wxWind()` works out the wind at the aircraft: it grows with height (power 0.15), gusts, shakes in rough air and swirls round a tornado. `g.wX` blows to the right, `g.wH` is a headwind.
+- `wxLat()` is the sideways physics. A change of wind is first felt as slip `g.sl`; the fin swings the nose into the wind (crab `g.cb`), and only then does the aircraft drift. In the flare the rudder pushes the nose straight, at most `RUD` (13 degrees). What is left at touchdown scrubs the tyres; above 0.17 rad the landing is rated "Landed sideways".
+- Slip lifts the windward wing. With "Pitch only" controls the autopilot lowers a wing into the wind; with full controls the player does it.
+- On the runway the fin turns the nose into the wind, and rain or snow lowers braking and grip (`wxGrip()`).
+- **No wind in Clear weather must land exactly as before:** 202, 184, 176 and 206 ft/min in the smoke test.
+
 ## Landing rating
 
 Sink rate at touchdown against `LIM = [100, 220, 420, 650, 1000, 1300]` ft/min gives `g.r`, an index into `RAT`: Butter, Great, Good, Firm, Hard, Severe, Crashed. `downgrade()` lowers it for a tail strike, burst tyre, overrun and so on.

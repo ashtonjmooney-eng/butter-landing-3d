@@ -37,6 +37,16 @@ Concorde liveries need `sst: 1`; their paint is drawn in `concTex()` in `concord
 
 Default in `cfg` (`sim/51-state.js`), a control with `data-k="name"` (see how others are listed in `ui/80-interface.js`), and an action in `applyCfg()` if it must take effect at once.
 
+## Add a weather
+
+1. A line in `WX` (`sim/59-weather.js`): name, default preset `l`, side `d`, the looks and the five wind presets `w`.
+2. An icon with the same key in `WI` (`ui/88-wheel.js`). The wheel makes its own slice.
+3. Anything new to draw goes in `world/44-weather-view.js`, worked out from the state and the time, so replay shows it. Extend `tests/weather.mjs`.
+
+## Add a page to the Tab wheel
+
+A list in `WHP`, a title in `WHT`, and a slice on the `root` page (`ui/88-wheel.js`). The flight stands still while the wheel is open.
+
 ## Add a key
 
 One line in `ACT` (`ui/81-key-bindings.js`). It then appears in Settings and can be rebound. Handle its id where the others are handled.

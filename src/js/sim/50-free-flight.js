@@ -208,6 +208,7 @@ function setFr(f) {
   g.h = p.y;
   g.d = -p.z;
   g.yaw = wrapA(g.yaw + dy);
+  wxTurn(dy);
   g.fr = f;
   len = SITES[frK(f)].len;
   chaseYaw = null;
@@ -306,7 +307,7 @@ function takeoffStep(dt, S, H) {
   g.th += clamp(tg - g.th, -dt * 0.45, dt * (g.th < 0.3 ? 0.22 : 0.42));
   const T0 = TMX[S.id] * g.th * (1 - 0.28 * (g.v / 90));
   g.v += T0 * dt;
-  const vr = VR();
+  const vr = VR() - g.wH;
   if (!g.landed) {
     if (g.v > vr - 5 && !g.c1) {
       g.c1 = 1;
@@ -328,10 +329,12 @@ function takeoffStep(dt, S, H) {
   }
   // the wing takes over: weight comes off the wheels as speed and angle build
   const V = vref(g),
+    va = g.v + g.wH,
     fu = 1 - g.fl,
-    pl = 0.003 + (0.125 + 0.03 * fu) * (V / Math.max(20, g.v)) ** 2,
-    lift = g.v * 197 * (g.p - pl - g.sp * 0.05);
-  if (g.v > 30 && lift > 25 && g.v > V * 0.86 && !g.done) {
+    pl = 0.003 + (0.125 + 0.03 * fu) * (V / Math.max(20, va)) ** 2,
+    lift = va * 197 * (g.p - pl - g.sp * 0.05);
+  if (va > 30 && lift > 25 && va > V * 0.86 && !g.done) {
+    wxLift();
     g.phase = 'air';
     g.down = 0;
     g.landed = 0;
@@ -365,7 +368,7 @@ function airFree(dt, S, H, stick) {
     rwy < 9500 &&
     rwy > -len - 400 &&
     Math.abs(g.x) < 260 + Math.max(0, rwy) * 0.13 &&
-    Math.abs(g.yaw) < 0.42 &&
+    Math.abs(g.yaw - Math.asin(clamp(g.wX / Math.max(40, g.v), -0.8, 0.8))) < 0.42 &&
     g.fs >= 3 &&
     g.gs &&
     g.h < 760 &&
@@ -406,8 +409,8 @@ function airFree(dt, S, H, stick) {
     const st = clamp((V * 0.86 - g.v) / (V * 0.12)),
       lt = dp < 0.115 ? dp : 0.115 - Math.min(0.115, (dp - 0.115) * 0.75),
       gust = Math.sin(simT / 0.7) * Math.sin(simT / 1.9) * 70,
-      vF = g.v * 197 * (Math.sin(clamp(g.p - pl, -0.6, 0.5)) - st * 0.24) - g.sp * 1500 + gust * 0.6 - (1 - Math.cos(g.roll)) * g.v * 22,
-      vS = lt * 9000 - 10 * V - (V - g.v) * 32 - g.sp * 800 + (alt < 30 ? (30 - alt) * 5 : 0) + gust;
+      vF = g.v * 197 * (Math.sin(clamp(g.p - pl, -0.6, 0.5)) - st * 0.24) - g.sp * 1500 + gust * 0.6 + g.wV - (1 - Math.cos(g.roll)) * g.v * 22,
+      vS = lt * 9000 - 10 * (V - g.wmZ) - (V - g.v) * 32 - g.sp * 800 + (alt < 30 ? (30 - alt) * 5 : 0) + gust + g.wV;
     if (st > 0.25 && alt > 60 && g.ap < 0.5) {
       g.q -= st * 0.1 * dt;
       if (!g.wst || simT - g.wst > 3) {
@@ -421,18 +424,19 @@ function airFree(dt, S, H, stick) {
     const mz = mx - 0.5,
       dz = Math.sign(mz) * Math.max(0, Math.abs(mz) - 0.03),
       rt = clamp(dz * lerp(1.5, 0.86, g.ap), -0.62, 0.62);
-    g.roll += (rt - g.roll) * Math.min(dt * H.vs * lerp(0.95, 1.2, g.ap), 1);
+    g.roll += (rt + wxRoll() - g.roll) * Math.min(dt * H.vs * lerp(0.95, 1.2, g.ap), 1);
     const yr = ((-9.81 * Math.tan(g.roll)) / g.v) * 1.55;
+    g.yaw -= g.cb;
     g.yaw += lerp(yr, (-0.6 * g.roll - g.yaw) * 1.1, g.ap) * dt;
-    g.yaw = wrapA(g.yaw);
+    g.yaw = wrapA(wxLat(dt, g.ap, alt));
     g.h += g.vs * 0.00508 * dt;
     const ceil = 3300 - SITES[frK(g.fr)].y;
     if (g.h > ceil) {
       g.h = ceil;
       g.vs = Math.min(g.vs, 0);
     }
-    g.d += g.v * Math.cos(g.yaw) * dt;
-    g.x -= g.v * Math.sin(g.yaw) * dt;
+    g.d += (g.v * Math.cos(g.yaw) + g.sl * Math.sin(g.yaw) - g.wH) * dt;
+    g.x += (g.sl * Math.cos(g.yaw) + g.wX - g.v * Math.sin(g.yaw)) * dt;
   }
   g.ext += (1 - g.ext) * Math.min(dt * 2.5, 1);
   g.next += (1 - g.next) * Math.min(dt * 2.5, 1);

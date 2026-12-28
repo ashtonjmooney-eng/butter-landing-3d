@@ -12,6 +12,7 @@
 8. This project hand-off.
 9. A Mac app in Applications that does not use the installed Chrome and updates itself when the source changes.
 10. A public website on GitHub Pages that updates on every push to `main`.
+11. A Liquid Glass wheel on Tab: eight kinds of weather with their own crosswind presets, wind speed, direction and gusts, time of day and camera. Realistic crosswind physics.
 
 Real airline liveries (Qantas, Lufthansa, Midwest) were requested once and not made, because those are protected designs. The game uses invented airlines.
 
@@ -26,11 +27,11 @@ The game grew as one HTML file with very dense code. For the hand-off it was for
 - The trip time shown in the menu is worked out for jets, not Concorde.
 - Concorde's descent from Mach 2 has no autopilot help, and the whole trip has not been flown start to finish in a test.
 - Liquid Glass bending works in Chromium browsers; others get blur.
+- Weather is the same everywhere: it does not differ between the four airports of a free flight.
 - Some global names are cryptic (`cCL`, `kM`, `isl`). Rename them when you work in that area, not all at once.
 
 ## Ideas, not requested
 
 - Autopilot descent and approach for Concorde.
-- Weather: crosswind, rain, low visibility.
 - Gamepad support.
 - Performance pass on a real graphics card.

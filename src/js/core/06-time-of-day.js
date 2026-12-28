@@ -38,15 +38,23 @@ function setTime(hr) {
   glowMat.color.setScalar(lerp(0.75, 2.6, nt));
   haloMat.uniforms.k.value = lerp(0.12, 1.5, smooth(0.1, 0.8, nt));
   nightCbs.forEach(f => f(nt));
+  wxBase();
   if (Math.abs(hr - envHr) > 0.24) {
     envHr = hr;
-    envGround.material.color.set(0x9a9c8e).multiplyScalar(lerp(0.12, 0.75, k));
-    skyMat.uniforms.disc.value = 0;
-    const o = envRT;
-    envRT = pm.fromScene(envSc, 0.02, 0.1, 200);
-    skyMat.uniforms.disc.value = 1;
-    sc.environment = envRT.texture;
-    if (o) o.dispose();
+    envBake();
   }
+}
+// the picture of the sky that lights and reflects in everything
+function envBake() {
+  const k = clamp(Math.sin(((curHr - 6) / 12) * Math.PI) * 3 + 0.25),
+    fl = skyMat.uniforms.fl.value;
+  envGround.material.color.set(0x9a9c8e).multiplyScalar(lerp(0.12, 0.75, k) * (1 - 0.6 * WV.dk));
+  skyMat.uniforms.disc.value = skyMat.uniforms.fl.value = 0;
+  const o = envRT;
+  envRT = pm.fromScene(envSc, 0.02, 0.1, 200);
+  skyMat.uniforms.disc.value = 1;
+  skyMat.uniforms.fl.value = fl;
+  sc.environment = envRT.texture;
+  if (o) o.dispose();
 }
 

@@ -4,6 +4,7 @@ function step(dt) {
     H = HV[S.id];
   simT += dt;
   g.t = simT;
+  if (ready || g.free) wxStep(dt);
   const stick = () => {
       if (held('up')) my = clamp(my - dt * 0.55);
       if (held('down')) my = clamp(my + dt * 0.55);
@@ -61,18 +62,20 @@ function step(dt) {
     g.v = Math.max(g.v, H.v * 0.8);
     g.vs +=
       (lift * 9000 -
-        10 * Vt -
+        10 * (Vt - g.wmZ) -
         (Vt - g.v) * 32 -
         g.sp * 800 +
         (alt < 30 ? (30 - alt) * (S.ge || 5) : 0) +
-        Math.sin(simT / 0.7) * Math.sin(simT / 1.9) * 70 -
+        Math.sin(simT / 0.7) * Math.sin(simT / 1.9) * 70 +
+        g.wV -
         g.vs) *
       Math.min(dt * H.vs, 1);
-    g.roll += ((+cfg.ctl ? (mx - 0.5) * 0.8 : 0) - g.roll) * Math.min(dt * H.vs * 1.2, 1);
+    g.roll += ((+cfg.ctl ? (mx - 0.5) * 0.8 : wxAuto()) + wxRoll() - g.roll) * Math.min(dt * H.vs * 1.2, 1);
     g.yaw = -g.roll * 0.2;
+    g.yaw = wxLat(dt, 1, alt);
     g.h = Math.min(g.hm, g.h + g.vs * 0.00508 * dt);
-    g.d += g.v * dt;
-    g.x = clamp(g.x + Math.sin(g.roll) * g.v * dt * 0.6, -150, 150);
+    g.d += (g.v * Math.cos(g.cb) + g.sl * Math.sin(g.cb) - g.wH) * dt;
+    g.x = clamp(g.x + (Math.sin(g.roll) * g.v * 0.6 + g.dl) * dt, -150, 150);
     g.tl = S.ax > 1 ? ((cfg.tilt * Math.PI) / 180) * smooth(0.55, 1, g.gr) : 0;
     if (alt < 700 && !g.gs && simT > g.gw) {
       g.gw = simT + 4.2;
@@ -115,7 +118,7 @@ function step(dt) {
     if (held('right')) mx = clamp(mx + dt * 0.8);
     if (input.rev && g.sm != 1) revNo();
     const bog = S.ax > 1 && Math.abs(g.tl0) > 0.03,
-      k = (g.v / H.v) ** 2,
+      k = ((g.v + g.wH * clamp(g.v / 30)) / H.v) ** 2,
       pc = (S.ext * 0.6) / -S.nzG,
       W = 0.042 * (bog && !g.truck ? 0.5 : 1) * (1 + 0.55 * (1 - k)); // W: the nose is heavier than the tail, more so as the wing stops lifting
     const e = cfg.manual ? clamp((0.5 - my) * 2.2, -1, 1) : clamp((W - (g.p > 0.035 ? 0.026 : 0.015)) / (0.058 * Math.max(k, 0.05)), -1, 1);
@@ -201,20 +204,21 @@ function step(dt) {
     g.rev += ((input.rev && g.sm == 1 && g.v > 4 ? 1 : 0) - g.rev) * Math.min(dt * 1.2, 1);
     g.brk += ((input.brk ? 1 : 0) - g.brk) * Math.min(dt * 5, 1);
     g.roll += (Math.asin(((tyreD(g.wr) - tyreD(g.wl)) * S.tr) / (2 * S.track)) - g.roll) * Math.min(dt * 3, 1);
-    g.yaw -= g.yaw * Math.min(dt * 2, 1);
+    const wy = wxGround(dt, k, S, H);
+    g.yaw += (wy - g.yaw) * Math.min(dt * 2, 1);
     const off = Math.abs(g.x) > 31 || g.d < 1500 || g.d > 1500 + len,
       past = g.d - 1500 - len;
     let a =
       0.1 +
       (g.free && !g.landed ? 0.16 : 0.62) * k +
       g.rev * (g.v > 30 ? 1.35 : 0.35) +
-      g.brk * H.br * (0.45 + 0.55 * g.sp) * (g.nose ? 1 : 0.55) * (off ? 0.5 : 1) * (1 - 0.3 * (g.wl + g.wr > 0.9 ? (g.wl + g.wr > 1.5 ? 1 : 0.5) : 0)) +
+      g.brk * H.br * wxGrip() * (0.45 + 0.55 * g.sp) * (g.nose ? 1 : 0.55) * (off ? 0.5 : 1) * (1 - 0.3 * (g.wl + g.wr > 0.9 ? (g.wl + g.wr > 1.5 ? 1 : 0.5) : 0)) +
       (off ? 2.2 : 0) +
       0.5 * (g.wl + g.wr);
     g.v = Math.max(0, g.v - a * dt);
     if (+cfg.ctl || g.free) {
       const s = (mx - 0.5) * clamp(g.v / 12) * 0.09;
-      g.yaw += (-s * 1.2 - g.yaw) * Math.min(dt * 3, 1);
+      g.yaw += (wy - s * 1.2 - g.yaw) * Math.min(dt * 3, 1);
       g.x += s * g.v * dt;
     }
     g.x = clamp(g.x, -95, 95);

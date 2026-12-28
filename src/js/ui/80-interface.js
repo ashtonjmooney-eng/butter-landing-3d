@@ -164,10 +164,12 @@ function freePlane(p) {
   });
   if (p.doors) p.doors.skin.forEach(m => m.dispose());
 }
+// aircraft paint is marked, so snow and rain on the ground leave it alone
+const dryAir = P => (P.root.traverse(o => o.material && [].concat(o.material).forEach(m => (m.userData.air = 1))), P);
 function loadPlane() {
   livFill();
   if (plane) freePlane(plane);
-  plane = buildPlane(+cfg.type, +cfg.liv);
+  plane = dryAir(buildPlane(+cfg.type, +cfg.liv));
   LF.add(plane.root);
   $('tiltB').hidden = cfg.type == '2';
   document.body.dataset.ac = isC() ? 'conc' : 'jet';
@@ -251,6 +253,7 @@ function fly() {
   });
 }
 function toTitle() {
+  wheelShow(0);
   mode = 'title';
   paused = false;
   rp = null;
@@ -271,6 +274,7 @@ function toTitle() {
 }
 const setPause = v => {
   if (mode != 'fly') return;
+  if (v) wheelShow(0);
   paused = v;
   if (window.speechSynthesis && v) speechSynthesis.cancel();
   input.rev = input.brk = 0;
@@ -316,8 +320,8 @@ const over = e =>
   e.target.closest &&
   e.target.closest(
     e.pointerType == 'mouse' && !e.buttons
-      ? '#result,#settings,#rbar,#pauseP,#title,#pop'
-      : 'button,select,input,label,#result,#settings,#rbar,#pauseP,#title,#pop'
+      ? '#result,#settings,#rbar,#pauseP,#title,#pop,#wheel'
+      : 'button,select,input,label,#result,#settings,#rbar,#pauseP,#title,#pop,#wheel'
   );
 const move = e => {
   if (mode != 'fly' || paused || over(e)) return;
@@ -325,8 +329,9 @@ const move = e => {
   const r = box.getBoundingClientRect(),
     y = (e.clientY - r.top) / r.height;
   if (g.phase == 'air' && toastT && $('toast').classList.contains('on') && performance.now() - toastT > 2500) toast('');
-  mx = clamp((e.clientX - r.left) / r.width);
-  my = clamp(y);
+  const [X, Y] = whEase((e.clientX - r.left) / r.width, y);
+  mx = clamp(X);
+  my = clamp(Y);
 };
 const lookable = () => mode != 'title' && (cfg.view == 'Cockpit' || cfg.view == 'Cabin') && !(g && g.crashed);
 let lookOn = null;
@@ -464,7 +469,11 @@ addEventListener('keydown', e => {
   if (mode != 'fly') return;
   const btn = e.target.tagName == 'BUTTON',
     a = actOf(c);
-  if (btn && (c == 'Enter' || c == 'Space') && e.target.closest('#result,#pauseP')) return;
+  if (btn && (c == 'Enter' || c == 'Space') && e.target.closest('#result,#pauseP,#whC,#whX')) return;
+  if (wheelOn) {
+    wheelKey(e);
+    return;
+  }
   keys[c] = 1;
   if (a == 'pause' || c == 'Escape') {
     if (!e.repeat) setPause(!paused);
@@ -481,7 +490,8 @@ addEventListener('keydown', e => {
   if (a == 'rev') input.rev = 1;
   if (btn && (a || c == 'Space')) document.activeElement.blur();
   if (e.repeat) return;
-  if (a == 'cam') nextView();
+  if (a == 'wheel') wheelShow(1);
+  else if (a == 'cam') nextView();
   else if (a && /^v\d$/.test(a)) setView(VIEWS[+a[1]]);
   else if (a == 'again') {
     $('again').click();

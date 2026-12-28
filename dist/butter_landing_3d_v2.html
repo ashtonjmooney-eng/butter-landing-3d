@@ -2068,14 +2068,299 @@ kbd {
     transition: none !important;
   }
 }
+/* ---- the Tab wheel */
+#wheel {
+  --ws: min(430px, 100vw - 28px, 100vh - 150px);
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  gap: 18px;
+  background: radial-gradient(circle, #050b1833, #050b1866);
+}
+[data-mode="fly"] #wheel.on {
+  display: flex;
+}
+#whD {
+  flex: none;
+  width: var(--ws);
+  height: var(--ws);
+  border-radius: 50%;
+  --tint: #101c2c5c;
+  cursor: pointer;
+  container-type: inline-size;
+  animation: whin 0.42s var(--sp) both;
+}
+@keyframes whin {
+  from {
+    opacity: 0;
+    transform: scale(0.82) rotate(-7deg);
+  }
+}
+#whS {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+#whS path {
+  fill: #ffffff0f;
+  stroke: #ffffff2b;
+  stroke-width: 1;
+  transition: fill 0.18s;
+}
+#whS path.on {
+  fill: #ffd66b5c;
+  stroke: #ffe29ab0;
+}
+#whS path.hot {
+  fill: #ffffff52;
+}
+#whS path.on.hot {
+  fill: #ffd66b99;
+}
+#whI button {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  width: 23cqw;
+  padding: 0;
+  background: none;
+  pointer-events: none;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1.2cqw;
+  font-size: clamp(11.5px, 3.3cqw, 14px);
+  font-weight: 650;
+  line-height: 1.12;
+  text-align: center;
+  text-shadow: 0 1px 4px #00102ab3;
+}
+#whI svg {
+  width: 8.4cqw;
+  height: 8.4cqw;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  filter: drop-shadow(0 1px 3px #00102a99);
+  transition: transform 0.35s var(--sp);
+}
+#whI .hot svg {
+  transform: scale(1.18);
+}
+#whI .on {
+  color: #ffeab8;
+}
+[data-pg="root"] #whI button {
+  font-size: clamp(13px, 3.9cqw, 17px);
+  width: 30cqw;
+}
+[data-pg="root"] #whI svg {
+  width: 11cqw;
+  height: 11cqw;
+}
+#whC {
+  position: absolute;
+  left: 33.5%;
+  top: 33.5%;
+  width: 33%;
+  height: 33%;
+  padding: 0 4px;
+  border-radius: 50%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.8cqw;
+  background: #0a142266;
+  box-shadow:
+    inset 0 2px 10px #0006,
+    inset 0 0 0 1px #ffffff40;
+  text-shadow: inherit;
+  line-height: 1.12;
+}
+#whC:hover {
+  background: #0a142299;
+}
+#whC b {
+  font-size: clamp(13px, 4cqw, 17px);
+}
+#whC span {
+  font-size: clamp(10.5px, 2.9cqw, 12.5px);
+  color: var(--dim);
+}
+#whC em {
+  font-style: normal;
+  font-weight: 650;
+  font-size: clamp(11px, 3cqw, 13px);
+  color: var(--gold);
+}
+#whX {
+  position: absolute;
+  bottom: calc(var(--gap) + var(--sab));
+  left: 50%;
+  transform: translateX(-50%);
+  border-radius: 99px;
+  min-height: 44px;
+  padding: 0 22px;
+  font-weight: 650;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+#whP {
+  display: none;
+  width: 292px;
+  padding: 18px 20px;
+  border-radius: 32px;
+  flex-direction: column;
+  gap: 6px;
+  animation: pop 0.4s var(--sp) both;
+}
+[data-pg="wind"] #whP {
+  display: flex;
+}
+#whP .row {
+  min-height: 30px;
+}
+#whP .wh1 {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 4px;
+}
+#whP input[type="range"] {
+  width: 100%;
+}
+#wTx b {
+  display: block;
+  font-size: 15px;
+  line-height: 1.3;
+}
+#whP small {
+  color: var(--dim);
+  font-size: 12px;
+}
+#wDial {
+  position: relative;
+  flex: none;
+  width: 112px;
+  height: 112px;
+  border-radius: 50%;
+  cursor: grab;
+  touch-action: none;
+  background:
+    linear-gradient(#ffffffb3 0 0) 50% 50%/2px 34px no-repeat,
+    linear-gradient(#2a3442 0 0) 50% 50%/18px 62px no-repeat,
+    repeating-conic-gradient(from -1deg, #ffffff73 0 2deg, #0000 2deg 30deg),
+    #ffffff1a;
+  box-shadow:
+    inset 0 0 0 1px #ffffff59,
+    inset 0 2px 8px #0005;
+}
+#wDial::after {
+  content: "";
+  position: absolute;
+  inset: 7px;
+  z-index: -1;
+  border-radius: 50%;
+  background: #18263a;
+}
+#wDial:focus-visible {
+  outline: 3px solid #8fdcff;
+  outline-offset: 2px;
+}
+#wDial svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  fill: var(--gold);
+  filter: drop-shadow(0 1px 3px #0008);
+}
+[data-world="free"] .so2 {
+  display: none;
+}
+#wnd {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 12px;
+  color: var(--dim);
+  padding-left: 14px;
+  margin-left: -2px;
+  border-left: 1px solid #ffffff2e;
+}
+#wnd svg {
+  width: 17px;
+  height: 17px;
+  fill: #ffe29a;
+}
+#wnd b {
+  font-size: 17px;
+  color: #fff;
+  font-variant-numeric: tabular-nums;
+}
+@media (max-width: 760px) and (min-height: 561px) {
+  #wheel {
+    flex-direction: column;
+    gap: 14px;
+    --ws: min(370px, 100vw - 24px, 100vh - 420px);
+    padding-bottom: 50px;
+  }
+  [data-pg="wind"] #whP {
+    width: min(370px, 100vw - 24px);
+  }
+}
+@media (max-height: 560px) {
+  #wheel {
+    --ws: min(100vh - 24px, 50vw);
+    z-index: 7;
+  }
+  #whX {
+    left: auto;
+    right: var(--gap);
+    transform: none;
+  }
+  #whP {
+    padding: 12px 16px;
+    margin-bottom: 44px;
+    gap: 2px;
+  }
+  #wDial {
+    width: 92px;
+    height: 92px;
+    background-size:
+      2px 28px,
+      15px 50px,
+      auto,
+      auto;
+  }
+}
+@media (max-width: 760px), (max-height: 560px) {
+  .wh #top {
+    opacity: 0;
+    pointer-events: none;
+  }
+}
+.wh :is(#bot, #cfg2, #mapH) {
+  visibility: hidden;
+}
 
 </style></head><body data-mode="title">
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs id="lens"></defs></svg>
 <div id="load" class="on">Loading Butter Landing 3D…</div>
 <div id="v">
-<div id="top"><div id="acts" class="lg grp"><button class="ic" id="pause" aria-label="Pause" title="Pause (P)"><svg viewBox="0 0 24 24"><path d="M9 5v14M15 5v14" stroke-width="3.4"/></svg></button><button class="ic" id="again" aria-label="Restart approach" title="Restart approach"><svg viewBox="0 0 24 24"><path d="M4 12a8 8 0 1 0 2.6-5.9L4 8.500M4 4v4.500h4.500"/></svg></button></div>
-<div id="app" class="lg"><svg id="navA" viewBox="0 0 24 24" style="display:none"><path d="M12 2.500 19 20l-7-4-7 4z"/></svg><div id="papi" aria-label="Glide path lights"></div><div id="rw"><div><span id="rwn">To runway</span><b id="rwl"></b></div><u><i id="rwp"></i></u></div></div>
+<div id="top"><div id="acts" class="lg grp"><button class="ic" id="pause" aria-label="Pause" title="Pause (P)"><svg viewBox="0 0 24 24"><path d="M9 5v14M15 5v14" stroke-width="3.4"/></svg></button><button class="ic" id="again" aria-label="Restart approach" title="Restart approach"><svg viewBox="0 0 24 24"><path d="M4 12a8 8 0 1 0 2.6-5.9L4 8.500M4 4v4.500h4.500"/></svg></button><button class="ic" id="wheelB" aria-label="Weather and options wheel" title="Weather and options (Tab)" aria-expanded="false"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.500"/><circle cx="12" cy="12" r="3"/><path d="M12 3.500V9M12 15v5.500M3.500 12H9M15 12h5.500"/></svg></button></div>
+<div id="app" class="lg"><svg id="navA" viewBox="0 0 24 24" style="display:none"><path d="M12 2.500 19 20l-7-4-7 4z"/></svg><div id="papi" aria-label="Glide path lights"></div><div id="rw"><div><span id="rwn">To runway</span><b id="rwl"></b></div><u><i id="rwp"></i></u></div><div id="wnd" role="img" hidden><svg viewBox="0 0 24 24"><path d="M12 2l7 9h-4.500v11h-5V11H5z"/></svg><b id="wndT"></b><span id="wndG"></span></div></div>
 <div id="views" class="lg grp"><div id="seg" role="group" aria-label="Camera"></div><select data-k="view" aria-label="Camera"></select><button class="ic" id="popB" aria-label="View options" title="View options"><svg viewBox="0 0 24 24"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="2.600"/><circle cx="8" cy="17" r="2.600"/></svg></button><button class="ic setB" aria-label="Settings" title="Settings"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M9.87 5.12L10.05 2.40L13.95 2.40L14.13 5.12L15.36 5.63L17.41 3.83L20.17 6.59L18.37 8.64L18.88 9.87L21.60 10.05L21.60 13.95L18.88 14.13L18.37 15.36L20.17 17.41L17.41 20.17L15.36 18.37L14.13 18.88L13.95 21.60L10.05 21.60L9.87 18.88L8.64 18.37L6.59 20.17L3.83 17.41L5.63 15.36L5.12 14.13L2.40 13.95L2.40 10.05L5.12 9.87L5.63 8.64L3.83 6.59L6.59 3.83L8.64 5.63Z"/></svg></button></div></div>
+<div id="wheel" role="dialog" aria-label="Options wheel"><div id="whD" class="lg"><svg id="whS" viewBox="0 0 400 400" aria-hidden="true"></svg><div id="whI"></div><button id="whC"></button></div>
+<div id="whP" class="lg thick"><div class="wh1"><div id="wDial" role="slider" tabindex="0" aria-label="Wind direction, compared with the runway" aria-valuemin="0" aria-valuemax="359"><svg viewBox="0 0 112 112"><path d="M56 25 46 8h7V1h6v7h7z"/></svg></div><div><div id="wTx" aria-live="polite"></div><small>Drag the arrow to set the direction</small></div></div><label class="row" for="wSp">Wind speed <output id="wSpT"></output></label><input id="wSp" type="range" min="0" max="80" step="1"><label class="row" for="wGu">Gusts <output id="wGuT"></output></label><input id="wGu" type="range" min="0" max="40" step="1"><label class="row so2">Controls <select data-k="ctl"></select></label></div>
+<button id="whX" class="lg">Back to flying<kbd id="kW"></kbd></button></div>
 <div id="pop" class="lg thick"><label class="row">Field of view <input type="range" data-k="fov" min="35" max="95"></label><label class="row" id="seatB">Cockpit seat <select data-k="seat"></select></label><label class="row" id="tiltB">Gear tilt <input type="range" data-k="tilt" min="-25" max="25"></label></div>
 <div id="cfg2" class="lg"><div class="cr"><span>Reheat<kbd id="kH"></kbd></span><div class="sg" id="segH" role="group" aria-label="Reheat, all engines"><button data-i="0">Off</button><button data-i="1">On</button></div></div><div class="cr"><span>Engines<kbd id="kE"></kbd></span><div class="sg" id="segE" role="group" aria-label="Start or stop engines"><button data-i="1" aria-label="Engine 1: start or stop"><i></i><b>1</b><small></small></button><button data-i="2" aria-label="Engine 2: start or stop"><i></i><b>2</b><small></small></button><button data-i="3" aria-label="Engine 3: start or stop"><i></i><b>3</b><small></small></button><button data-i="4" aria-label="Engine 4: start or stop"><i></i><b>4</b><small></small></button></div></div><div class="cr"><span>Autopilot<kbd id="kP"></kbd></span><div class="sg" id="segP" role="group" aria-label="Autopilot"><button data-i="0">Off</button><button data-i="1">On</button></div></div><div class="cr"><span>Time<kbd id="kX"></kbd></span><div class="sg" id="segX" role="group" aria-label="Time speed"><button data-i="1" class="on">×1</button><button data-i="2">×2</button><button data-i="4">×4</button><button data-i="8">×8</button></div></div><div class="cr fu"><span>Fuel</span><em id="fuT"></em></div></div><div id="tip" class="lg thick"></div><div id="mk"><div class="lg thick"><b id="mkT"></b><span id="mkD"></span></div></div><div id="mapH" class="lg" role="img"><canvas id="mapC"></canvas><div id="mapT"></div><button id="mapB" class="ic" aria-label="Large map" title="Large map (M)" aria-expanded="false"><svg viewBox="0 0 24 24"><path d="M14 4h6v6M20 4l-7 7M10 20H4v-6M4 20l7-7"/></svg></button></div><div id="res" aria-live="polite"></div>
 <div id="bot"><div id="cfg" class="lg"><div class="cr" id="tRow" hidden><span>Thrust<kbd id="kT"></kbd></span><div class="sg" id="segT" role="group" aria-label="Thrust"><button data-i="0">Idle</button><button data-i="1">Auto</button><button data-i="2">Max</button></div><u><i id="tbar"></i></u></div><div class="cr" id="gRow" hidden><span>Gear<kbd id="kG"></kbd></span><div class="gr2"><div class="sg" id="segG" role="group" aria-label="Landing gear"><button data-i="0">Up</button><button data-i="1">Down</button></div><em id="gSt" aria-live="polite"></em></div><u><i id="gbar"></i></u></div><div class="cr"><span>Flaps<kbd id="kF"></kbd></span><div class="sg" id="segF" role="group" aria-label="Flaps"></div><u><i id="fbar"></i></u></div><div class="cr"><span>Spoilers<kbd id="kS"></kbd></span><div class="sg" id="segS" role="group" aria-label="Spoilers"></div><u><i id="sbar"></i></u></div></div><div id="roll"><button id="brkB" class="lg">Brakes<small id="brkS"></small><i id="brkM"></i></button><button id="revB" class="lg">Reverse<small id="revS"></small><i id="revM"></i></button></div>
@@ -2148,7 +2433,19 @@ const rng = s => () => {
   C.fog_pars_vertex = '#ifdef USE_FOG\nvarying vec3 vFogRay;\n#endif';
   C.fog_vertex = '#ifdef USE_FOG\nvFogRay=mvPosition.xyz*mat3(viewMatrix);\n#endif';
   C.fog_pars_fragment =
-    '#ifdef USE_FOG\nuniform vec3 fogColor;uniform float fogNear;uniform float fogFar;uniform vec3 uSunDir;uniform vec3 uSunTint;varying vec3 vFogRay;\n#endif';
+    '#ifdef USE_FOG\nuniform vec3 fogColor;uniform float fogNear;uniform float fogFar;uniform vec3 uSunDir;uniform vec3 uSunTint;uniform vec4 uWx,uRw;uniform float uRl;varying vec3 vFogRay;\n#endif';
+  // weather on the ground: uWx = snow, wetness, world offset. uRw = runway start and direction, uRl its length. Smooth things (water, glass) are left alone
+  C.lights_physical_fragment =
+    `#ifdef USE_FOG
+ if(uWx.x+uWx.y>.001&&roughnessFactor>.2){float up=smoothstep(.5,.86,inverseTransformDirection(normal,viewMatrix).y);
+ vec2 wp=cameraPosition.xz+vFogRay.xz,wr=wp-uRw.xy,wq=(wp-uWx.zw)*.045;float al=dot(wr,uRw.zw),sd=abs(wr.x*uRw.w-wr.y*uRw.z);
+ float rw=(1.-smoothstep(23.,31.,sd))*step(-60.,al)*step(al,uRl+60.);
+ float pt=.5+.25*sin(wq.x+1.7*sin(wq.y*.7))+.25*sin(wq.y*1.3+1.9*sin(wq.x*.6));
+ float sk=uWx.x*up*mix(mix(.8,1.,pt),.16*pt,rw),wk=uWx.y*up;
+ diffuseColor.rgb=mix(diffuseColor.rgb*(1.-.34*wk),vec3(.76,.81,.88),sk);
+ roughnessFactor=mix(mix(roughnessFactor,mix(.5,.16,pt*rw),wk*mix(.45,.9,rw)),.85,sk);}
+#endif
+` + C.lights_physical_fragment;
   C.fog_fragment = `#ifdef USE_FOG
  {float d=length(vFogRay);vec3 fr=vFogRay/d;float k=fogFar*fr.y;
  float od=exp(-fogFar*max(cameraPosition.y,0.))*(abs(k*d)<1e-3?d:(1.-exp(-d*k))/k);
@@ -2164,13 +2461,24 @@ const U = {
   uSkyLow: { value: new T.Color() },
   uNight: { value: 0 },
   uD: { value: 0 },
-  uAl: { value: 0 }
+  uAl: { value: 0 },
+  uWx: { value: new T.Vector4() },
+  uRw: { value: new T.Vector4() },
+  uRl: { value: 3000 }
 };
 const shareU = s => {
   s.uniforms.uSunDir = U.uSunDir;
   s.uniforms.uSunTint = U.uSunTint;
+  s.uniforms.uWx = U.uWx;
+  s.uniforms.uRw = U.uRw;
+  s.uniforms.uRl = U.uRl;
 };
-T.Material.prototype.onBeforeCompile = shareU;
+// aircraft stay clean in the snow
+const dryU = { value: new T.Vector4() };
+T.Material.prototype.onBeforeCompile = function (s) {
+  shareU(s);
+  if (this.userData.air) s.uniforms.uWx = dryU;
+};
 // ---------- renderer ----------
 let rn;
 try {
@@ -2505,9 +2813,9 @@ const skyMat = new T.ShaderMaterial({
   side: T.BackSide,
   depthWrite: false,
   depthTest: false,
-  uniforms: { top: U.uSkyTop, low: U.uSkyLow, dir: U.uSunDir, tint: U.uSunTint, night: U.uNight, t: U.uT, disc: { value: 1 }, al: U.uAl },
+  uniforms: { top: U.uSkyTop, low: U.uSkyLow, dir: U.uSunDir, tint: U.uSunTint, night: U.uNight, t: U.uT, disc: { value: 1 }, al: U.uAl, ov: { value: 0 }, oc: { value: new T.Color() }, fc: { value: new T.Color() }, fa: { value: 0 }, fl: { value: 0 }, fd: { value: new T.Vector2(0, 1) } },
   vertexShader: 'varying vec3 d;void main(){d=position;vec4 p=projectionMatrix*mat4(mat3(modelViewMatrix))*vec4(position,1.);gl_Position=p.xyww;}',
-  fragmentShader: `uniform vec3 top,low,dir,tint;uniform float night,t,disc,al;varying vec3 d;
+  fragmentShader: `uniform vec3 top,low,dir,tint;uniform vec3 oc,fc;uniform vec2 fd;uniform float night,t,disc,al,ov,fa,fl;varying vec3 d;
 float h(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
 float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y);}
 float fbm(vec2 p){float a=.5,s=0.;for(int i=0;i<5;i++){s+=a*n(p);p=p*2.03+7.1;a*=.5;}return s;}
@@ -2517,6 +2825,10 @@ if(disc>.5)c+=vec3(1.,.86,.6)*smoothstep(.99965,.9998,s)*30.*(1.-night);
 if(night>.05){vec3 g=floor(v*260.);float st=step(.9972,h(g.xy+g.z*17.));c+=st*night*smoothstep(.02,.3,y)*(.4+.6*h(g.yz))*.8;}
 if(y>.015){vec2 p=v.xz/(v.y+.12)*1.15+t*.0025;float f=fbm(p),k=smoothstep(.53,.86,f)*smoothstep(.015,.22,y)*.85*(1.-al);float lit=fbm(p+dir.xz*.18);
 vec3 cc=mix(low*1.05+tint*.35,vec3(1.)*(1.15-night*1.1)+tint*.5,clamp(.55+(f-lit)*2.6,0.,1.));cc=mix(cc,top*.6+.02,night*.9);c=mix(c,cc,k);}
+// weather: a closed cloud ceiling, lightning inside it, and fog that thins out upwards
+if(ov>.001){vec2 p=v.xz/(y+.16)*.85+t*vec2(.012,.007);float f=fbm(p),g=fbm(p*2.7+f*1.6+t*.01);vec3 o=oc*mix(.62,1.32,smoothstep(.22,.78,f*.62+g*.38));o=mix(oc*1.02,o,smoothstep(.0,.2,y));
+o+=vec3(.75,.85,1.15)*fl*(.25+1.5*g)*(.3+.7*pow(max(0.,dot(v,normalize(vec3(fd.x,.35,-fd.y)))),3.));c=mix(c,o,ov);}
+if(fa>.001)c=mix(c,fc,1.-exp(-fa/max(y,.012)));
 gl_FragColor=vec4(c,1.);}`
 });
 const dome = new T.Mesh(new T.SphereGeometry(100, 40, 20), skyMat);
@@ -2768,16 +3080,24 @@ function setTime(hr) {
   glowMat.color.setScalar(lerp(0.75, 2.6, nt));
   haloMat.uniforms.k.value = lerp(0.12, 1.5, smooth(0.1, 0.8, nt));
   nightCbs.forEach(f => f(nt));
+  wxBase();
   if (Math.abs(hr - envHr) > 0.24) {
     envHr = hr;
-    envGround.material.color.set(0x9a9c8e).multiplyScalar(lerp(0.12, 0.75, k));
-    skyMat.uniforms.disc.value = 0;
-    const o = envRT;
-    envRT = pm.fromScene(envSc, 0.02, 0.1, 200);
-    skyMat.uniforms.disc.value = 1;
-    sc.environment = envRT.texture;
-    if (o) o.dispose();
+    envBake();
   }
+}
+// the picture of the sky that lights and reflects in everything
+function envBake() {
+  const k = clamp(Math.sin(((curHr - 6) / 12) * Math.PI) * 3 + 0.25),
+    fl = skyMat.uniforms.fl.value;
+  envGround.material.color.set(0x9a9c8e).multiplyScalar(lerp(0.12, 0.75, k) * (1 - 0.6 * WV.dk));
+  skyMat.uniforms.disc.value = skyMat.uniforms.fl.value = 0;
+  const o = envRT;
+  envRT = pm.fromScene(envSc, 0.02, 0.1, 200);
+  skyMat.uniforms.disc.value = 1;
+  skyMat.uniforms.fl.value = fl;
+  sc.environment = envRT.texture;
+  if (o) o.dispose();
 }
 
 // ---------- aircraft, in metres: y=0 ground, z=0 main gear axle, nose toward -z ----------
@@ -7229,11 +7549,12 @@ function concTakeoff(dt) {
   if (g.landed) return;
   const m = cMass(g),
     A = atm(g.hA || 0),
-    q = 0.5 * A.r * g.v * g.v,
-    M_ = g.v / A.a,
+    va = g.v + g.wH,
+    q = 0.5 * A.r * va * va,
+    M_ = va / A.a,
     cl = cCL(g.p + 0.015, M_) * 0.92;
   g.v = Math.max(0, g.v + ((cThrust() - q * CC.wing * (cCD0(M_) + 0.022 + cK(M_) * cl * cl)) / m - 0.1) * dt);
-  const vr = cVref(g) * 0.985;
+  const vr = cVref(g) * 0.985 - g.wH;
   const asy = (g.T1 + g.T2 - g.T3 - g.T4) / 6e5;
   g.yaw += -asy * dt * 0.12 * clamp(g.v / 40);
   if (g.v > vr - 8) g.q += Math.max(0, g.el) * 0.05 * dt * smooth(0.235, 0.17, g.p);
@@ -7255,6 +7576,7 @@ function concTakeoff(dt) {
     toast('Nose is up', 'Lower it to 5° so you can see the runway');
   }
   if (g.v > 45 && q * CC.wing * cCL(g.p + 0.03, M_) > m * 9.81 * 1.0 && !g.done) {
+    wxLift();
     g.phase = 'air';
     g.down = 0;
     g.landed = 0;
@@ -7353,8 +7675,8 @@ function concDyn(dt, S, H, alt, rwy) {
     dg = ((L - m * 9.81 * Math.cos(gam)) / (m * g.v)) * k,
     gust = Math.sin(simT / 0.7) * Math.sin(simT / 1.9) * 50 * smooth(3000, 300, alt),
     lt = dp < 0.115 ? dp : 0.115 - Math.min(0.115, (dp - 0.115) * 0.75),
-    vS = lt * 9000 - 10 * V - (V - g.v) * 32 - g.sp * 800 + (alt < 30 ? (30 - alt) * S.ge : 0) + gust,
-    vF = clamp(g.vs + dg * dt * 196.85 * g.v * Math.cos(gam), -24000, 16000);
+    vS = lt * 9000 - 10 * (V - g.wmZ) - (V - g.v) * 32 - g.sp * 800 + (alt < 30 ? (30 - alt) * S.ge : 0) + gust + g.wV,
+    vF = clamp(g.vs + (dg * 196.85 * g.v * Math.cos(gam) + g.wV * 0.8) * dt, -24000, 16000);
   g.vs = lerp(vF, g.vs + (vS - g.vs) * Math.min(dt * H.vs, 1), g.ap);
   if (alt < 120 && g.ap < 0.5 && g.vs < -600) g.vs += (120 - alt) * 3 * dt;
   const st = clamp((al - 0.29) / 0.05);
@@ -7376,11 +7698,12 @@ function concDyn(dt, S, H, alt, rwy) {
   const mz = mx - 0.5,
     dz = Math.sign(mz) * Math.max(0, Math.abs(mz) - 0.03),
     rt = clamp(dz * lerp(1.5, 0.86, g.ap), -0.62, 0.62);
-  g.roll += (rt - g.roll) * Math.min(dt * H.vs * lerp(0.95, 1.2, g.ap), 1);
+  g.roll += (rt + wxRoll() - g.roll) * Math.min(dt * H.vs * lerp(0.95, 1.2, g.ap), 1);
   const asy = (g.T1 + g.T2 - g.T3 - g.T4) / 6e5,
     yr = ((-9.81 * Math.tan(g.roll)) / g.v) * 1.55;
+  g.yaw -= g.cb;
   g.yaw += lerp(yr - asy * 0.05, (-0.6 * g.roll - g.yaw) * 1.1, g.ap) * dt;
-  g.yaw = wrapA(g.yaw);
+  g.yaw = wrapA(wxLat(dt, g.ap, alt));
   g.h += g.vs * 0.00508 * dt;
   const ceil = 19200 - SITES[frK(g.fr)].y;
   if (g.h > ceil) {
@@ -7388,8 +7711,8 @@ function concDyn(dt, S, H, alt, rwy) {
     g.vs = Math.min(g.vs, 0);
   }
   const gs = g.v * Math.cos(gam);
-  g.d += gs * Math.cos(g.yaw) * dt;
-  g.x -= gs * Math.sin(g.yaw) * dt;
+  g.d += (gs * Math.cos(g.yaw) + g.sl * Math.sin(g.yaw) - g.wH) * dt;
+  g.x += (g.sl * Math.cos(g.yaw) + g.wX - gs * Math.sin(g.yaw)) * dt;
 }
 const cFuel = () => +cfg.fuel || 40;
 function concInit() {
@@ -8566,14 +8889,6 @@ function makeAirport(len, op = {}) {
     const o = add(A, Box(1.7, 1.4, 0.2), textM(String(n), '#111', '#fff'), 36, 1.1, TH - D);
     add(A, Box(1.4, 0.5, 0.12), greyM, 36, 0.25, TH - D);
   }
-  for (const s of [-1, 1])
-    for (let i = 0; i < len / 900; i++) {
-      const x = s * 44,
-        z = TH - 260 - i * 900;
-      add(A, Cyl(0.12, 0.12, 6, 6), greyM, x, 3, z);
-      for (let k = 0; k < 5; k++)
-        add(A, Cyl(0.62 - k * 0.09, 0.7 - k * 0.09, 0.8, 10), k % 2 ? wallW : M(0xf0641e), x + 0.7 + k * 0.78, 5.7 - k * 0.07, z, 0, 0, Math.PI / 2);
-    }
   // perimeter fence line and service road
   if (!op.bare && !in0) for (const s of [-1, 1]) drect(A, s * 236, mid, 7, len + 200, 0x4a4c50, -57);
   bake(A, 500);
@@ -12031,6 +12346,403 @@ function siteAirport(k, L) {
   if (k == 'island') A.userData.park = (maps.island.userData.park || []).slice();
   return A;
 }
+// ---------- weather you can see and hear. Everything is worked out from the state s and the time, so replays show the same weather ----------
+// wxClk runs while the flight itself stands still (before the first move, after landing, with the wheel open), so rain never hangs in the air
+let wxClk = 0;
+const WV = { on: 0, ov: 0, dk: 0, fl: 0, eo: 0, ed: 0, lamp: 0, bn: null, base: null, last: null, snd: null, cy: null, cl: new T.Color(), tc: new T.Color(), v: new V3(), f: new V3() };
+// remember what the time of day set, because the weather is laid over it
+function wxBase() {
+  WV.base = {
+    sun: sun.intensity,
+    hemi: hemi.intensity,
+    hc: hemi.color.clone(),
+    top: U.uSkyTop.value.clone(),
+    low: U.uSkyLow.value.clone(),
+    tint: U.uSunTint.value.clone(),
+    fog: sc.fog.color.clone(),
+    expo: finalM.uniforms.expo.value,
+    glow: glowMat.color.r,
+    halo: haloMat.uniforms.k.value
+  };
+  WV.on = 1;
+}
+// rain and snow: one box of drops around the camera that stands still in the world and wraps round
+const DROPN = 12000,
+  dropG = (() => {
+    const q = new T.InstancedBufferGeometry(),
+      r = rng(77),
+      a = new Float32Array(DROPN * 4);
+    for (let i = 0; i < a.length; i++) a[i] = r();
+    q.setAttribute('position', new T.BufferAttribute(new Float32Array([-1, 0, 0, 1, 0, 0, 1, 1, 0, -1, 1, 0]), 3));
+    q.setIndex([0, 1, 2, 0, 2, 3]);
+    q.setAttribute('seed', new T.InstancedBufferAttribute(a, 4));
+    return q;
+  })(),
+  dropM = o =>
+    new T.ShaderMaterial({
+      transparent: true,
+      depthWrite: false,
+      side: T.DoubleSide,
+      uniforms: {
+        B: { value: new V3(...o.box) },
+        off: { value: new V3() },
+        ctr: { value: new V3() },
+        rel: { value: new V3() },
+        w: { value: o.w },
+        L: { value: o.L },
+        px: { value: 0.001 },
+        col: { value: new T.Color() },
+        al: { value: 0 },
+        t: { value: 0 },
+        sw: { value: o.sw }
+      },
+      vertexShader: `attribute vec4 seed;uniform vec3 B,off,ctr,rel;uniform float w,L,px,t,sw;varying vec2 q;varying float a;
+void main(){vec3 p=mod(seed.xyz*B+off,B)-.5*B;vec3 e=abs(p)/B;a=1.-smoothstep(.34,.5,max(e.x,max(e.y,e.z)));
+p+=ctr+sw*vec3(sin(t*1.7+seed.w*40.),0.,cos(t*1.3+seed.w*70.));
+vec3 h=(viewMatrix*vec4(p,1.)).xyz,k=(viewMatrix*vec4(p-rel*L,1.)).xyz;q=position.xy;
+if(h.z>-.7||k.z>-.7){gl_Position=vec4(2.,2.,2.,1.);return;}
+vec2 d=h.xy/-h.z-k.xy/-k.z;float l=length(d);d=l>1e-5?d/l:vec2(0.,1.);vec3 m=mix(h,k,position.y);
+float W=w*(.7+.6*seed.w),n=px*-m.z;a*=min(1.,W/max(n,1e-5))*smoothstep(1.2,7.,-m.z);W=max(W,n);
+m.xy+=vec2(-d.y,d.x)*position.x*W+d*(.5-position.y)*W*2.;gl_Position=projectionMatrix*vec4(m,1.);}`,
+      fragmentShader:
+        'uniform vec3 col;uniform float al;varying vec2 q;varying float a;void main(){float k=max(0.,1.-q.x*q.x-pow(abs(q.y*2.-1.),3.));gl_FragColor=vec4(col,al*a*k);}'
+    }),
+  dropMesh = o => {
+    const m = new T.Mesh(dropG.clone(), dropM(o));
+    m.frustumCulled = false;
+    m.renderOrder = 34;
+    m.visible = false;
+    m.userData.o = o;
+    sc.add(m);
+    return m;
+  },
+  rainM = dropMesh({ box: [64, 40, 64], w: 0.007, L: 0.017, sw: 0, fall: 9 }),
+  snowM = dropMesh({ box: [62, 34, 62], w: 0.03, L: 0.004, sw: 0.25, fall: 1.5 });
+const fmod = (a, b) => a - Math.floor(a / b) * b;
+function wxDrops(m, amt, s, T1, wait) {
+  m.visible = amt > 0.01;
+  if (!m.visible) return;
+  const o = m.userData.o,
+    u = m.material.uniforms,
+    f = WV.f.set(0, 0, -1).applyQuaternion(cam.quaternion),
+    c = u.ctr.value.copy(cam.position).addScaledVector(f, o.box[0] * 0.36),
+    dr = WV.v.set(s.wPx + s.wX * wait, 0, s.wPz + s.wH * wait).applyQuaternion(_Kq);
+  u.off.value.set(
+    fmod(dr.x - c.x + world.position.x, o.box[0]),
+    fmod(-o.fall * T1 - c.y, o.box[1]),
+    fmod(dr.z - c.z + world.position.z, o.box[2])
+  );
+  // speed of a drop as the camera sees it. An outside camera on the runway stands still, all others fly along
+  const still = view == 'Runway' || s.crashed,
+    air = s.down ? 0 : 1,
+    v = still ? 0 : s.v,
+    r = u.rel.value.set(Math.sin(s.yaw) * v, 0, Math.cos(s.yaw) * v);
+  if (still || !air) r.x += s.wX, (r.z += s.wH);
+  r.applyQuaternion(_Kq);
+  r.y -= o.fall + (still || s.down ? 0 : s.vs * 0.00508);
+  u.t.value = T1;
+  u.px.value = (1.15 * Math.tan((cam.fov * Math.PI) / 360)) / Math.max(1, rt.height) * 1.6;
+  m.geometry.instanceCount = Math.floor(DROPN * Math.min(1, amt) * (qual == 'low' ? 0.4 : qual == 'high' ? 1 : 0.75));
+}
+// water on the cockpit windows: drops creep up and outwards in the airflow. Drawn before the flight deck, so only the view gets wet
+const wetM = new T.Mesh(
+  new T.PlaneGeometry(2, 2),
+  new T.ShaderMaterial({
+    transparent: true,
+    depthTest: false,
+    depthWrite: false,
+    uniforms: { t: { value: 0 }, k: { value: 0 }, v: { value: 0 }, asp: { value: 1.6 }, col: { value: new T.Color() } },
+    vertexShader: 'varying vec2 u;void main(){u=position.xy;gl_Position=vec4(position.xy,0.,1.);}',
+    fragmentShader: `uniform float t,k,v,asp;uniform vec3 col;varying vec2 u;
+float h(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
+vec2 lay(float n,float sp){vec2 p=vec2(u.x*asp*(1.-.12*u.y),u.y)*n;float cx=floor(p.x);p.y=p.y*.55-t*sp*(.6+.8*h(vec2(cx,3.)))-h(vec2(cx,9.))*7.;vec2 c=vec2(cx,floor(p.y)),f=p-c-.5;
+float r=h(c),on=step(1.-k*.62,h(c+4.7)),z=.07+.13*r;f.x+=(h(c+1.3)-.5)*.6;f.y+=(h(c+2.9)-.5)*.4;f.y*=1.7;
+float d=length(f),b=smoothstep(z,z*.55,d),tr=smoothstep(z*.55,0.,abs(f.x))*smoothstep(.75,0.,-f.y)*step(f.y,0.)*.28*v;
+return vec2(max(b,tr)*on,on*smoothstep(z*.5,0.,length(f-vec2(-.25,.4)*z)));}
+void main(){vec2 a=lay(9.,.05+.5*v),b=lay(17.,.03+.32*v),c=lay(31.,.01+.12*v);float m=max(a.x,max(b.x*.9,c.x*.75)),s=max(a.y,b.y);
+gl_FragColor=vec4(mix(col*.62,col*2.1,clamp(s+.25*m,0.,1.)),clamp(m*.34+s*.4,0.,.75));}`
+  })
+);
+wetM.frustumCulled = false;
+wetM.renderOrder = 60;
+wetM.visible = false;
+sc.add(wetM);
+// a bolt: a jagged ribbon with side branches, new for every flash
+const boltM = new T.Mesh(new T.BufferGeometry(), new T.MeshBasicMaterial({ transparent: true, fog: false, side: T.DoubleSide, depthWrite: false, blending: T.AdditiveBlending }));
+boltM.frustumCulled = false;
+boltM.renderOrder = 33;
+boltM.visible = false;
+sc.add(boltM);
+function boltShape(n, d, a) {
+  const r = rng(n * 91 + 5),
+    P = [],
+    c = Math.cos(a),
+    s = Math.sin(a),
+    run = (x, y, y1, w, k) => {
+      let dir = (r() - 0.5) * 1.2;
+      while (y > y1) {
+        const q = 26 + r() * 40,
+          x2 = x + (dir * 0.45 + (r() - 0.5) * 1.5) * q,
+          y2 = y - q,
+          w2 = w * 0.965;
+        for (const [X, Y] of [[x - w, y], [x + w, y], [x2 + w2, y2], [x - w, y], [x2 + w2, y2], [x2 - w2, y2]]) P.push(s * d + c * X, Y, -c * d + s * X);
+        if (k && r() < 0.2) run(x2, y2, y2 - 120 - r() * 240, w * 0.45, 0);
+        x = x2;
+        y = y2;
+        w = w2;
+      }
+    };
+  run(0, 1050, -20, 2.4 + d * 0.0009, 1);
+  boltM.geometry.dispose();
+  boltM.geometry = new T.BufferGeometry();
+  boltM.geometry.setAttribute('position', new T.Float32BufferAttribute(P, 3));
+}
+// the tornado: a turning funnel in two shells and a skirt of dust, in the runway frame
+const FOGF = 'uniform vec3 fc;uniform float fn;float fogF(float d){return 1.-exp(-fn*d);}',
+  torU = { t: { value: 0 }, k: { value: 0 }, col: { value: new T.Color() }, fc: { value: new T.Color() }, fn: { value: 0 }, h: haloMat.uniforms.h },
+  torG = new T.Group(),
+  TORP = `vec2 bend(float h){return vec2(sin(h*2.6+t*.42)*70.*h+sin(h*7.-t*.9)*13.,cos(h*2.1+t*.33)*52.*h+cos(h*6.+t*.7)*11.);}float rad(float h){return 13.+34.*h+330.*pow(h,4.5);}`;
+for (const [k, al] of [
+  [1, 1],
+  [1.45, 0.38]
+]) {
+  const m = new T.Mesh(
+    new T.CylinderGeometry(1, 1, 1, 48, 70, true).translate(0, 0.5, 0),
+    new T.ShaderMaterial({
+      transparent: true,
+      depthWrite: false,
+      side: T.DoubleSide,
+      uniforms: { ...torU, s: { value: k }, al: { value: al } },
+      vertexShader: `uniform float t,s;varying vec3 p,n,e;varying float d;${TORP}void main(){float h=position.y,r=rad(h)*s;vec2 b=bend(h);p=vec3(position.x,h,position.z);
+vec4 w=modelMatrix*vec4(position.x*r+b.x,h*620.,position.z*r+b.y,1.);n=mat3(modelMatrix)*vec3(position.x,0.,position.z);e=cameraPosition-w.xyz;d=length(e);gl_Position=projectionMatrix*viewMatrix*w;}`,
+      fragmentShader: `uniform float t,k,al;uniform vec3 col;varying vec3 p,n,e;varying float d;${FOGF}
+float hh(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}float nn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(hh(i),hh(i+vec2(1,0)),f.x),mix(hh(i+vec2(0,1)),hh(i+vec2(1,1)),f.x),f.y);}
+void main(){float a=t*2.6-p.y*9.,c=cos(a),s=sin(a);vec2 r=mat2(c,s,-s,c)*p.xz;float f=nn(r*2.6+vec2(p.y*13.,-p.y*7.-t*.4))*.6+nn(r*6.+vec2(-p.y*31.,p.y*22.-t))*.4;
+float g=abs(dot(normalize(n+vec3(0.,1e-4,0.)),normalize(e)));float o=smoothstep(.02,.62,g)*(.55+.6*f)*(1.-smoothstep(.72,1.,p.y))*smoothstep(0.,.02,p.y);
+vec3 q=mix(col*mix(.34,1.05,f),fc,fogF(d));gl_FragColor=vec4(q,clamp(o*al*k,0.,.97));}`
+    })
+  );
+  m.frustumCulled = false;
+  m.renderOrder = 31 + (k > 1);
+  torG.add(m);
+}
+{
+  const N = 900,
+    r = rng(5),
+    a = new Float32Array(N * 3),
+    q = new T.BufferGeometry();
+  for (let i = 0; i < N * 3; i++) a[i] = r();
+  q.setAttribute('position', new T.BufferAttribute(a, 3));
+  const m = new T.Points(
+    q,
+    new T.ShaderMaterial({
+      transparent: true,
+      depthWrite: false,
+      uniforms: torU,
+      vertexShader: `uniform float t,h;varying float a,d;varying float z;${TORP}void main(){float y=pow(position.y,2.6),r=16.+120.*pow(position.z,1.6)*(1.-.45*y),g=position.x*6.283+t*(3.4-2.4*position.z);vec2 b=bend(y*.3);
+vec4 m=modelViewMatrix*vec4(cos(g)*r+b.x,2.+y*150.,sin(g)*r+b.y,1.);z=fract(position.x*17.);d=length(m.xyz);a=(1.-y)*(1.-.75*position.z);gl_Position=projectionMatrix*m;gl_PointSize=min((z>.9?2.2:26.+30.*z)*h*1.1/max(1.,-m.z),260.);}`,
+      fragmentShader: `uniform float k;uniform vec3 col;varying float a,d,z;${FOGF}void main(){float r=length(gl_PointCoord-.5)*2.,o=z>.9?step(r,.8)*.9:pow(max(0.,1.-r),1.5)*.2;gl_FragColor=vec4(mix(col*vec3(.62,.52,.42),fc,fogF(d)),o*a*k);}`
+    })
+  );
+  m.frustumCulled = false;
+  m.renderOrder = 33;
+  torG.add(m);
+}
+torG.visible = false;
+LF.add(torG);
+// a windsock beside the touchdown zone shows the wind on the ground
+const socks = [];
+function sockMake() {
+  const G = new T.Group(),
+    P = [];
+  rod(G, [0, 0, 0], [0, 7.4, 0], 0.09, sockM[0]);
+  add(G, Cyl(0.9, 1, 0.3, 16), sockM[1], 0, 0.15, 0);
+  let p = new T.Group();
+  p.position.y = 7.1;
+  G.add(p);
+  for (let i = 0; i < 5; i++) {
+    const a = 0.62 - i * 0.075;
+    add(p, Cyl(a - 0.075, a, 1.15, 14, true), sockM[2 + (i % 2)], 0, 0, -0.62).rotation.x = -Math.PI / 2;
+    P.push(p);
+    const n = new T.Group();
+    n.position.z = -1.15;
+    p.add(n);
+    p = n;
+  }
+  LF.add(G);
+  socks.push({ G, P });
+}
+const sockM = [
+  M(0xd9dde0, { metalness: 0.5, roughness: 0.4 }),
+  M(0xb9bdb8),
+  ...[0xff5a14, 0xf4f4f0].map(color => new T.MeshStandardMaterial({ color, roughness: 0.8, side: T.DoubleSide }))
+];
+// a pair every 900 m of the runway in use
+function wxSock(s, T1) {
+  const k = 0.72,
+    x = s.wX * k,
+    z = s.wH * k,
+    v = Math.hypot(x, z),
+    up = clamp(v / 8.5),
+    fl = Math.min(v, 14) * 0.006,
+    n = 2 * Math.ceil(len / 900);
+  while (socks.length < n) sockMake();
+  socks.forEach(({ G, P }, j) => {
+    const X = j % 2 ? 62 : -62,
+      D = 1760 + (j >> 1) * 900,
+      t = T1 + j * 3.7;
+    G.visible = j < n && Math.abs(D - s.d) < 2200;
+    if (!G.visible) return;
+    G.position.set(X, Math.max(-2, gndAt(X, D, s.fr)), -D);
+    P.forEach((p, i) => {
+      if (!i) {
+        p.rotation.order = 'YXZ';
+        p.rotation.y = v > 0.05 ? Math.atan2(-x, -z) : 0.7;
+        p.rotation.x = -lerp(1.25, 0.06, up);
+      } else p.rotation.x = -(1 - up) * 0.09;
+      p.rotation.x += Math.sin(t * 7 - i * 1.1) * fl * (i ? 1 : 0.5);
+      if (i) p.rotation.y = Math.sin(t * 5.3 - i) * fl * 1.4;
+    });
+  });
+}
+// puts the weather over the light that the time of day set. s = null: the menu, always fine
+function wxDraw(s) {
+  if (!s && !WV.on) return;
+  const B = WV.base,
+    A = !s ? 0 : freeOn ? gPos(s, WV.v).y : Math.max(0, s.h),
+    k = s ? 1 - smooth(2300, 3400, A) : 0,
+    ov = k * (s ? s.wOv : 0),
+    dk = k * (s ? s.wDk : 0),
+    fo = k * (s ? s.wFo : 0),
+    ra = k * (s ? s.wRa : 0),
+    sn = k * (s ? s.wSn : 0),
+    T1 = s ? s.t + wxClk : 0,
+    bolt = boltAt(T1, k * (s ? s.wLi : 0)),
+    fl = bolt.f * (calm() ? 0.25 : 1),
+    inC = s && freeOn ? Math.exp(-(((A - 2750) / 330) ** 2)) * s.wOv : 0,
+    day = 1 - U.uNight.value;
+  if (s) wxSock(s, T1);
+  else socks.forEach(q => (q.G.visible = false));
+  const any = ov + dk + fo + ra + sn + inC > 1e-4;
+  if (!any && !WV.on) return;
+  WV.on = +any;
+  WV.ov = ov;
+  WV.dk = dk;
+  WV.fl = fl;
+  const lum = lerp(0.016, 0.56, day) * (1 - 0.74 * dk),
+    c = WV.cl.setRGB(lum * 0.93, lum * 0.985, lum * 1.06).lerp(WV.tc.copy(B.low).multiplyScalar(0.62 * (1 - 0.7 * dk)), 0.28);
+  U.uSkyTop.value.copy(B.top).lerp(WV.tc.copy(c).multiplyScalar(0.8), ov * 0.9);
+  U.uSkyLow.value.copy(B.low).lerp(c, ov * 0.9);
+  U.uSunTint.value.copy(B.tint).multiplyScalar(1 - ov);
+  sc.fog.color
+    .copy(B.fog)
+    .lerp(c, Math.max(ov, inC))
+    .multiplyScalar(1 + fl * 1.4);
+  sc.fog.near = 0.00016 + fo + inC * 0.03;
+  sc.fog.far = inC > 0.01 ? 0.00002 : 0.0022;
+  sun.intensity = B.sun * (1 - 0.93 * ov) + fl * 1.2;
+  hemi.intensity = B.hemi * (1 + 0.1 * ov) * (1 - 0.5 * dk) + fl * 2.6;
+  hemi.color.copy(B.hc).lerp(WV.tc.setRGB(0.86, 0.9, 0.96).multiplyScalar(lerp(0.12, 1, day)), ov * 0.75);
+  finalM.uniforms.expo.value = B.expo * (1 + 0.14 * dk);
+  const lamp = (WV.lamp = clamp(dk * 1.25 + fo * 260));
+  glowMat.color.setScalar(Math.max(B.glow, lerp(B.glow, 2.6, lamp)));
+  haloMat.uniforms.k.value = Math.max(B.halo, lerp(B.halo, 1.25, lamp));
+  const q = skyMat.uniforms;
+  q.ov.value = ov;
+  q.oc.value.copy(c);
+  q.fc.value.copy(sc.fog.color);
+  q.fa.value = Math.max((fo / 0.0022) * Math.exp(-0.0022 * Math.max(0, cam.position.y)), inC * 9);
+  q.fl.value = fl * ov;
+  q.fd.value.set(Math.sin(bolt.a), Math.cos(bolt.a));
+  if (Math.abs(ov - WV.eo) + Math.abs(dk - WV.ed) > 0.14 || (!any && WV.eo + WV.ed > 0)) {
+    WV.eo = ov;
+    WV.ed = dk;
+    envBake();
+  }
+  // wet or white ground. The runway itself is kept clear of most of the snow
+  U.uWx.value.set(sn * 0.94, Math.min(1, ra * 1.5), world.position.x, world.position.z);
+  if (s) {
+    const a = WV.v.set(0, 0, s.d - 1500).applyMatrix4(_K),
+      ax = a.x,
+      az = a.z,
+      b = WV.f.set(0, 0, -1).applyQuaternion(_Kq);
+    U.uRw.value.set(ax, az, b.x, b.z);
+    U.uRl.value = len;
+  }
+  boltM.visible = !!s && fl > 0.02;
+  if (boltM.visible) {
+    if (WV.bn != bolt.n) boltShape((WV.bn = bolt.n), bolt.d, bolt.a);
+    boltM.position.set(cam.position.x, 0, cam.position.z);
+    boltM.material.color.setRGB(3.4, 3.8, 5).multiplyScalar(Math.min(1.4, fl * 1.7) * Math.exp(-(fo * 0.5 + 0.00016) * bolt.d));
+  }
+  torG.visible = !!s && k * s.wTo > 0.02;
+  if (torG.visible) {
+    const p = torAt(s.t);
+    torG.position.set(p.x, gndAt(p.x, p.d, s.fr) - 4, -p.d);
+    torU.t.value = T1;
+    torU.k.value = k * s.wTo;
+    torU.col.value.copy(c).multiplyScalar(0.62);
+    torU.fc.value.copy(sc.fog.color);
+    torU.fn.value = sc.fog.near * 0.9;
+  }
+  if (!s) {
+    rainM.visible = snowM.visible = wetM.visible = false;
+    return;
+  }
+  wxDrops(rainM, ra, s, T1, wxClk);
+  wxDrops(snowM, sn, s, T1, wxClk);
+  rainM.material.uniforms.col.value.copy(c).multiplyScalar(1.5 + fl * 2);
+  rainM.material.uniforms.al.value = 0.34;
+  snowM.material.uniforms.col.value.setRGB(1, 1, 1).multiplyScalar(lerp(0.12, 0.92, day) + fl);
+  snowM.material.uniforms.al.value = 0.85;
+  wetM.visible = view == 'Cockpit' && !s.crashed && ra > 0.02;
+  if (wetM.visible) {
+    const w = wetM.material.uniforms;
+    w.t.value = T1;
+    w.k.value = Math.min(1, ra);
+    w.v.value = clamp(s.v / 70);
+    w.asp.value = cam.aspect;
+    w.col.value.copy(c);
+  }
+}
+// rain on the hull, wind, and thunder that arrives later than its flash
+function wxSound(s, on, t, S) {
+  if (!WV.snd) {
+    const mk = (ty, f, q) => {
+      const n = au.createBufferSource(),
+        F = au.createBiquadFilter(),
+        G = au.createGain();
+      n.buffer = noiseB;
+      n.loop = true;
+      F.type = ty;
+      F.frequency.value = f;
+      F.Q.value = q;
+      G.gain.value = 0;
+      n.connect(F).connect(G).connect(vol);
+      n.start(0, Math.random() * 2);
+      return { F, G };
+    };
+    WV.snd = { r: mk('highpass', 2600, 0.4), w: mk('bandpass', 420, 2.2) };
+  }
+  const a = on ? 1 : 0,
+    v = Math.hypot(s.wX, s.wH);
+  S(WV.snd.r.G.gain, a * s.wRa * (view == 'Cockpit' ? 0.42 : 0.26), 0.3);
+  S(WV.snd.w.G.gain, a * clamp((v - 5) / 30) * 0.9, 0.3);
+  S(WV.snd.w.F.frequency, 260 + v * 16, 0.3);
+  const T1 = s.t + wxClk,
+    L = WV.last;
+  WV.last = T1;
+  if (L === null || T1 <= L || T1 - L > 0.5) return;
+  for (const n of [0, 1, 2, 3]) {
+    const b = boltAt(T1 - n * 4.2, s.wLi),
+      at = b.t0 + b.d / 340;
+    if (b.on && at > L && at <= T1) {
+      const k = lerp(1.5, 0.45, (b.d - 1100) / 3200);
+      if (b.d < 2200) shot('bandpass', 1500, 0.6, k * 0.7, 0.5, { to: 300 });
+      shot('lowpass', 150, 0.8, k * 1.5, 3.4, { to: 45 });
+    }
+  }
+}
 // ---------- free flight: one world, any airport to any airport ----------
 // The flight is always simulated in the frame of the nearest runway end (runway from d=1500, along -z), so landings behave exactly as in the landing sim.
 // LF carries that frame into the world; the world itself only ever slides, so sun, sky and shadows stay put.
@@ -12241,6 +12953,7 @@ function setFr(f) {
   g.h = p.y;
   g.d = -p.z;
   g.yaw = wrapA(g.yaw + dy);
+  wxTurn(dy);
   g.fr = f;
   len = SITES[frK(f)].len;
   chaseYaw = null;
@@ -12339,7 +13052,7 @@ function takeoffStep(dt, S, H) {
   g.th += clamp(tg - g.th, -dt * 0.45, dt * (g.th < 0.3 ? 0.22 : 0.42));
   const T0 = TMX[S.id] * g.th * (1 - 0.28 * (g.v / 90));
   g.v += T0 * dt;
-  const vr = VR();
+  const vr = VR() - g.wH;
   if (!g.landed) {
     if (g.v > vr - 5 && !g.c1) {
       g.c1 = 1;
@@ -12361,10 +13074,12 @@ function takeoffStep(dt, S, H) {
   }
   // the wing takes over: weight comes off the wheels as speed and angle build
   const V = vref(g),
+    va = g.v + g.wH,
     fu = 1 - g.fl,
-    pl = 0.003 + (0.125 + 0.03 * fu) * (V / Math.max(20, g.v)) ** 2,
-    lift = g.v * 197 * (g.p - pl - g.sp * 0.05);
-  if (g.v > 30 && lift > 25 && g.v > V * 0.86 && !g.done) {
+    pl = 0.003 + (0.125 + 0.03 * fu) * (V / Math.max(20, va)) ** 2,
+    lift = va * 197 * (g.p - pl - g.sp * 0.05);
+  if (va > 30 && lift > 25 && va > V * 0.86 && !g.done) {
+    wxLift();
     g.phase = 'air';
     g.down = 0;
     g.landed = 0;
@@ -12398,7 +13113,7 @@ function airFree(dt, S, H, stick) {
     rwy < 9500 &&
     rwy > -len - 400 &&
     Math.abs(g.x) < 260 + Math.max(0, rwy) * 0.13 &&
-    Math.abs(g.yaw) < 0.42 &&
+    Math.abs(g.yaw - Math.asin(clamp(g.wX / Math.max(40, g.v), -0.8, 0.8))) < 0.42 &&
     g.fs >= 3 &&
     g.gs &&
     g.h < 760 &&
@@ -12439,8 +13154,8 @@ function airFree(dt, S, H, stick) {
     const st = clamp((V * 0.86 - g.v) / (V * 0.12)),
       lt = dp < 0.115 ? dp : 0.115 - Math.min(0.115, (dp - 0.115) * 0.75),
       gust = Math.sin(simT / 0.7) * Math.sin(simT / 1.9) * 70,
-      vF = g.v * 197 * (Math.sin(clamp(g.p - pl, -0.6, 0.5)) - st * 0.24) - g.sp * 1500 + gust * 0.6 - (1 - Math.cos(g.roll)) * g.v * 22,
-      vS = lt * 9000 - 10 * V - (V - g.v) * 32 - g.sp * 800 + (alt < 30 ? (30 - alt) * 5 : 0) + gust;
+      vF = g.v * 197 * (Math.sin(clamp(g.p - pl, -0.6, 0.5)) - st * 0.24) - g.sp * 1500 + gust * 0.6 + g.wV - (1 - Math.cos(g.roll)) * g.v * 22,
+      vS = lt * 9000 - 10 * (V - g.wmZ) - (V - g.v) * 32 - g.sp * 800 + (alt < 30 ? (30 - alt) * 5 : 0) + gust + g.wV;
     if (st > 0.25 && alt > 60 && g.ap < 0.5) {
       g.q -= st * 0.1 * dt;
       if (!g.wst || simT - g.wst > 3) {
@@ -12454,18 +13169,19 @@ function airFree(dt, S, H, stick) {
     const mz = mx - 0.5,
       dz = Math.sign(mz) * Math.max(0, Math.abs(mz) - 0.03),
       rt = clamp(dz * lerp(1.5, 0.86, g.ap), -0.62, 0.62);
-    g.roll += (rt - g.roll) * Math.min(dt * H.vs * lerp(0.95, 1.2, g.ap), 1);
+    g.roll += (rt + wxRoll() - g.roll) * Math.min(dt * H.vs * lerp(0.95, 1.2, g.ap), 1);
     const yr = ((-9.81 * Math.tan(g.roll)) / g.v) * 1.55;
+    g.yaw -= g.cb;
     g.yaw += lerp(yr, (-0.6 * g.roll - g.yaw) * 1.1, g.ap) * dt;
-    g.yaw = wrapA(g.yaw);
+    g.yaw = wrapA(wxLat(dt, g.ap, alt));
     g.h += g.vs * 0.00508 * dt;
     const ceil = 3300 - SITES[frK(g.fr)].y;
     if (g.h > ceil) {
       g.h = ceil;
       g.vs = Math.min(g.vs, 0);
     }
-    g.d += g.v * Math.cos(g.yaw) * dt;
-    g.x -= g.v * Math.sin(g.yaw) * dt;
+    g.d += (g.v * Math.cos(g.yaw) + g.sl * Math.sin(g.yaw) - g.wH) * dt;
+    g.x += (g.sl * Math.cos(g.yaw) + g.wX - g.v * Math.sin(g.yaw)) * dt;
   }
   g.ext += (1 - g.ext) * Math.min(dt * 2.5, 1);
   g.next += (1 - g.next) * Math.min(dt * 2.5, 1);
@@ -12794,7 +13510,12 @@ const cfg = {
   cst: 'rwy',
   fuel: '40',
   livJ: '0',
-  livC: '15'
+  livC: '15',
+  wx: 'clear',
+  wlv: 0,
+  wsp: 0,
+  wdr: 90,
+  wgu: 0
 };
 let rec = [],
   events = [],
@@ -12894,7 +13615,35 @@ const newG = () => ({
   agl: 0,
   pa: 0,
   ff: 0,
-  mm: 0
+  mm: 0,
+  wmX: 0,
+  wmH: 0,
+  wgX: 0,
+  wgH: 0,
+  wX: 0,
+  wH: 0,
+  wPx: 0,
+  wPz: 0,
+  wOv: 0,
+  wDk: 0,
+  wRa: 0,
+  wSn: 0,
+  wFo: 0,
+  wLi: 0,
+  wTo: 0,
+  wTb: 0,
+  wBu: 0,
+  wmZ: 0,
+  wS: 0,
+  wdX: 0,
+  wdH: 0,
+  wV: 0,
+  wR: 0,
+  sl: 0,
+  cb: 0,
+  yr: 0,
+  dl: 0,
+  lv: 0
 });
 const FIELDS = [
   't',
@@ -12956,7 +13705,19 @@ const FIELDS = [
   'gy',
   'agl',
   'pa',
-  'ff'
+  'ff',
+  'wX',
+  'wH',
+  'wPx',
+  'wPz',
+  'wOv',
+  'wDk',
+  'wRa',
+  'wSn',
+  'wFo',
+  'wLi',
+  'wTo',
+  'wBu'
 ];
 const STEPF = new Set(['fr', 'tm', 'o1', 'o2', 'o3', 'o4', 'q1', 'q2', 'q3', 'q4', 'pa', 'gs', 'down', 'crashed', 'fpm', 'r', 'fs', 'sm']);
 function reset() {
@@ -13006,6 +13767,7 @@ function reset() {
     concInit();
     g.last = freeOn ? 1e9 : (g.h + low(g)) * 3.2808;
   }
+  wxReset();
   cfgHud(g, 1);
 }
 const gearTip = () => (matchMedia('(pointer:coarse)').matches || !bind.gear ? 'Set Gear to Down' : 'Press ' + keyName(bind.gear) + ' to lower it');
@@ -13711,8 +14473,9 @@ function touchdown() {
     cap(5, 'Off the runway');
     if (Math.abs(g.x) > 50) r = 6;
   }
+  const side = wxTouch(cap);
   g.r = r;
-  g.tr = clamp([0, 0.1, 0.27, 0.47, 0.67, 0.82, 1][r] + f / 12e3);
+  g.tr = clamp([0, 0.1, 0.27, 0.47, 0.67, 0.82, 1][r] + f / 12e3 + side);
   g.redT = 0.3 * smooth(420, 1300, f);
   if (r == 6) g.redT = 0.32;
   ev('touch', { r, fpm: f });
@@ -13793,6 +14556,7 @@ function step(dt) {
     H = HV[S.id];
   simT += dt;
   g.t = simT;
+  if (ready || g.free) wxStep(dt);
   const stick = () => {
       if (held('up')) my = clamp(my - dt * 0.55);
       if (held('down')) my = clamp(my + dt * 0.55);
@@ -13850,18 +14614,20 @@ function step(dt) {
     g.v = Math.max(g.v, H.v * 0.8);
     g.vs +=
       (lift * 9000 -
-        10 * Vt -
+        10 * (Vt - g.wmZ) -
         (Vt - g.v) * 32 -
         g.sp * 800 +
         (alt < 30 ? (30 - alt) * (S.ge || 5) : 0) +
-        Math.sin(simT / 0.7) * Math.sin(simT / 1.9) * 70 -
+        Math.sin(simT / 0.7) * Math.sin(simT / 1.9) * 70 +
+        g.wV -
         g.vs) *
       Math.min(dt * H.vs, 1);
-    g.roll += ((+cfg.ctl ? (mx - 0.5) * 0.8 : 0) - g.roll) * Math.min(dt * H.vs * 1.2, 1);
+    g.roll += ((+cfg.ctl ? (mx - 0.5) * 0.8 : wxAuto()) + wxRoll() - g.roll) * Math.min(dt * H.vs * 1.2, 1);
     g.yaw = -g.roll * 0.2;
+    g.yaw = wxLat(dt, 1, alt);
     g.h = Math.min(g.hm, g.h + g.vs * 0.00508 * dt);
-    g.d += g.v * dt;
-    g.x = clamp(g.x + Math.sin(g.roll) * g.v * dt * 0.6, -150, 150);
+    g.d += (g.v * Math.cos(g.cb) + g.sl * Math.sin(g.cb) - g.wH) * dt;
+    g.x = clamp(g.x + (Math.sin(g.roll) * g.v * 0.6 + g.dl) * dt, -150, 150);
     g.tl = S.ax > 1 ? ((cfg.tilt * Math.PI) / 180) * smooth(0.55, 1, g.gr) : 0;
     if (alt < 700 && !g.gs && simT > g.gw) {
       g.gw = simT + 4.2;
@@ -13904,7 +14670,7 @@ function step(dt) {
     if (held('right')) mx = clamp(mx + dt * 0.8);
     if (input.rev && g.sm != 1) revNo();
     const bog = S.ax > 1 && Math.abs(g.tl0) > 0.03,
-      k = (g.v / H.v) ** 2,
+      k = ((g.v + g.wH * clamp(g.v / 30)) / H.v) ** 2,
       pc = (S.ext * 0.6) / -S.nzG,
       W = 0.042 * (bog && !g.truck ? 0.5 : 1) * (1 + 0.55 * (1 - k)); // W: the nose is heavier than the tail, more so as the wing stops lifting
     const e = cfg.manual ? clamp((0.5 - my) * 2.2, -1, 1) : clamp((W - (g.p > 0.035 ? 0.026 : 0.015)) / (0.058 * Math.max(k, 0.05)), -1, 1);
@@ -13990,20 +14756,21 @@ function step(dt) {
     g.rev += ((input.rev && g.sm == 1 && g.v > 4 ? 1 : 0) - g.rev) * Math.min(dt * 1.2, 1);
     g.brk += ((input.brk ? 1 : 0) - g.brk) * Math.min(dt * 5, 1);
     g.roll += (Math.asin(((tyreD(g.wr) - tyreD(g.wl)) * S.tr) / (2 * S.track)) - g.roll) * Math.min(dt * 3, 1);
-    g.yaw -= g.yaw * Math.min(dt * 2, 1);
+    const wy = wxGround(dt, k, S, H);
+    g.yaw += (wy - g.yaw) * Math.min(dt * 2, 1);
     const off = Math.abs(g.x) > 31 || g.d < 1500 || g.d > 1500 + len,
       past = g.d - 1500 - len;
     let a =
       0.1 +
       (g.free && !g.landed ? 0.16 : 0.62) * k +
       g.rev * (g.v > 30 ? 1.35 : 0.35) +
-      g.brk * H.br * (0.45 + 0.55 * g.sp) * (g.nose ? 1 : 0.55) * (off ? 0.5 : 1) * (1 - 0.3 * (g.wl + g.wr > 0.9 ? (g.wl + g.wr > 1.5 ? 1 : 0.5) : 0)) +
+      g.brk * H.br * wxGrip() * (0.45 + 0.55 * g.sp) * (g.nose ? 1 : 0.55) * (off ? 0.5 : 1) * (1 - 0.3 * (g.wl + g.wr > 0.9 ? (g.wl + g.wr > 1.5 ? 1 : 0.5) : 0)) +
       (off ? 2.2 : 0) +
       0.5 * (g.wl + g.wr);
     g.v = Math.max(0, g.v - a * dt);
     if (+cfg.ctl || g.free) {
       const s = (mx - 0.5) * clamp(g.v / 12) * 0.09;
-      g.yaw += (-s * 1.2 - g.yaw) * Math.min(dt * 3, 1);
+      g.yaw += (wy - s * 1.2 - g.yaw) * Math.min(dt * 3, 1);
       g.x += s * g.v * dt;
     }
     g.x = clamp(g.x, -95, 95);
@@ -14654,8 +15421,8 @@ function cameraStep(s, P, v, dt, rt_) {
   camS.fov = c.fov;
   cam.position.copy(c.pos);
   cam.quaternion.copy(c.q);
-  const sh = calm() ? 0 : ((s.tr * s.tr * cfg.shake) / 100) * (v == 'Chase' || v == 'Side' || v == 'Runway' ? 1 : 0.42),
-    t = (s.t || 0) * 15,
+  const sh = calm() ? 0 : (((s.tr * s.tr + Math.min(0.3, (s.wBu || 0) * 0.026) * clamp(s.v / 40)) * cfg.shake) / 100) * (v == 'Chase' || v == 'Side' || v == 'Runway' ? 1 : 0.42),
+    t = ((s.t || 0) + (s.wBu ? wxClk : 0)) * 15,
     N = i => (noiseN(t + i * 31, i * 7.7) - 0.5) * 2;
   if (sh > 0.0005) {
     cam.position.x += N(1) * sh * 0.62;
@@ -14691,6 +15458,210 @@ function cameraStep(s, P, v, dt, rt_) {
 }
 const mq = matchMedia('(prefers-reduced-motion:reduce)'),
   calm = () => mq.matches;
+// ---------- weather and wind: presets, the wind the aircraft feels, crab, slip and the push on the runway ----------
+// Directions are in the runway frame. g.wX is wind blowing towards +x (the right), g.wH is a headwind. cfg.wdr is where the wind comes FROM:
+// 0 straight ahead, 90 from the right, 180 from behind, 270 from the left.
+const KT = 0.5144,
+  WLV = ['No crosswind', 'Slight crosswind', 'Crosswind', 'Heavy crosswind', 'Severe crosswind'];
+// l: the wind preset a weather starts with, d: the side it comes from, w: [knots, extra knots in gusts] for the five presets
+// ov overcast, dk dark, ra rain, sn snow, fo fog density, li lightning, to tornado, tb rough air
+const WX = {
+    clear: { n: 'Clear', l: 0, d: 90, w: [[0, 0], [8, 2], [16, 4], [26, 7], [38, 10]] },
+    cloudy: { n: 'Cloudy', l: 1, d: 270, ov: 0.88, dk: 0.12, fo: 0.00005, tb: 0.08, w: [[0, 0], [9, 3], [17, 5], [27, 8], [40, 12]] },
+    rain: { n: 'Rain', l: 2, d: 90, ov: 1, dk: 0.34, ra: 0.5, fo: 0.00026, tb: 0.25, w: [[0, 0], [10, 4], [18, 7], [29, 10], [42, 14]] },
+    storm: { n: 'Storm', l: 3, d: 270, ov: 1, dk: 0.68, ra: 0.85, fo: 0.00034, li: 1, tb: 0.7, w: [[0, 0], [14, 8], [22, 12], [32, 17], [46, 22]] },
+    fog: { n: 'Fog', l: 1, d: 270, ov: 0.9, dk: 0.06, fo: 0.0034, w: [[0, 0], [5, 1], [10, 2], [16, 3], [24, 5]] },
+    snow: { n: 'Snow', l: 2, d: 90, ov: 0.96, dk: 0.1, sn: 1, fo: 0.0008, tb: 0.18, w: [[0, 0], [10, 3], [18, 6], [28, 10], [40, 15]] },
+    tornado: { n: 'Tornado', l: 3, d: 270, ov: 1, dk: 0.62, ra: 0.2, fo: 0.00012, li: 0.6, to: 1, tb: 0.75, w: [[0, 0], [14, 10], [22, 14], [32, 20], [44, 28]] },
+    hurricane: { n: 'Hurricane', l: 3, d: 90, ov: 1, dk: 0.56, ra: 1, fo: 0.001, li: 0.3, tb: 1, w: [[0, 0], [22, 10], [34, 14], [48, 18], [70, 28]] }
+  },
+  WXK = Object.keys(WX),
+  WXP = { wOv: 'ov', wDk: 'dk', wRa: 'ra', wSn: 'sn', wFo: 'fo', wLi: 'li', wTo: 'to', wTb: 'tb' };
+if (!WX[cfg.wx]) cfg.wx = 'clear';
+const wxPick = k => {
+    cfg.wx = k;
+    cfg.wdr = WX[k].d;
+    wxLevel(WX[k].l);
+  },
+  // a preset is a pure crosswind; it keeps the side the wind already comes from
+  wxLevel = n => {
+    [cfg.wsp, cfg.wgu] = WX[cfg.wx].w[n];
+    cfg.wlv = n;
+    cfg.wdr = cfg.wdr > 180 ? 270 : 90;
+  };
+// the wind you asked for, metres per second at 10 m above the runway: [towards the right, headwind, the same for gusts]
+const wxWant = () => {
+  const a = (cfg.wdr * Math.PI) / 180,
+    x = -Math.sin(a) * KT,
+    h = Math.cos(a) * KT;
+  return [x * cfg.wsp, h * cfg.wsp, x * cfg.wgu, h * cfg.wgu];
+};
+// smooth noise from -1 to 1, a function of time only
+const wxN = (t, k) => (noiseN(t * 0.47 + k * 17.3, k * 5.1) - 0.5) * 1.5 + (noiseN(t * 1.6 + k * 7.7, k * 3.7 + 40) - 0.5) * 0.6;
+// the tornado wanders beside the runway
+const torAt = t => ({ x: 380 + 170 * Math.sin(t * 0.031 + 1), d: 2150 + 700 * Math.sin(t * 0.017 + 0.6) });
+// wind at the aircraft now. It grows with height above the ground, gusts, and near a tornado it swirls
+function wxWind() {
+  const hh = Math.max(3, g.h),
+    k = clamp(Math.pow(hh / 10, 0.15), 0.84, 1.55),
+    t = simT + g.wS,
+    gp = smooth(0.4, 0.78, noiseN(t * 0.31 + 9, 2.5)) * (0.8 + 0.2 * noiseN(t * 1.1, 8.5)),
+    top = freeOn ? 1 - smooth(2300, 3400, gPos(g, _wv).y) : 1,
+    sg = g.wTb * top * 2.4 + Math.hypot(g.wmX, g.wmH) * 0.1;
+  let x = g.wmX * k + g.wgX * gp,
+    h = g.wmH * k + g.wgH * gp,
+    u = 0;
+  if (sg > 1e-4) {
+    x += wxN(t, 1) * sg;
+    h += wxN(t, 2) * sg;
+    u = wxN(t, 3) * sg;
+  }
+  if (g.wTo > 0.01) {
+    const T1 = torAt(simT),
+      dx = g.x - T1.x,
+      dd = g.d - T1.d,
+      r = Math.hypot(dx, dd) + 1,
+      v = 40 * g.wTo * (r < 50 ? r / 50 : 50 / r) * (1 - smooth(500, 900, g.h));
+    x += (dd / r) * v - (dx / r) * v * 0.3;
+    h += (dx / r) * v + (dd / r) * v * 0.3;
+    u += v * 0.35 * wxN(t, 4) + (r < 120 ? 6 * (1 - r / 120) : 0);
+  }
+  g.wX = x;
+  g.wH = h;
+  g.wmZ = g.wmH * k;
+  const alt = Math.max(0, g.h * 3.28);
+  g.wV = u * 98 * lerp(0.3, 1, clamp(alt / 400));
+  g.wR = wxN(t, 5) * sg * 0.011;
+  g.wBu = sg * lerp(0.45, 1, clamp(alt / 60));
+}
+const _wv = new V3();
+function wxEase(dt, quick) {
+  const W = WX[cfg.wx],
+    w = wxWant(),
+    a = 1 - Math.exp(-dt / (quick ? 0.5 : 1.4)),
+    b = 1 - Math.exp(-dt / (quick ? 0.5 : 6));
+  for (const k in WXP) g[k] = Math.abs((W[WXP[k]] || 0) - g[k]) < 1e-6 ? W[WXP[k]] || 0 : lerp(g[k], W[WXP[k]] || 0, a);
+  ['wmX', 'wmH', 'wgX', 'wgH'].forEach((k, i) => (g[k] = Math.abs(w[i] - g[k]) < 1e-3 ? w[i] + 0 : lerp(g[k], w[i], b)));
+}
+// put the aircraft in balance with the wind: used at the start and while the wheel changes the wind
+function wxTrim() {
+  wxWind();
+  g.wdX = g.wdH = g.sl = g.yr = 0;
+  if (g.phase != 'air') return;
+  const c = Math.asin(clamp(g.wX / g.v, -0.8, 0.8)) * (g.free ? g.ap : 1);
+  g.yaw += c - g.cb;
+  g.cb = c;
+  g.dl = g.wX - g.v * Math.sin(c);
+}
+function wxReset() {
+  g.wS = Math.random() * 900; // other gusts on every approach
+  wxEase(1e9, 1);
+  g.cb = 0;
+  wxTrim();
+  wxClk = 0;
+}
+function wxStep(dt) {
+  wxEase(dt);
+  const x = g.wX,
+    h = g.wH;
+  wxWind();
+  g.wdX = g.wX - x;
+  g.wdH = g.wH - h;
+  g.wPx += g.wX * dt;
+  g.wPz += g.wH * dt;
+}
+// Sideways motion in moving air. An aircraft is heavy: when the wind changes it first feels it as slip (g.sl, m/s through the air towards its right),
+// the fin then swings the nose into the wind and the slip dies away while the aircraft starts to drift.
+// g.cb is the crab angle on final. In the flare the rudder pushes the nose straight, which is slip again, so the drift builds up only slowly.
+// ap: how much the approach assist flies the crab (0 to 1). Call with g.yaw free of g.cb; it returns the new yaw with it.
+const RUD = 0.23; // about 13 degrees: all the rudder can take out
+function wxLat(dt, ap, alt) {
+  const V = Math.max(30, g.v),
+    y = g.yaw + g.cb,
+    c = Math.cos(y),
+    n = Math.sin(y);
+  g.sl -= g.wdX * c - g.wdH * n;
+  g.v += g.wdX * n + g.wdH * c;
+  const f = smooth(36, 8, alt) * ap,
+    c0 = Math.asin(clamp(g.wX / V, -0.8, 0.8)),
+    hold = Math.asin(clamp((g.wX + g.sl) / V, -0.8, 0.8)) * (+cfg.ctl || g.free ? 0.88 : 1),
+    want = lerp(hold, Math.sign(c0) * Math.max(0, Math.abs(c0) - RUD), f),
+    w = lerp(0.8, 1.5, f);
+  g.yr += ((want - g.cb) * w * w * ap - 1.7 * w * g.yr - (0.45 * g.sl) / V) * dt;
+  g.cb += g.yr * dt;
+  g.sl += (V * g.yr * lerp(1, f, ap) - 0.09 * g.sl) * dt;
+  let yn = g.yaw;
+  if (ap < 1) {
+    const q = g.cb * (1 - ap) * Math.min(dt * 2, 1);
+    yn += q;
+    g.cb -= q;
+  }
+  g.dl = g.wX + g.sl - V * Math.sin(g.cb);
+  return yn + g.cb;
+}
+// slip lifts the wing on the windward side, rough air rocks both
+const wxRoll = () => g.wR - (0.35 * g.sl) / Math.max(30, g.v),
+  // "Pitch only": the autopilot holds the centreline and lowers a wing into the wind
+  wxAuto = () => clamp((-0.3 * g.x - g.dl) / (0.6 * g.v), -0.17, 0.17);
+// wheels on the ground: airspeed becomes ground speed, and what is left of the crab scrubs off through the tyres
+function wxTouch(cap) {
+  const c = Math.abs(g.cb);
+  g.lv = clamp(g.dl + (g.free ? -g.v * Math.sin(g.yaw - g.cb) : Math.sin(g.roll) * g.v * 0.6), -9, 9);
+  g.v = Math.max(0, g.v - g.wH);
+  if (c > 0.07)
+    for (let i = 0; i < 40 * c; i++) for (const s of [-1, 1]) puff('tyre', g.x + s * plane.S.track + R1(1), 0.4, -g.d + R1(3), R1(2) + g.lv, 1, -g.v * 0.2, 1.3, 1.8);
+  if (c > 0.17) cap(c > 0.45 ? 6 : c > 0.31 ? 5 : 4, 'Landed sideways');
+  g.cb = g.sl = g.yr = 0;
+  return c;
+}
+const wxGrip = () => 1 - 0.3 * Math.min(1, g.wRa * 1.3) - 0.5 * g.wSn;
+// rolling: the last drift dies out, the fin turns the nose into the wind, the windward wing gets light. Returns the yaw the wind asks for
+function wxGround(dt, k, S, H) {
+  const gr = wxGrip(),
+    hand = +cfg.ctl || g.free,
+    t = clamp(g.wX / H.v, -0.6, 0.6) * 0.055 * (0.4 + 0.6 * Math.min(k, 1)) * clamp(g.v / 10) * (1.6 - 0.6 * gr);
+  g.lv *= Math.exp(-dt * 2.6 * gr);
+  g.x += (g.lv - (hand ? g.v * Math.sin(t) : 0)) * dt;
+  g.roll += (g.wX / 20) * 0.012 * Math.min(k, 1) * Math.min(dt * 3, 1);
+  if (g.wRa + g.wSn > 0.15 && g.v > 14 && Math.random() < dt * 46)
+    for (const s of [-1, 1]) puff('mist', g.x + s * S.track + R1(0.8), 0.4, -g.d + 2, s * 3 + g.wX * 0.4 + R1(1.5), 1.6 + Math.random() * 2, -g.v * 0.3, 1.1, 0.9);
+  return hand ? t : t * 0.4;
+}
+// off the ground: ground speed becomes airspeed, and the crosswind is suddenly all slip
+function wxLift() {
+  g.v += g.wH;
+  g.cb = g.yr = 0;
+  g.sl = g.v * Math.sin(g.yaw) - g.wX;
+}
+// a new runway frame turns the wind numbers with it, so the wind over the ground does not jump
+function wxTurn(a) {
+  const c = Math.cos(a),
+    n = Math.sin(a);
+  for (const [x, h] of [
+    ['wmX', 'wmH'],
+    ['wgX', 'wgH'],
+    ['wX', 'wH']
+  ]) {
+    const X = g[x],
+      Z = g[h];
+    g[x] = X * c + Z * n;
+    g[h] = Z * c - X * n;
+  }
+  g.wTo = 0;
+}
+// lightning: at most one flash in every 4.2 s, all worked out from the time
+const wxH = n => {
+  const v = Math.sin(n * 127.1 + 11.7) * 43758.5453;
+  return v - Math.floor(v);
+};
+function boltAt(t, li) {
+  const n = Math.floor(t / 4.2),
+    on = wxH(n) < li * 0.72,
+    t0 = n * 4.2 + wxH(n + 0.3) * 2.6,
+    a = t - t0,
+    d = 1100 + wxH(n + 0.6) * 3200;
+  return { n, on, t0, d, a: (wxH(n + 0.8) - 0.5) * (wxH(n + 0.1) < 0.75 ? 1.5 : 6.28), f: !on || a < 0 ? 0 : (Math.exp(-a * 7) + (a > 0.17 ? 0.6 * Math.exp(-(a - 0.17) * 8) : 0)) * lerp(1, 0.45, (d - 1100) / 3200) };
+}
 // ---------- cockpit ----------
 // ---------- flight decks. Every panel is drawn in millimetres at up to 4K, with its own bump and back-lighting maps, and every control on it is a solid part ----------
 const cvT = (w, h) => {
@@ -19080,6 +20051,7 @@ function sound(s, on) {
   S(hsG.gain, (s.lk || 0) * 0.34);
   S(scG.gain, sc * 0.75);
   S(sdG.gain, sc * 1.5);
+  wxSound(s, on, t, S);
   if (isC()) {
     S(eng.gain, 0.0);
     S(rg.gain, 0);
@@ -19253,10 +20225,12 @@ function freePlane(p) {
   });
   if (p.doors) p.doors.skin.forEach(m => m.dispose());
 }
+// aircraft paint is marked, so snow and rain on the ground leave it alone
+const dryAir = P => (P.root.traverse(o => o.material && [].concat(o.material).forEach(m => (m.userData.air = 1))), P);
 function loadPlane() {
   livFill();
   if (plane) freePlane(plane);
-  plane = buildPlane(+cfg.type, +cfg.liv);
+  plane = dryAir(buildPlane(+cfg.type, +cfg.liv));
   LF.add(plane.root);
   $('tiltB').hidden = cfg.type == '2';
   document.body.dataset.ac = isC() ? 'conc' : 'jet';
@@ -19340,6 +20314,7 @@ function fly() {
   });
 }
 function toTitle() {
+  wheelShow(0);
   mode = 'title';
   paused = false;
   rp = null;
@@ -19360,6 +20335,7 @@ function toTitle() {
 }
 const setPause = v => {
   if (mode != 'fly') return;
+  if (v) wheelShow(0);
   paused = v;
   if (window.speechSynthesis && v) speechSynthesis.cancel();
   input.rev = input.brk = 0;
@@ -19405,8 +20381,8 @@ const over = e =>
   e.target.closest &&
   e.target.closest(
     e.pointerType == 'mouse' && !e.buttons
-      ? '#result,#settings,#rbar,#pauseP,#title,#pop'
-      : 'button,select,input,label,#result,#settings,#rbar,#pauseP,#title,#pop'
+      ? '#result,#settings,#rbar,#pauseP,#title,#pop,#wheel'
+      : 'button,select,input,label,#result,#settings,#rbar,#pauseP,#title,#pop,#wheel'
   );
 const move = e => {
   if (mode != 'fly' || paused || over(e)) return;
@@ -19414,8 +20390,9 @@ const move = e => {
   const r = box.getBoundingClientRect(),
     y = (e.clientY - r.top) / r.height;
   if (g.phase == 'air' && toastT && $('toast').classList.contains('on') && performance.now() - toastT > 2500) toast('');
-  mx = clamp((e.clientX - r.left) / r.width);
-  my = clamp(y);
+  const [X, Y] = whEase((e.clientX - r.left) / r.width, y);
+  mx = clamp(X);
+  my = clamp(Y);
 };
 const lookable = () => mode != 'title' && (cfg.view == 'Cockpit' || cfg.view == 'Cabin') && !(g && g.crashed);
 let lookOn = null;
@@ -19553,7 +20530,11 @@ addEventListener('keydown', e => {
   if (mode != 'fly') return;
   const btn = e.target.tagName == 'BUTTON',
     a = actOf(c);
-  if (btn && (c == 'Enter' || c == 'Space') && e.target.closest('#result,#pauseP')) return;
+  if (btn && (c == 'Enter' || c == 'Space') && e.target.closest('#result,#pauseP,#whC,#whX')) return;
+  if (wheelOn) {
+    wheelKey(e);
+    return;
+  }
   keys[c] = 1;
   if (a == 'pause' || c == 'Escape') {
     if (!e.repeat) setPause(!paused);
@@ -19570,7 +20551,8 @@ addEventListener('keydown', e => {
   if (a == 'rev') input.rev = 1;
   if (btn && (a || c == 'Space')) document.activeElement.blur();
   if (e.repeat) return;
-  if (a == 'cam') nextView();
+  if (a == 'wheel') wheelShow(1);
+  else if (a == 'cam') nextView();
   else if (a && /^v\d$/.test(a)) setView(VIEWS[+a[1]]);
   else if (a == 'again') {
     $('again').click();
@@ -19630,6 +20612,7 @@ const ACT = [
     ['brk', 'Brakes (hold)', 'Space'],
     ['rev', 'Reverse thrust (hold)', 'KeyT'],
     ['Game'],
+    ['wheel', 'Weather and options wheel', 'Tab'],
     ['pause', 'Pause', 'KeyP'],
     ['again', 'Restart', 'Backspace'],
     ['map', 'Large map (free flight)', 'KeyM'],
@@ -19827,6 +20810,8 @@ const bindUI = () => {
   $('kF').textContent = keyName(bind.flap);
   $('kS').textContent = keyName(bind.spoil);
   $('brkS').textContent = matchMedia('(pointer:coarse)').matches ? 'hold' : 'hold ' + keyName(bind.brk);
+  $('kW').textContent = keyName(bind.wheel || 'Tab');
+  $('wheelB').title = 'Weather and options (' + keyName(bind.wheel) + ')';
   $('pause').title = 'Pause (' + keyName(bind.pause) + ')';
   $('again').title = 'Restart approach (' + keyName(bind.again) + ')';
   if (plane && g) cfgHud(g, 1);
@@ -20570,7 +21555,7 @@ function demoInit() {
     [0, 3],
     [1, 1]
   ].forEach(([t, l]) => {
-    const p = buildPlane(t, l);
+    const p = dryAir(buildPlane(t, l));
     world.add(p.root);
     demo.P.push(p);
   });
@@ -20708,6 +21693,262 @@ rn.domElement.addEventListener('webglcontextrestored', () =>
     focus.d = undefined;
   }, 0)
 );
+// ---------- the Tab wheel: weather, crosswind, time of day, camera. The flight stands still while it is open ----------
+let wheelOn = 0,
+  whPg = 'root',
+  whAt = -1,
+  whOf = null;
+const WI = {
+  weather: '<path d="M7 18.500h9.500a4 4 0 0 0 .5-8 5.500 5.500 0 0 0-10.600 1.500A3.300 3.300 0 0 0 7 18.500z"/><path d="M15.500 3.500v1.300M20.300 5.700l-.9.9"/>',
+  wind: '<path d="M3 9h11a2.700 2.700 0 1 0-2.600-3.400M3 13h15.500a2.700 2.700 0 1 1-2.600 3.500M3 17h7.500a2.200 2.200 0 1 1-2 3"/>',
+  time: '<circle cx="12" cy="12" r="8.500"/><path d="M12 7v5l3.500 2"/>',
+  camera: '<path d="M4 8h3l1.600-2.500h6.800L17 8h3v11H4z"/><circle cx="12" cy="13" r="3.500"/>',
+  clear: '<circle cx="12" cy="12" r="4"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.600 5.600 7 7M17 17l1.400 1.400M5.600 18.400 7 17M17 7l1.400-1.400"/>',
+  cloudy: '<path d="M7 18h10a4.300 4.300 0 0 0 .5-8.600 6 6 0 0 0-11.600 1.700A3.500 3.500 0 0 0 7 18z"/>',
+  rain: '<path d="M7 14h10a3.800 3.800 0 0 0 .4-7.600A5.500 5.500 0 0 0 6.900 8 3 3 0 0 0 7 14zM8.500 17l-1 3M12.500 17l-1 3M16.500 17l-1 3"/>',
+  storm: '<path d="M7 13.500h10a3.800 3.800 0 0 0 .4-7.600A5.500 5.500 0 0 0 6.900 7.500 3 3 0 0 0 7 13.500zM13 12l-3 5h4l-3 5"/>',
+  fog: '<path d="M4 7h13M7 11h13M4 15h13M8 19h11"/>',
+  snow: '<path d="M12 3v18M4.200 7.500l15.600 9M19.800 7.500l-15.600 9M9.500 4.500 12 7l2.500-2.500M9.500 19.500 12 17l2.500 2.500"/>',
+  tornado: '<path d="M4 4h16M6 8h12M8.500 12h8M10.500 16h4M12 20h1.500"/>',
+  hurricane: '<circle cx="12" cy="12" r="3"/><path d="M5 12a7 7 0 0 1 7-7c3 0 5-.8 6.500-2.500M19 12a7 7 0 0 1-7 7c-3 0-5 .8-6.500 2.500"/>',
+  dawn: '<path d="M3 18h18M6.500 18a5.500 5.500 0 0 1 11 0M12 9V4M9.500 6.200 12 3.700l2.500 2.500"/>',
+  dusk: '<path d="M3 18h18M6.500 18a5.500 5.500 0 0 1 11 0M12 3.700v5M9.500 6.300 12 8.800l2.500-2.500"/>',
+  night: '<path d="M19.500 14.500A8 8 0 0 1 9.500 4.500a8 8 0 1 0 10 10z"/>'
+};
+// how strong a preset is, drawn as one to four gusts
+const whGust = n =>
+    n
+      ? Array.from({ length: n }, (_, i) => `<path d="M${5 + (i % 2) * 1.5} ${12 + (i - (n - 1) / 2) * 4.4}h10l-2.600-1.800m2.600 1.800-2.600 1.800"/>`).join('')
+      : '<circle cx="12" cy="12" r="7.500"/><path d="M6.700 17.300 17.300 6.700"/>',
+  whKt = () => (cfg.wsp || cfg.wgu ? Math.round(cfg.wsp) + ' kt' + (cfg.wgu ? ', gusts ' + Math.round(cfg.wsp + cfg.wgu) : '') : 'Calm'),
+  TOD = [
+    ['Dawn', 6.5, 'dawn'],
+    ['Morning', 9, 'clear'],
+    ['Noon', 12.5, 'clear'],
+    ['Afternoon', 15.5, 'clear'],
+    ['Sunset', 17.75, 'dusk'],
+    ['Night', 22, 'night']
+  ],
+  whTod = () => {
+    const t = Math.min(23.99, +cfg.time);
+    return String(Math.floor(t)).padStart(2, '0') + ':' + String(Math.round((t % 1) * 60)).padStart(2, '0');
+  };
+// each page lists its slices: n label, i icon, on = in use now, s = line in the middle, go = what a click does
+const WHP = {
+  root: () => [
+    { n: 'Weather', i: WI.weather, s: WX[cfg.wx].n, go: () => whOpen('weather') },
+    { n: 'Crosswind', i: WI.wind, s: whKt(), go: () => whOpen('wind') },
+    { n: 'Time of day', i: WI.time, s: whTod(), go: () => whOpen('time') },
+    { n: 'Camera', i: WI.camera, s: cfg.view, go: () => whOpen('camera') }
+  ],
+  weather: () => WXK.map(k => ({ n: WX[k].n, i: WI[k], on: cfg.wx == k, s: whKt(), go: () => wxPick(k) })),
+  wind: () =>
+    WLV.map((n, i) => {
+      const w = WX[cfg.wx].w[i];
+      return { n, i: whGust(i), on: cfg.wlv == i, s: w[0] ? w[0] + ' kt' + (w[1] ? ', gusts ' + (w[0] + w[1]) : '') : 'Calm', go: () => wxLevel(i) };
+    }),
+  time: () =>
+    TOD.map(([n, t, i]) => ({
+      n,
+      i: WI[i],
+      on: Math.abs(cfg.time - t) < 0.13,
+      s: '',
+      go: () => {
+        cfg.time = t;
+        document.querySelectorAll('[data-k=time]').forEach(e => e.sync());
+        todT();
+        applyCfg('time');
+      }
+    })),
+  camera: () => VIEWS.filter(v => v != 'Cabin' || isC()).map(v => ({ n: v, i: WI.camera, on: cfg.view == v, s: '', go: () => setView(v) }))
+};
+const WHT = { root: 'Options', weather: 'Weather', wind: 'Crosswind', time: 'Time of day', camera: 'Camera' },
+  RO = 194,
+  RI = 74;
+let whL = [];
+const whArc = (a, b) => {
+  const p = (r, t) => (200 + r * Math.sin(t)).toFixed(1) + ' ' + (200 - r * Math.cos(t)).toFixed(1),
+    q = 0.016;
+  return `M${p(RO, a + q)}A${RO} ${RO} 0 0 1 ${p(RO, b - q)}L${p(RI, b - q * 2.4)}A${RI} ${RI} 0 0 0 ${p(RI, a + q * 2.4)}Z`;
+};
+function whDraw() {
+  whL = WHP[whPg]();
+  const n = whL.length,
+    st = 6.28318 / n;
+  $('whS').innerHTML = whL.map((o, i) => `<path d="${whArc((i - 0.5) * st, (i + 0.5) * st)}" class="${o.on ? 'on' : ''}"/>`).join('');
+  $('whI').innerHTML = whL
+    .map((o, i) => {
+      const a = i * st,
+        r = 134;
+      return `<button data-i="${i}" class="${o.on ? 'on' : ''}" ${whPg == 'root' ? '' : `aria-pressed="${!!o.on}"`} style="left:${50 + (r / 4) * Math.sin(a)}%;top:${50 - (r / 4) * Math.cos(a)}%"><svg viewBox="0 0 24 24" aria-hidden="true">${o.i}</svg><span>${o.n}</span></button>`;
+    })
+    .join('');
+  $('wheel').dataset.pg = whPg;
+  whMark(whAt);
+  whPanel();
+}
+function whMark(i) {
+  whAt = i;
+  $('whS').querySelectorAll('path').forEach((p, k) => p.classList.toggle('hot', k == i));
+  $('whI').querySelectorAll('button').forEach((p, k) => p.classList.toggle('hot', k == i));
+  const o = whL[i] || whL.find(q => q.on),
+    c = $('whC');
+  c.innerHTML = `<b>${o ? o.n : WHT[whPg]}</b><span>${o ? o.s : whPg == 'wind' ? whKt() : ''}</span><em>${whPg == 'root' ? 'Close' : '‹ Back'}</em>`;
+  c.setAttribute('aria-label', whPg == 'root' ? 'Close' : 'Back to options');
+}
+// the wind panel: strength, gusts, and a dial for the side it comes from
+function whPanel() {
+  if (whPg != 'wind') return;
+  $('wSp').value = cfg.wsp;
+  $('wGu').value = cfg.wgu;
+  $('wSpT').textContent = Math.round(cfg.wsp) + ' kt';
+  $('wGuT').textContent = cfg.wgu ? '+' + Math.round(cfg.wgu) + ' kt' : 'None';
+  $('wDial').firstElementChild.style.transform = `rotate(${cfg.wdr}deg)`;
+  $('wDial').setAttribute('aria-valuenow', Math.round(cfg.wdr));
+  const a = (cfg.wdr * Math.PI) / 180,
+    x = Math.round(Math.abs(Math.sin(a)) * cfg.wsp),
+    h = Math.round(Math.cos(a) * cfg.wsp),
+    sd = cfg.wdr > 0 && cfg.wdr < 180 ? 'right' : 'left',
+    p = [x ? `${x} kt from the ${sd}` : '', h ? `${Math.abs(h)} kt ${h > 0 ? 'headwind' : 'tailwind'}` : ''].filter(Boolean);
+  $('wTx').innerHTML = p.length ? p.map((t, i) => `<b>${t}</b>`).join('') : `<b>${cfg.wgu ? 'Gusts only' : 'No wind'}</b>`;
+  $('wDial').setAttribute('aria-valuetext', p.join(', ') || 'No wind');
+  fillR();
+}
+function whOpen(p) {
+  whPg = p;
+  whAt = -1;
+  whDraw();
+}
+function whPick(i) {
+  if (!whL[i]) return;
+  audio();
+  click();
+  whL[i].go();
+  save();
+  if (whL[i]) whDraw();
+  windChip();
+}
+const whBack = () => (whPg == 'root' ? wheelShow(0) : whOpen('root'));
+function wheelShow(v) {
+  if (v && (mode != 'fly' || paused || !g || g.done || g.phase == 'crash')) return;
+  if (!!v == !!wheelOn) return;
+  wheelOn = +!!v;
+  $('wheel').classList.toggle('on', !!v);
+  $('wheelB').classList.toggle('on', !!v);
+  document.body.classList.toggle('wh', !!v);
+  $('wheelB').setAttribute('aria-expanded', !!v);
+  if (v) {
+    for (const k in keys) keys[k] = 0;
+    input.rev = input.brk = 0;
+    $('pop').classList.remove('on');
+    $('popB').classList.remove('on');
+    whOf = null;
+    whOpen('root');
+  } else {
+    if (document.activeElement && $('wheel').contains(document.activeElement)) document.activeElement.blur();
+    whOf = { t: performance.now(), x: null };
+  }
+}
+// after the wheel closes, the pointer is somewhere else: the stick moves over to it within a second and a half instead of jumping
+function whEase(x, y) {
+  if (!whOf) return [x, y];
+  if (whOf.x === null) Object.assign(whOf, { x: mx - x, y: my - y, t: performance.now() });
+  const k = 1 - (performance.now() - whOf.t) / 1500;
+  if (k <= 0) {
+    whOf = null;
+    return [x, y];
+  }
+  return [x + whOf.x * k, y + whOf.y * k];
+}
+function wheelKey(e) {
+  const c = e.code,
+    n = whL.length,
+    dial = e.target.id == 'wDial',
+    slide = e.target.tagName == 'INPUT' || dial;
+  if (c == 'Tab' || actOf(c) == 'wheel') {
+    e.preventDefault();
+    if (!e.repeat) wheelShow(0);
+  } else if (c == 'Escape' || c == 'Backspace') {
+    e.preventDefault();
+    whBack();
+  } else if (dial && /^Arrow/.test(c)) {
+    e.preventDefault();
+    whDir(cfg.wdr + (c == 'ArrowRight' || c == 'ArrowUp' ? 5 : -5));
+  } else if (slide) return;
+  else if (/^Arrow/.test(c)) {
+    e.preventDefault();
+    const at = whAt < 0 ? whL.findIndex(o => o.on) : whAt;
+    whMark(at < 0 ? 0 : (at + (c == 'ArrowRight' || c == 'ArrowDown' ? 1 : n - 1)) % n);
+  } else if (/^(Digit|Numpad)[1-9]$/.test(c)) whPick(+c.slice(-1) - 1);
+  else if (c == 'Enter' || c == 'Space') {
+    e.preventDefault();
+    if (whAt >= 0) whPick(whAt);
+  }
+}
+const whSlice = e => {
+  const r = $('whD').getBoundingClientRect(),
+    x = e.clientX - r.left - r.width / 2,
+    y = e.clientY - r.top - r.height / 2,
+    d = (Math.hypot(x, y) / r.width) * 400,
+    n = whL.length;
+  return d < RI || d > 202 ? -1 : Math.round(((Math.atan2(x, -y) + 6.28318) / 6.28318) * n) % n;
+};
+$('whD').addEventListener('pointermove', e => {
+  const i = whSlice(e);
+  if (i != whAt) whMark(i);
+});
+$('whD').addEventListener('pointerleave', () => whMark(-1));
+$('whD').addEventListener('click', e => {
+  const b = e.target.closest('#whI button');
+  if (e.target.closest('#whC')) whBack();
+  else whPick(b && !e.detail ? +b.dataset.i : whSlice(e));
+});
+$('wheel').addEventListener('pointerdown', e => {
+  if (e.target.id == 'wheel') wheelShow(0);
+});
+$('wheelB').onclick = () => wheelShow(!wheelOn);
+$('whX').onclick = () => wheelShow(0);
+// a value set by hand is no preset any more
+const whOwn = () => {
+    cfg.wlv = WX[cfg.wx].w.findIndex(w => w[0] == cfg.wsp && w[1] == cfg.wgu && (cfg.wdr == 90 || cfg.wdr == 270));
+    save();
+    whDraw();
+    windChip();
+  },
+  whDir = d => {
+    cfg.wdr = ((Math.round(d / 5) * 5) % 360 + 360) % 360;
+    whOwn();
+  };
+$('wSp').oninput = e => {
+  cfg.wsp = +e.target.value;
+  whOwn();
+};
+$('wGu').oninput = e => {
+  cfg.wgu = +e.target.value;
+  whOwn();
+};
+{
+  const at = e => {
+    const r = $('wDial').getBoundingClientRect();
+    whDir((Math.atan2(e.clientX - r.left - r.width / 2, -(e.clientY - r.top - r.height / 2)) * 180) / Math.PI);
+  };
+  $('wDial').addEventListener('pointerdown', e => {
+    $('wDial').setPointerCapture(e.pointerId);
+    at(e);
+  });
+  $('wDial').addEventListener('pointermove', e => e.buttons && at(e));
+}
+// the small wind arrow next to the distance: it points where the wind blows, with the runway straight up
+function windChip() {
+  const on = cfg.wsp + cfg.wgu > 0;
+  $('wnd').hidden = !on;
+  if (!on) return;
+  $('wnd').firstElementChild.style.transform = `rotate(${cfg.wdr + 180}deg)`;
+  $('wndT').textContent = Math.round(cfg.wsp);
+  $('wndG').textContent = cfg.wgu ? 'G' + Math.round(cfg.wsp + cfg.wgu) : 'kt';
+  $('wnd').setAttribute('aria-label', `Wind ${whKt()}`);
+}
+windChip();
 // ---------- main loop ----------
 let last = performance.now(),
   slow = 1;
@@ -20732,6 +21973,7 @@ function tick(rdt, now) {
     markG.setDrawRange(0, 0);
     markV = -1;
     markR = null;
+    wxDraw(null);
   } else {
     if (!plane) return;
     let dt = rdt;
@@ -20762,7 +22004,8 @@ function tick(rdt, now) {
       $('rPlay').textContent = rp.play && rp.dir > 0 ? '❚❚' : '▶';
       $('rBack').classList.toggle('on', rp.play && rp.dir < 0);
     } else {
-      if (!paused) {
+      const was = simT;
+      if (!paused && !wheelOn) {
         const cr = g.phase == 'crash' ? simT - g.crT : 9;
         slow = cr < 0.75 ? 0.45 : cr < 1.3 ? lerp(0.45, 1, (cr - 0.75) / 0.55) : 1;
         if (tx > 1 && (g.phase != 'air' || g.agl < 1800)) txSet(1);
@@ -20777,6 +22020,11 @@ function tick(rdt, now) {
           n -= q;
         }
       } else dt = 0;
+      if (wheelOn) {
+        wxEase(rdt, 1);
+        wxTrim();
+      }
+      if (!paused && simT == was) wxClk += rdt;
       s = { ...g, t: simT };
       if (crash) s.pose = crash.pose;
       if (mode == 'fly' && !g) return;
@@ -20799,6 +22047,7 @@ function tick(rdt, now) {
     showMarks(s.t);
     cfgHud(s);
     cameraStep(s, plane, view, mode == 'replay' && !rp.play ? 0.1 : dt, rdt);
+    wxDraw(s);
     if (cb) plane.P.gearN.visible = false;
     {
       const q = new V3(s.x, freeOn ? s.h + plane.S.yc * 0.6 : Math.max(rough() ? -60 : 2, s.h + plane.S.yc * 0.6), 0).applyMatrix4(_K);
@@ -20814,9 +22063,9 @@ function tick(rdt, now) {
       if (f) u.fresh = 1;
       deckSc = D;
       D.environment = deckEnv(n);
-      u.l.intensity = lerp(4.4, 0.05, n);
+      u.l.intensity = lerp(4.4, 0.05, n) * (1 - 0.82 * WV.ov);
       u.l.color.copy(sun.color);
-      u.hm.intensity = lerp(2.0, 0.1, n);
+      u.hm.intensity = lerp(2.0, 0.1, n) * (1 - 0.45 * WV.dk) + WV.fl * 1.6;
       u.dome.intensity = lerp(0.9, 0.55, n);
       u.fl.intensity = lerp(0.55, 0.5, n);
       u.scr.forEach(m => m.color.setScalar(lerp(1.25, 0.85, n)));
@@ -20832,7 +22081,7 @@ function tick(rdt, now) {
     } else deckSc = null;
     finalM.uniforms.red.value = cfg.red ? s.red : 0;
     finalM.uniforms.fade.value = 0;
-    spot.intensity = (spot.userData.n || 0) > 0.35 && !s.crashed ? 900 : 0;
+    spot.intensity = Math.max(spot.userData.n || 0, WV.lamp * 0.8) > 0.35 && !s.crashed ? 900 : 0;
     spot.position.set(s.x, s.h + 2.5, -plane.S.L * 0.2);
     spot.target.position.set(s.x, s.h - 14 * Math.min(1, s.h / 14 + 0.3), -120);
     if (freeOn) {
@@ -20869,7 +22118,7 @@ function hud(s, ang, dist) {
   if (performance.now() - hudT < 50) return;
   hudT = performance.now();
   const alt = Math.max(0, s.down ? 0 : (s.h - plane.S.ext) * 3.2808);
-  $('spd').textContent = Math.round(s.v * 1.944);
+  $('spd').textContent = Math.round((s.v + (s.down ? s.wH * clamp(s.v / 30) : 0)) * 1.944);
   $('alt').textContent = Math.round(alt);
   const vs = s.down ? 0 : Math.round(s.vs / 10) * 10;
   $('vsi').textContent = vs;

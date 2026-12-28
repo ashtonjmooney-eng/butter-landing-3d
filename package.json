@@ -10,6 +10,7 @@
     "test": "node build.mjs && node tests/smoke.mjs",
     "test:trips": "node build.mjs && node tests/trips.mjs",
     "test:concorde": "node build.mjs && node tests/concorde.mjs",
+    "test:weather": "node build.mjs && node tests/weather.mjs",
     "test:crash": "node build.mjs && node tests/crash.mjs",
     "app": "node tools/mac-app.mjs",
     "test:app": "node tests/app.mjs",

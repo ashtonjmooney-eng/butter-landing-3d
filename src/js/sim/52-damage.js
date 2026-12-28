@@ -662,8 +662,9 @@ function touchdown() {
     cap(5, 'Off the runway');
     if (Math.abs(g.x) > 50) r = 6;
   }
+  const side = wxTouch(cap);
   g.r = r;
-  g.tr = clamp([0, 0.1, 0.27, 0.47, 0.67, 0.82, 1][r] + f / 12e3);
+  g.tr = clamp([0, 0.1, 0.27, 0.47, 0.67, 0.82, 1][r] + f / 12e3 + side);
   g.redT = 0.3 * smooth(420, 1300, f);
   if (r == 6) g.redT = 0.32;
   ev('touch', { r, fpm: f });

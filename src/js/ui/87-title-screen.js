@@ -15,7 +15,7 @@ function demoInit() {
     [0, 3],
     [1, 1]
   ].forEach(([t, l]) => {
-    const p = buildPlane(t, l);
+    const p = dryAir(buildPlane(t, l));
     world.add(p.root);
     demo.P.push(p);
   });

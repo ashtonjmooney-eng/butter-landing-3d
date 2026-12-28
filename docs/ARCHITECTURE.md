@@ -36,11 +36,11 @@ The build parses each script on its own (so a syntax error names its file and li
 | `core` | 00-06 | helpers, shader hooks and fog, renderer and lights, material and geometry tools, sky, post effects and quality levels, time of day |
 | `aircraft` | 10-15 | `SPEC` sizes, 15 airliner liveries, paint and shared parts, retracting gear, `buildPlane()` |
 | `concorde` | 20-22 | model and liveries, atmosphere, engines, flight and autopilot, sound and sonic boom |
-| `world` | 30-42 | ground and building materials, terrain, airports, parked jets, road generator, landmarks, the two original areas, the wider world, the island and the bay |
-| `sim` | 50-58 | free flight, state and settings, damage, the step function, crash bodies, replay, posing, particles, cameras |
+| `world` | 30-44 | ground and building materials, terrain, airports, parked jets, road generator, landmarks, the two original areas, the wider world, the island and the bay, how weather looks |
+| `sim` | 50-59 | free flight, state and settings, damage, the step function, crash bodies, replay, posing, particles, cameras, wind and weather |
 | `cockpit` | 60-64 | panel drawing kit, live displays, Airbus and Boeing decks, Concorde deck, Concorde cabin |
 | `audio` | 70 | engine, wind, tyre and warning sounds made in Web Audio, plus the voice clips |
-| `ui` | 80-87 | settings, keys, flap panel, maps, menu, Liquid Glass lensing, title scene |
+| `ui` | 80-88 | settings, keys, flap panel, maps, menu, Liquid Glass lensing, title scene, the Tab wheel |
 | `main` | 90 | `frame()` and `tick()` |
 
 Older section comments inside a file (`// ---- wings`) are the quickest way to jump around.

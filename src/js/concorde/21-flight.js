@@ -141,11 +141,12 @@ function concTakeoff(dt) {
   if (g.landed) return;
   const m = cMass(g),
     A = atm(g.hA || 0),
-    q = 0.5 * A.r * g.v * g.v,
-    M_ = g.v / A.a,
+    va = g.v + g.wH,
+    q = 0.5 * A.r * va * va,
+    M_ = va / A.a,
     cl = cCL(g.p + 0.015, M_) * 0.92;
   g.v = Math.max(0, g.v + ((cThrust() - q * CC.wing * (cCD0(M_) + 0.022 + cK(M_) * cl * cl)) / m - 0.1) * dt);
-  const vr = cVref(g) * 0.985;
+  const vr = cVref(g) * 0.985 - g.wH;
   const asy = (g.T1 + g.T2 - g.T3 - g.T4) / 6e5;
   g.yaw += -asy * dt * 0.12 * clamp(g.v / 40);
   if (g.v > vr - 8) g.q += Math.max(0, g.el) * 0.05 * dt * smooth(0.235, 0.17, g.p);
@@ -167,6 +168,7 @@ function concTakeoff(dt) {
     toast('Nose is up', 'Lower it to 5° so you can see the runway');
   }
   if (g.v > 45 && q * CC.wing * cCL(g.p + 0.03, M_) > m * 9.81 * 1.0 && !g.done) {
+    wxLift();
     g.phase = 'air';
     g.down = 0;
     g.landed = 0;
@@ -265,8 +267,8 @@ function concDyn(dt, S, H, alt, rwy) {
     dg = ((L - m * 9.81 * Math.cos(gam)) / (m * g.v)) * k,
     gust = Math.sin(simT / 0.7) * Math.sin(simT / 1.9) * 50 * smooth(3000, 300, alt),
     lt = dp < 0.115 ? dp : 0.115 - Math.min(0.115, (dp - 0.115) * 0.75),
-    vS = lt * 9000 - 10 * V - (V - g.v) * 32 - g.sp * 800 + (alt < 30 ? (30 - alt) * S.ge : 0) + gust,
-    vF = clamp(g.vs + dg * dt * 196.85 * g.v * Math.cos(gam), -24000, 16000);
+    vS = lt * 9000 - 10 * (V - g.wmZ) - (V - g.v) * 32 - g.sp * 800 + (alt < 30 ? (30 - alt) * S.ge : 0) + gust + g.wV,
+    vF = clamp(g.vs + (dg * 196.85 * g.v * Math.cos(gam) + g.wV * 0.8) * dt, -24000, 16000);
   g.vs = lerp(vF, g.vs + (vS - g.vs) * Math.min(dt * H.vs, 1), g.ap);
   if (alt < 120 && g.ap < 0.5 && g.vs < -600) g.vs += (120 - alt) * 3 * dt;
   const st = clamp((al - 0.29) / 0.05);
@@ -288,11 +290,12 @@ function concDyn(dt, S, H, alt, rwy) {
   const mz = mx - 0.5,
     dz = Math.sign(mz) * Math.max(0, Math.abs(mz) - 0.03),
     rt = clamp(dz * lerp(1.5, 0.86, g.ap), -0.62, 0.62);
-  g.roll += (rt - g.roll) * Math.min(dt * H.vs * lerp(0.95, 1.2, g.ap), 1);
+  g.roll += (rt + wxRoll() - g.roll) * Math.min(dt * H.vs * lerp(0.95, 1.2, g.ap), 1);
   const asy = (g.T1 + g.T2 - g.T3 - g.T4) / 6e5,
     yr = ((-9.81 * Math.tan(g.roll)) / g.v) * 1.55;
+  g.yaw -= g.cb;
   g.yaw += lerp(yr - asy * 0.05, (-0.6 * g.roll - g.yaw) * 1.1, g.ap) * dt;
-  g.yaw = wrapA(g.yaw);
+  g.yaw = wrapA(wxLat(dt, g.ap, alt));
   g.h += g.vs * 0.00508 * dt;
   const ceil = 19200 - SITES[frK(g.fr)].y;
   if (g.h > ceil) {
@@ -300,8 +303,8 @@ function concDyn(dt, S, H, alt, rwy) {
     g.vs = Math.min(g.vs, 0);
   }
   const gs = g.v * Math.cos(gam);
-  g.d += gs * Math.cos(g.yaw) * dt;
-  g.x -= gs * Math.sin(g.yaw) * dt;
+  g.d += (gs * Math.cos(g.yaw) + g.sl * Math.sin(g.yaw) - g.wH) * dt;
+  g.x += (g.sl * Math.cos(g.yaw) + g.wX - gs * Math.sin(g.yaw)) * dt;
 }
 const cFuel = () => +cfg.fuel || 40;
 function concInit() {
