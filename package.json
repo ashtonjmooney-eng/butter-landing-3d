@@ -15,6 +15,7 @@
     "app": "node tools/mac-app.mjs",
     "test:app": "node tests/app.mjs",
     "map": "node tools/code-map.mjs",
+    "share": "node build.mjs && node tools/share.mjs",
     "shots": "node build.mjs && node tests/shots.mjs"
   },
   "devDependencies": {

@@ -591,9 +591,10 @@ function dkWin(d, bl, br, tr, tl, mx, m0, m1, mA, mB, rad = 0.05) {
     x1 = W - mx[1],
     y0 = m0,
     y1 = H - m1;
-  mk(x0, x1, y0, y1, rad, 0, 0.03, mA, -0.03);
-  mk(x0, x1, y0, y1, rad, 0.02, 0.008, mB, 0.004, 0.004);
-  mk(x0 + 0.008, x1 - 0.008, y0 + 0.008, y1 - 0.008, rad * 0.85, 0.012, 0.035, kM.rub, -0.026);
+  // thin frames: a post may not look wider than the space between the pilot's eyes, about 6 cm
+  mk(x0, x1, y0, y1, rad, 0, 0.014, mA, -0.014);
+  mk(x0, x1, y0, y1, rad, 0.01, 0.004, mB, 0.002, 0.002);
+  mk(x0 + 0.004, x1 - 0.004, y0 + 0.004, y1 - 0.004, rad * 0.9, 0.008, 0.014, kM.rub, -0.013);
   const g = add(d, new T.PlaneGeometry(1, 1), glassW, 0, 0, 0),
     p = g.geometry.attributes.position,
     v = new V3(),
@@ -603,7 +604,7 @@ function dkWin(d, bl, br, tr, tl, mx, m0, m1, mA, mB, rad = 0.05) {
       T0 = (p.getY(i) > 0 ? y1 : y0) / H;
     v.copy(a).lerp(b, S0);
     w.copy(e).lerp(c, S0);
-    v.lerp(w, T0).addScaledVector(nn, -0.02);
+    v.lerp(w, T0).addScaledVector(nn, -0.01);
     p.setXYZ(i, v.x, v.y, v.z);
   }
   g.geometry.computeVertexNormals();
@@ -642,52 +643,4 @@ function deckScene() {
   S.add(l, l.target, hm, dome, fl);
   S.userData = { l, hm, dome, fl, fresh: 1, scr: [], pn: [], hit: [] };
   return [S, d];
-}
-// ---- pilot seats: moulded shell, leather and sheepskin, harness, armrests on their rails
-function pilotSeat(d, s, x, c1, c2, wool, o = {}) {
-  const st = new T.Group();
-  st.position.set(x, -0.71, 0.15);
-  st.scale.setScalar(0.95);
-  d.add(st);
-  const lt = PL(c1, 0.72, 'h'),
-    sh = PL(c2, 0.42),
-    wl = PL(wool, 1, 'w'),
-    bl = M(0x15181c, { roughness: 0.9 });
-  RS(st, 0.46, 0.46, 0.1, lt, 0, 0, 0, -Math.PI / 2 + 0.06, 0, 0, 0.07, 0.03);
-  RS(st, 0.38, 0.4, 0.035, wl, 0, 0.022, 0.0, -Math.PI / 2 + 0.06, 0, 0, 0.06, 0.014);
-  for (const e of [-1, 1]) RS(st, 0.09, 0.42, 0.07, lt, e * 0.205, 0.025, 0, -Math.PI / 2 + 0.06, 0, 0, 0.035, 0.02);
-  const b0 = new T.Group(),
-    bk = new T.Group();
-  b0.position.set(0, 0.03, 0.22);
-  b0.rotation.x = 0.16;
-  st.add(b0);
-  b0.add(bk);
-  bk.rotation.y = Math.PI;
-  RS(bk, 0.46, 0.62, 0.05, sh, 0, 0.27, 0.02, 0, 0, 0, 0.12, 0.022);
-  RS(bk, 0.42, 0.56, 0.07, lt, 0, 0.28, 0.075, Math.PI * 0, 0, 0, 0.09, 0.03);
-  RS(bk, 0.31, 0.5, 0.03, wl, 0, 0.28, 0.092, 0, 0, 0, 0.07, 0.012);
-  for (const e of [-1, 1]) RS(bk, 0.08, 0.44, 0.055, lt, e * 0.18, 0.24, 0.1, 0, e * -0.35, 0, 0.035, 0.02);
-  // the back of the shell, seen from behind
-  RS(bk, 0.36, 0.4, 0.012, PL(c1, 0.8, 'h'), 0, 0.24, -0.032, 0, Math.PI, 0, 0.06, 0.005);
-  for (const y of [0.1, 0.38]) for (const e of [-1, 1]) add(bk, Cyl(0.007, 0.007, 0.006, 12), kM.al, e * 0.19, y, -0.036, Math.PI / 2);
-  BX(bk, 0.16, 0.02, 0.01, kM.blk, 0, 0.5, -0.036);
-  RS(bk, 0.24, 0.12, 0.014, sh, 0, 0.06, -0.036, 0, Math.PI, 0, 0.02, 0.005);
-  for (const e of [-1, 1]) rod(bk, [e * 0.07, 0.54, 0.03], [e * 0.07, 0.66, 0.03], 0.008, kM.al, 12);
-  RS(bk, 0.25, 0.145, 0.085, lt, 0, 0.68, 0.07, 0, 0, 0, 0.05, 0.034);
-  RS(bk, 0.23, 0.13, 0.02, wl, 0, 0.68, 0.084, 0, 0, 0, 0.05, 0.009);
-  BX(bk, 0.1, 0.006, 0.004, kM.blk, 0, 0.66, -0.016);
-  for (const e of [-1, 1]) {
-    RS(st, 0.062, 0.3, 0.05, lt, e * 0.275, 0.2, 0.06, -Math.PI / 2, 0, 0, 0.03, 0.016);
-    BX(st, 0.022, 0.17, 0.05, sh, e * 0.275, 0.1, 0.17);
-    BX(st, 0.03, 0.03, 0.36, kM.al, e * 0.2, -0.13, 0.02);
-    const b = new T.Group();
-    b.position.set(e * 0.075, 0.55, 0.105);
-    bk.add(b);
-    BX(b, 0.042, 0.5, 0.003, bl, 0, -0.26, -0.002, 0, 0, e * 0.1);
-    BX(b, 0.05, 0.03, 0.008, kM.al, -e * 0.022, -0.4, 0.002);
-  }
-  add(st, Cyl(0.028, 0.028, 0.018, 20), kM.al, 0, 0.07, 0.06, Math.PI / 2);
-  BX(st, 0.36, 0.08, 0.34, kM.grey, 0, -0.1, 0);
-  BX(st, 0.24, 0.3, 0.26, kM.blk, 0, -0.28, 0);
-  return st;
 }

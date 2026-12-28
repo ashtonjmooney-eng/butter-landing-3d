@@ -23,6 +23,8 @@ Concorde liveries need `sst: 1`; their paint is drawn in `concTex()` in `concord
 - Live displays are in `cockpit/61-displays.js`: `dPFD`, `dND`, `dEW` (engines), `dSD` (systems). `b7` selects the Boeing drawing style.
 - Both jets come from `jetDeck(b7, name)`. Concorde is `concDeck()`.
 - Clickable controls: hit boxes in `userData.hit` with a `tip`. Keep the boxes thin and apart; overlapping boxes once made a click land on the wrong switch.
+- Windows: two wide windscreens with **one slim post in the middle**; the next post is out at the corner. The rails `lo` and `hi` place them, `dkWin` cuts them. No post may look wider than about 6 cm. The owner asked for this; do not add posts in front of a pilot.
+- `cockpit/65-deck-trim.js` has what surrounds the panels: `dkLining` (moulded walls and ceiling), `pilotSeat`, `dkFittings`, `dkBack` (rear wall and door) and `dkLight` (less light near the floor, under panels and at the back). Call `dkLight` after `bake`.
 - Keep the windows at real size. Compare with photos of the real flight decks. The owner's Mac has two, `a320-cockpit.jpg` and `a350-cockpit.jpg`, in `docs/reference/` (not in the repository).
 
 ## Add an airport

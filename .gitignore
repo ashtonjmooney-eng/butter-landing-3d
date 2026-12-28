@@ -4,3 +4,5 @@ tests/out/
 .app-cache/
 # reference photos stay on the owner's Mac: this repository is public
 docs/reference/
+# made by npm run share
+share/

@@ -18698,9 +18698,10 @@ function dkWin(d, bl, br, tr, tl, mx, m0, m1, mA, mB, rad = 0.05) {
     x1 = W - mx[1],
     y0 = m0,
     y1 = H - m1;
-  mk(x0, x1, y0, y1, rad, 0, 0.03, mA, -0.03);
-  mk(x0, x1, y0, y1, rad, 0.02, 0.008, mB, 0.004, 0.004);
-  mk(x0 + 0.008, x1 - 0.008, y0 + 0.008, y1 - 0.008, rad * 0.85, 0.012, 0.035, kM.rub, -0.026);
+  // thin frames: a post may not look wider than the space between the pilot's eyes, about 6 cm
+  mk(x0, x1, y0, y1, rad, 0, 0.014, mA, -0.014);
+  mk(x0, x1, y0, y1, rad, 0.01, 0.004, mB, 0.002, 0.002);
+  mk(x0 + 0.004, x1 - 0.004, y0 + 0.004, y1 - 0.004, rad * 0.9, 0.008, 0.014, kM.rub, -0.013);
   const g = add(d, new T.PlaneGeometry(1, 1), glassW, 0, 0, 0),
     p = g.geometry.attributes.position,
     v = new V3(),
@@ -18710,7 +18711,7 @@ function dkWin(d, bl, br, tr, tl, mx, m0, m1, mA, mB, rad = 0.05) {
       T0 = (p.getY(i) > 0 ? y1 : y0) / H;
     v.copy(a).lerp(b, S0);
     w.copy(e).lerp(c, S0);
-    v.lerp(w, T0).addScaledVector(nn, -0.02);
+    v.lerp(w, T0).addScaledVector(nn, -0.01);
     p.setXYZ(i, v.x, v.y, v.z);
   }
   g.geometry.computeVertexNormals();
@@ -18749,54 +18750,6 @@ function deckScene() {
   S.add(l, l.target, hm, dome, fl);
   S.userData = { l, hm, dome, fl, fresh: 1, scr: [], pn: [], hit: [] };
   return [S, d];
-}
-// ---- pilot seats: moulded shell, leather and sheepskin, harness, armrests on their rails
-function pilotSeat(d, s, x, c1, c2, wool, o = {}) {
-  const st = new T.Group();
-  st.position.set(x, -0.71, 0.15);
-  st.scale.setScalar(0.95);
-  d.add(st);
-  const lt = PL(c1, 0.72, 'h'),
-    sh = PL(c2, 0.42),
-    wl = PL(wool, 1, 'w'),
-    bl = M(0x15181c, { roughness: 0.9 });
-  RS(st, 0.46, 0.46, 0.1, lt, 0, 0, 0, -Math.PI / 2 + 0.06, 0, 0, 0.07, 0.03);
-  RS(st, 0.38, 0.4, 0.035, wl, 0, 0.022, 0.0, -Math.PI / 2 + 0.06, 0, 0, 0.06, 0.014);
-  for (const e of [-1, 1]) RS(st, 0.09, 0.42, 0.07, lt, e * 0.205, 0.025, 0, -Math.PI / 2 + 0.06, 0, 0, 0.035, 0.02);
-  const b0 = new T.Group(),
-    bk = new T.Group();
-  b0.position.set(0, 0.03, 0.22);
-  b0.rotation.x = 0.16;
-  st.add(b0);
-  b0.add(bk);
-  bk.rotation.y = Math.PI;
-  RS(bk, 0.46, 0.62, 0.05, sh, 0, 0.27, 0.02, 0, 0, 0, 0.12, 0.022);
-  RS(bk, 0.42, 0.56, 0.07, lt, 0, 0.28, 0.075, Math.PI * 0, 0, 0, 0.09, 0.03);
-  RS(bk, 0.31, 0.5, 0.03, wl, 0, 0.28, 0.092, 0, 0, 0, 0.07, 0.012);
-  for (const e of [-1, 1]) RS(bk, 0.08, 0.44, 0.055, lt, e * 0.18, 0.24, 0.1, 0, e * -0.35, 0, 0.035, 0.02);
-  // the back of the shell, seen from behind
-  RS(bk, 0.36, 0.4, 0.012, PL(c1, 0.8, 'h'), 0, 0.24, -0.032, 0, Math.PI, 0, 0.06, 0.005);
-  for (const y of [0.1, 0.38]) for (const e of [-1, 1]) add(bk, Cyl(0.007, 0.007, 0.006, 12), kM.al, e * 0.19, y, -0.036, Math.PI / 2);
-  BX(bk, 0.16, 0.02, 0.01, kM.blk, 0, 0.5, -0.036);
-  RS(bk, 0.24, 0.12, 0.014, sh, 0, 0.06, -0.036, 0, Math.PI, 0, 0.02, 0.005);
-  for (const e of [-1, 1]) rod(bk, [e * 0.07, 0.54, 0.03], [e * 0.07, 0.66, 0.03], 0.008, kM.al, 12);
-  RS(bk, 0.25, 0.145, 0.085, lt, 0, 0.68, 0.07, 0, 0, 0, 0.05, 0.034);
-  RS(bk, 0.23, 0.13, 0.02, wl, 0, 0.68, 0.084, 0, 0, 0, 0.05, 0.009);
-  BX(bk, 0.1, 0.006, 0.004, kM.blk, 0, 0.66, -0.016);
-  for (const e of [-1, 1]) {
-    RS(st, 0.062, 0.3, 0.05, lt, e * 0.275, 0.2, 0.06, -Math.PI / 2, 0, 0, 0.03, 0.016);
-    BX(st, 0.022, 0.17, 0.05, sh, e * 0.275, 0.1, 0.17);
-    BX(st, 0.03, 0.03, 0.36, kM.al, e * 0.2, -0.13, 0.02);
-    const b = new T.Group();
-    b.position.set(e * 0.075, 0.55, 0.105);
-    bk.add(b);
-    BX(b, 0.042, 0.5, 0.003, bl, 0, -0.26, -0.002, 0, 0, e * 0.1);
-    BX(b, 0.05, 0.03, 0.008, kM.al, -e * 0.022, -0.4, 0.002);
-  }
-  add(st, Cyl(0.028, 0.028, 0.018, 20), kM.al, 0, 0.07, 0.06, Math.PI / 2);
-  BX(st, 0.36, 0.08, 0.34, kM.grey, 0, -0.1, 0);
-  BX(st, 0.24, 0.3, 0.26, kM.blk, 0, -0.28, 0);
-  return st;
 }
 // ---------- live glass displays, 1024 px square, drawn the way each maker draws them
 const DU = {};
@@ -19815,28 +19768,45 @@ function jetDeck(b7, name) {
   const [S, d] = deckScene(),
     U0 = S.userData;
   const C = b7
-    ? { pan: 0x6f6352, lin: 0xa3988a, lin2: 0x7d7365, ov: 0x6a5f4f, sh: 0x26231f, s1: 0x3d3a37, s2: 0x7a7063, wool: 0x8d8579, flr: 0x25221f }
-    : { pan: 0x4e6272, lin: 0x93a5b1, lin2: 0x6d8190, ov: 0x4b5e6d, sh: 0x1c242b, s1: 0x2b4a86, s2: 0x7f919d, wool: 0x9aa6b4, flr: 0x1b2126 };
+    ? { pan: 0x6f6352, lin: 0xa3988a, lin2: 0x7d7365, ov: 0x6a5f4f, sh: 0x26231f, s1: 0x4a4540, s2: 0x8a7f70, wool: 0x9b9184, flr: 0x4a4239 }
+    : { pan: 0x4e6272, lin: 0x93a5b1, lin2: 0x6d8190, ov: 0x4b5e6d, sh: 0x1c242b, s1: 0x33445c, s2: 0x8496a3, wool: 0x8d99a6, flr: 0x3a444d };
   const lin = PL(C.lin, 0.62),
     lin2 = PL(C.lin2, 0.6),
     pan = PL(C.pan, 0.56),
     shd = PL(C.sh, 0.95, 'h'),
     flr = PL(C.flr, 0.95, 'w');
   // glazing plan, starboard: sill and top edge. The panes are the real size, about half a metre tall
-  const lo = [
-      [0, -0.165, -1.28],
-      [0.72, -0.145, -1.05],
-      [1.03, -0.1, -0.5],
-      [1.13, -0.07, 0.04],
-      [1.15, -0.07, 1.5]
-    ],
-    hi = [
-      [0, 0.33, -0.9],
-      [0.61, 0.37, -0.77],
-      [0.87, 0.39, -0.36],
-      [0.96, 0.39, 0.06],
-      [0.98, 0.39, 1.5]
-    ],
+  // Two wide windscreens share one slim post in the middle. The next post is out at the corner, the last one beside the pilot's shoulder.
+  const lo = b7
+      ? [
+          [0, -0.165, -1.27],
+          [1.06, -0.13, -0.7],
+          [1.15, -0.09, -0.06],
+          [1.17, -0.07, 0.44],
+          [1.17, -0.07, 1.5]
+        ]
+      : [
+          [0, -0.165, -1.28],
+          [1.03, -0.13, -0.72],
+          [1.11, -0.085, -0.12],
+          [1.14, -0.07, 0.34],
+          [1.15, -0.07, 1.5]
+        ],
+    hi = b7
+      ? [
+          [0, 0.38, -0.87],
+          [0.92, 0.415, -0.44],
+          [0.98, 0.42, -0.02],
+          [1.0, 0.42, 0.36],
+          [1.01, 0.42, 1.5]
+        ]
+      : [
+          [0, 0.345, -0.9],
+          [0.88, 0.385, -0.48],
+          [0.94, 0.39, -0.08],
+          [0.96, 0.39, 0.28],
+          [0.98, 0.39, 1.5]
+        ],
     ov = [
       [0, 0.47, -0.7],
       [0.35, 0.5, -0.66],
@@ -19850,40 +19820,44 @@ function jetDeck(b7, name) {
         s > 0
           ? dkWin(d, f(lo[i]), f(lo[i + 1]), f(hi[i + 1]), f(hi[i]), mx, a, b, lin2, lin)
           : dkWin(d, f(lo[i + 1]), f(lo[i]), f(hi[i]), f(hi[i + 1]), [mx[1], mx[0]], a, b, lin2, lin);
-    W(0, [0.045, 0.05], 0.055, 0.05);
-    W(1, [0.05, 0.055], 0.05, 0.05);
-    W(2, [0.055, 0.12], 0.055, 0.055);
+    W(0, [0.024, 0.026], 0.045, 0.03);
+    W(1, [0.026, 0.028], 0.045, 0.03);
+    W(2, [0.028, 0.06], 0.05, 0.035);
     dkPatch(d, f(lo[3]), f(lo[4]), f(hi[4]), f(hi[3]), 0, lin, 2);
-    for (let i = 0; i < 4; i++) {
-      dkPatch(d, f(hi[i]), f(hi[i + 1]), f(ov[i + 1]), f(ov[i]), 0.03, lin);
-      dkPatch(d, [1.12 * s, -1.3, Math.max(-1.3, lo[i][2])], [1.16 * s, -1.3, Math.max(-1.3, lo[i + 1][2])], f(lo[i + 1]), f(lo[i]), 0, lin, 2);
-    }
-    // pillars, grab handles, vents, sun visor on its rail, reading lights, oxygen mask box, coat of small fittings
-    rod(d, [s * 0.64, 0.355, -0.73], [s * 0.89, 0.375, -0.33], 0.008, kM.al, 10);
-    RS(d, 0.3, 0.1, 0.006, M(0x1c2a22, { transparent: true, opacity: 0.86, roughness: 0.25 }), s * 0.44, 0.3, -0.755, -0.62, s * -0.22, 0, 0.02, 0.002);
-    for (const q of [-0.09, 0.09]) BX(d, 0.012, 0.05, 0.012, kM.blk, s * (0.44 + q), 0.352, -0.765);
+    dkLining(d, s, { lo, hi, ov }, lin, lin2, [1.14, -1.3, -1.3]);
+    dkFittings(d, U0, s, {
+      C, lin, lin2, b7,
+      vents: [[0.56, 0.485, -0.42], [0.6, 0.55, 0.1]],
+      lamp: [0.72, 0.5, 0.12],
+      grab: [[0.86, 0.405, -0.4], [0.91, 0.412, -0.12]],
+      head: [1.02, -0.02, 0.52],
+      pad: b7 ? null : [1.02, -0.24, -0.36],
+      cup: s < 0 ? [0.92, -0.462, 0.42] : null
+    });
+    // sun visor: smoked glass in a thin frame, folded up on its rail
+    rod(d, [s * 0.1, hi[0][1] + 0.022, -0.835], [s * 0.8, hi[1][1] + 0.018, -0.505], 0.005, kM.al, 10);
     {
-      const h = add(d, new T.TorusGeometry(0.055, 0.01, 10, 20, Math.PI), kM.blk, s * 0.915, 0.44, -0.22, 0, s * 1.35, 0);
-      h.rotation.z = Math.PI;
+      const v = new T.Group();
+      v.position.set(s * 0.47, hi[0][1] + 0.03, -0.655);
+      v.rotation.set(-1.32, s * -0.44, 0, 'YXZ');
+      d.add(v);
+      const m = RS(v, 0.34, 0.12, 0.004, M(0x26352b, { transparent: true, opacity: 0.55, roughness: 0.12 }), 0, 0, 0, 0, 0, 0, 0.02, 0.001);
+      m.castShadow = false;
+      BX(v, 0.34, 0.008, 0.008, kM.blk, 0, 0.06, 0);
+      for (const q of [-0.1, 0.1]) RS(v, 0.022, 0.03, 0.02, kM.blk, q, 0.062, 0.008, 0, 0, 0, 0.006, 0.002);
     }
-    for (const z of [-0.5, 0.05]) {
-      add(d, new T.TorusGeometry(0.03, 0.009, 10, 24), lin2, s * 0.6, 0.545, z, Math.PI / 2 - 0.3, 0, 0);
-      add(d, Ball(0.024, 16), kM.blk, s * 0.6, 0.545, z);
-    }
-    add(d, Cyl(0.024, 0.018, 0.07, 16), kM.blk, s * 0.56, 0.47, -0.42, 0.6);
-    rod(d, [s * 0.56, 0.52, -0.44], [s * 0.56, 0.6, -0.4], 0.006, kM.al);
     // side console with its ledge, document stowage and mask box
     RS(d, 0.34, 1.32, 0.05, lin2, s * 1.0, -0.5, 0.0, -Math.PI / 2, 0, 0, 0.03);
     BX(d, 0.32, 0.8, 1.3, lin2, s * 1.01, -0.95, 0.0);
     RS(d, 0.17, 0.26, 0.05, PL(C.s2, 0.5), s * 1.02, -0.47, 0.3, -Math.PI / 2, 0, 0, 0.02);
     RS(d, 0.03, 0.05, 0.008, kM.red, s * 1.02, -0.466, 0.24, -Math.PI / 2, 0, 0, 0.006);
     for (let i = 0; i < 8; i++) BX(d, 0.13, 0.004, 0.007, kM.blk, s * 1.02, -0.499, -0.56 + i * 0.016);
-    add(d, Cyl(0.04, 0.036, 0.055, 22), kM.blk, s * 0.94, -0.475, 0.5);
+    
     // side wall: stowage doors, breaker panel, oxygen box and trim lines
-    for (const z of [0.3, 0.8, 1.18]) BX(d, 0.004, 0.5, 0.005, kM.rub, s * 1.062, 0.16, z, 0, 0, s * 0.385);
+    for (const z of [0.95, 1.22]) BX(d, 0.004, 0.5, 0.005, kM.rub, s * 1.062, 0.16, z, 0, 0, s * 0.385);
     BX(d, 0.004, 0.006, 1.2, kM.rub, s * 1.135, -0.08, 0.9);
     {
-      const B = Pnl(d, 360, 330, [s * 1.045, 0.15, 0.55], [0, (-s * Math.PI) / 2, 0], C.lin2, { ppm: 2, bare: 1 });
+      const B = Pnl(d, 360, 330, [s * (b7 ? 1.075 : 1.045), 0.15, b7 ? 0.7 : 0.66], [0, (-s * Math.PI) / 2, 0], C.lin2, { ppm: 2, bare: 1 });
       B.G.rotation.order = 'ZYX';
       B.G.rotation.z = s * 0.385;
       B.sec(0, 0, 360, 330, '121VU   COCKPIT EQUIPMENT');
@@ -19897,8 +19871,8 @@ function jetDeck(b7, name) {
       U0.pn.push(B.m);
     }
     // window crank
-    add(d, Cyl(0.022, 0.022, 0.02, 18), kM.grey, s * 1.1, -0.16, -0.22, 0, 0, Math.PI / 2);
-    rod(d, [s * 1.085, -0.16, -0.22], [s * 1.075, -0.16, -0.12], 0.008, kM.blk);
+    add(d, Cyl(0.022, 0.022, 0.02, 18), kM.grey, s * 1.085, -0.17, -0.16, 0, 0, Math.PI / 2);
+    rod(d, [s * 1.07, -0.17, -0.16], [s * 1.065, -0.17, -0.07], 0.007, kM.blk);
     pilotSeat(d, s, s * 0.53, C.s1, C.s2, C.wool);
     // folding table with chart, foot rests and pedals
     const tb = new T.Group();
@@ -19916,35 +19890,44 @@ function jetDeck(b7, name) {
       rod(d, [s * 0.53 + e, -1.18, -0.88], [s * 0.53 + e, -1.3, -1.0], 0.012, kM.grey);
     }
   }
-  RS(d, 0.055, 0.56, 0.03, lin, 0, 0.085, -1.085, 0.655, 0, 0, 0.02);
+  rod(d, [lo[0][0], lo[0][1], lo[0][2] + 0.004], [0, hi[0][1], hi[0][2] + 0.004], 0.02, lin, 16);
   BX(d, 2.4, 0.03, 3, flr, 0, -1.3, 0.2);
   BX(d, 2.2, 0.6, 0.03, kM.blk, 0, -1.05, -1.24);
   BX(d, 2.4, 2.2, 0.03, lin2, 0, -0.3, 1.52);
+  BX(d, 0.86, 0.08, 0.02, lin2, 0, 0.5, -0.685); // closes the front edge of the overhead panel
+  dkBack(d, U0, 1.5, C, lin, lin2, 0.66);
   BX(d, 1.1, 0.03, 1.5, lin2, 0, 0.765, 0.85);
   // standby compass on the centre post
-  RS(d, 0.075, 0.06, 0.05, kM.blk, 0, 0.31, -0.87);
+  RS(d, 0.06, 0.05, 0.045, kM.blk, 0, hi[0][1] + 0.02, -0.845);
   {
     const [x, t] = cvT(256, 128);
     S.userData.cmp = [x, t];
-    const o = add(d, new T.PlaneGeometry(0.058, 0.03), new T.MeshStandardMaterial({ map: t, roughness: 0.4 }), 0, 0.31, -0.8695);
+    const o = add(d, new T.PlaneGeometry(0.048, 0.025), new T.MeshStandardMaterial({ map: t, roughness: 0.4 }), 0, hi[0][1] + 0.02, -0.8445);
   }
   // glareshield: a padded hood with stitched edge
   {
     const s = new T.Shape();
-    s.moveTo(-1.02, 0.5);
-    s.bezierCurveTo(-1.02, 0.9, -0.8, 1.1, -0.62, 1.16);
-    s.lineTo(0, 1.27);
-    s.lineTo(0.62, 1.16);
-    s.bezierCurveTo(0.8, 1.1, 1.02, 0.9, 1.02, 0.5);
+    s.moveTo(-1.0, 0.5);
+    s.bezierCurveTo(-1.02, 0.6, -1.01, 0.67, -0.94, 0.72);
+    s.lineTo(-0.04, 1.215);
+    s.quadraticCurveTo(0, 1.235, 0.04, 1.215);
+    s.lineTo(0.94, 0.72);
+    s.bezierCurveTo(1.01, 0.67, 1.02, 0.6, 1.0, 0.5);
     s.quadraticCurveTo(0.9, 0.535, 0.8, 0.575);
     s.lineTo(0.36, 0.625);
     s.lineTo(-0.36, 0.625);
     s.lineTo(-0.8, 0.575);
-    s.quadraticCurveTo(-0.9, 0.535, -1.02, 0.5);
+    s.quadraticCurveTo(-0.9, 0.535, -1.0, 0.5);
     const g = new T.ExtrudeGeometry(s, { depth: 0.028, bevelThickness: 0.012, bevelSize: 0.012, bevelSegments: 4, curveSegments: 16 });
     g.rotateX(-Math.PI / 2);
     add(d, g, shd, 0, -0.185, 0);
-    rod(d, [-0.36, -0.15, -0.628], [0.36, -0.15, -0.628], 0.0016, PL(0x59636c, 0.9));
+    // stitched seams and the windscreen blower slots
+    const st = PL(b7 ? 0x4a443c : 0x434b53, 0.9);
+    for (const e of [-1, 1]) {
+      rod(d, [0, -0.144, -0.66], [e * 0.36, -0.144, -0.66], 0.0014, st);
+      rod(d, [e * 0.36, -0.144, -0.66], [e * 0.8, -0.144, -0.61], 0.0014, st);
+      for (let i = 0; i < 15; i++) BX(d, 0.03, 0.004, 0.012, kM.rub, e * (0.07 + i * 0.05), -0.1435, -1.15 + i * 0.0275, 0, e * -0.5, 0);
+    }
   }
   // ---- autopilot panel and the panels beside it
   const digs = [];
@@ -20030,7 +20013,7 @@ function jetDeck(b7, name) {
   {
     const W = 1700,
       H = b7 ? 440 : 450,
-      A = Pnl(d, W, H, [0, -0.53, -0.755], [-0.2, 0, 0], C.pan, { ppm: 2.4 });
+      A = Pnl(d, W, H, [0, -0.565, -0.725], [-0.2, 0, 0], C.pan, { ppm: 2.4 });
     const q = A.x.createLinearGradient(0, 0, 0, 120);
     A.sec(4, 6, W / 2 - 150, H - 12);
     A.sec(W / 2 - 142, 6, 284, H - 12);
@@ -20669,6 +20652,7 @@ function jetDeck(b7, name) {
     U0.pn.push(A.m);
   }
   bake(d);
+  dkLight(d, U0);
   d.traverse(o => {
     if (!o.isMesh) return;
     const b = o.material.isMeshBasicMaterial || o.material.transparent;
@@ -20923,20 +20907,20 @@ function concDeck() {
     p.add(o);
     U.hit.push({ o, act, tip });
   };
-  // small, deep-set windows as on the real aircraft
+  // two windscreens with one slim post between them, then small side windows as on the real aircraft
   const lo = [
-      [0, -0.235, -1.08],
-      [0.44, -0.225, -1.0],
-      [0.8, -0.165, -0.6],
-      [0.98, -0.115, -0.1],
+      [0, -0.235, -1.1],
+      [0.74, -0.2, -0.72],
+      [0.92, -0.145, -0.28],
+      [0.985, -0.11, 0.08],
       [1.01, -0.07, 0.42],
       [1.03, -0.05, 1.7]
     ],
     hi = [
-      [0, 0.215, -0.86],
-      [0.41, 0.235, -0.8],
-      [0.71, 0.265, -0.45],
-      [0.86, 0.275, -0.02],
+      [0, 0.225, -0.88],
+      [0.66, 0.26, -0.55],
+      [0.81, 0.27, -0.2],
+      [0.87, 0.275, 0.1],
       [0.9, 0.275, 0.42],
       [0.91, 0.275, 1.7]
     ],
@@ -20954,25 +20938,26 @@ function concDeck() {
         s > 0
           ? dkWin(d, f(lo[i]), f(lo[i + 1]), f(hi[i + 1]), f(hi[i]), mx, a, b, lin2, lin, r)
           : dkWin(d, f(lo[i + 1]), f(lo[i]), f(hi[i]), f(hi[i + 1]), [mx[1], mx[0]], a, b, lin2, lin, r);
-    W(0, [0.035, 0.04], 0.045, 0.045, 0.035);
-    W(1, [0.045, 0.05], 0.045, 0.05, 0.04);
-    W(2, [0.055, 0.06], 0.06, 0.07, 0.05);
-    W(3, [0.1, 0.12], 0.1, 0.09, 0.05);
+    W(0, [0.022, 0.024], 0.04, 0.035, 0.035);
+    W(1, [0.024, 0.026], 0.045, 0.045, 0.04);
+    W(2, [0.026, 0.03], 0.06, 0.07, 0.05);
+    W(3, [0.05, 0.08], 0.1, 0.09, 0.05);
     dkPatch(d, f(lo[4]), f(lo[5]), f(hi[5]), f(hi[4]), 0, lin, 2);
-    for (let i = 0; i < 5; i++) {
-      dkPatch(d, f(hi[i]), f(hi[i + 1]), f(ov[i + 1]), f(ov[i]), 0.02, lin);
-      dkPatch(d, [0.98 * s, -1.3, Math.max(-1.2, lo[i][2])], [1.02 * s, -1.3, Math.max(-1.2, lo[i + 1][2])], f(lo[i + 1]), f(lo[i]), 0, lin2, 2);
-    }
+    dkLining(d, s, { lo, hi, ov }, lin, lin2, [1.0, -1.3, -1.2]);
+    dkFittings(d, U, s, {
+      lin2,
+      vents: [[0.5, 0.4, -0.36], [0.54, 0.45, 0.12]],
+      lamp: [0.64, 0.4, 0.14],
+      grab: [[0.74, 0.292, -0.33], [0.83, 0.297, -0.04]],
+      head: [0.9, -0.08, 0.6],
+      cup: s < 0 ? [0.84, -0.435, 0.46] : null
+    });
     RS(d, 0.26, 1.2, 0.05, PL(C.pan2, 0.6), s * 0.9, -0.47, 0.0, -Math.PI / 2, 0, 0, 0.03);
     BX(d, 0.24, 0.8, 1.18, lin2, s * 0.92, -0.92, 0);
     for (let i = 0; i < 7; i++) BX(d, 0.1, 0.004, 0.008, kM.blk, s * 0.9, -0.469, -0.5 + i * 0.018);
-    add(d, Cyl(0.036, 0.032, 0.05, 20), kM.blk, s * 0.84, -0.445, 0.46);
-    rod(d, [s * 0.44, 0.225, -0.79], [s * 0.72, 0.255, -0.45], 0.008, kM.al, 10);
     // nosewheel steering tiller
     add(d, Cyl(0.052, 0.06, 0.03, 26), kM.kn, s * 0.86, -0.455, -0.3);
     RS(d, 0.022, 0.085, 0.04, kM.kg, s * 0.86, -0.42, -0.3, -Math.PI / 2, 0, 0.4, 0.01, 0.005);
-    add(d, new T.TorusGeometry(0.028, 0.009, 10, 24), lin2, s * 0.52, 0.42, -0.3, Math.PI / 2 - 0.3);
-    add(d, Ball(0.022, 16), kM.blk, s * 0.52, 0.42, -0.3);
     const st = pilotSeat(d, s, s * 0.44, C.s1, C.s2, C.wool);
     st.position.y = -0.735;
     st.scale.setScalar(0.88);
@@ -20981,22 +20966,25 @@ function concDeck() {
       rod(d, [s * 0.43 + e, -1.13, -0.82], [s * 0.43 + e, -1.25, -0.95], 0.012, kM.grey);
     }
   }
-  BX(d, 2.2, 0.03, 3.2, PL(0x33302c, 0.95, 'w'), 0, -1.24, 0.3);
+  BX(d, 2.2, 0.03, 3.2, PL(0x4d4740, 0.95, 'w'), 0, -1.24, 0.3);
   BX(d, 2, 0.6, 0.03, kM.blk, 0, -1.0, -1.16);
   BX(d, 2.2, 2.2, 0.03, lin2, 0, -0.3, 1.72);
+  BX(d, 0.72, 0.07, 0.02, lin2, 0, 0.432, -0.63); // closes the front edge of the overhead panel
+  dkBack(d, U, 1.7, C, lin, lin2, 0.56);
   BX(d, 1.1, 0.03, 1.7, lin2, 0, 0.645, 1.05);
   RS(d, 0.8, 1.06, 0.03, lin2, 0, 0.507, -0.13, Math.PI / 2 - 0.185, 0, 0, 0.03);
-  RS(d, 0.045, 0.48, 0.03, lin, 0, -0.01, -0.985, 0.46, 0, 0, 0.015);
+  rod(d, [0, lo[0][1], lo[0][2] + 0.004], [0, hi[0][1], hi[0][2] + 0.004], 0.018, lin, 16);
   {
     const s = new T.Shape();
-    s.moveTo(-0.9, 0.42);
-    s.bezierCurveTo(-0.9, 0.74, -0.66, 0.92, -0.45, 0.985);
-    s.lineTo(0, 1.06);
-    s.lineTo(0.45, 0.985);
-    s.bezierCurveTo(0.66, 0.92, 0.9, 0.74, 0.9, 0.42);
+    s.moveTo(-0.88, 0.42);
+    s.bezierCurveTo(-0.87, 0.52, -0.82, 0.63, -0.71, 0.7);
+    s.lineTo(-0.04, 1.045);
+    s.quadraticCurveTo(0, 1.06, 0.04, 1.045);
+    s.lineTo(0.71, 0.7);
+    s.bezierCurveTo(0.82, 0.63, 0.87, 0.52, 0.88, 0.42);
     s.quadraticCurveTo(0.75, 0.5, 0.66, 0.555);
     s.lineTo(-0.66, 0.555);
-    s.quadraticCurveTo(-0.75, 0.5, -0.9, 0.42);
+    s.quadraticCurveTo(-0.75, 0.5, -0.88, 0.42);
     const g = new T.ExtrudeGeometry(s, { depth: 0.024, bevelThickness: 0.012, bevelSize: 0.012, bevelSegments: 4, curveSegments: 16 });
     g.rotateX(-Math.PI / 2);
     add(d, g, shd, 0, -0.262, 0);
@@ -21903,6 +21891,7 @@ function concDeck() {
     (U.yks = U.yks || []).push([y, w]);
   }
   bake(d);
+  dkLight(d, U);
   d.traverse(o => {
     if (!o.isMesh) return;
     const b = o.material.isMeshBasicMaterial || o.material.transparent;
@@ -22197,6 +22186,302 @@ const deckEnv = n => {
   }
   return dkEnv.texture;
 };
+// ---------- what surrounds the panels: moulded linings, upholstery, fittings, the wall behind the crew, and soft light ----------
+// a soft cushion: a rounded box. o.bend wraps its sides forward, o.waist narrows the bottom, q is how square it is
+function pillow(w, h, d, o = {}) {
+  return memo(['pil', w, h, d, JSON.stringify(o)].join(), () => {
+    const b = new T.BoxGeometry(2, 2, 2, 18, 18, 6),
+      p = b.attributes.position,
+      q = o.q || 5;
+    for (let i = 0; i < p.count; i++) {
+      let x = p.getX(i),
+        y = p.getY(i),
+        z = p.getZ(i);
+      const r = Math.pow(Math.pow(Math.abs(x), q) + Math.pow(Math.abs(y), q), -1 / q) || 1,
+        m = Math.max(Math.abs(x), Math.abs(y));
+      if (m > 0) (x *= lerp(1, r * m, m * m)), (y *= lerp(1, r * m, m * m));
+      z *= Math.pow(Math.max(0, 1 - Math.pow(m, 6)), 0.5);
+      const k = 1 - (o.waist || 0) * (0.5 - y / 2);
+      p.setXYZ(i, (x * w * k) / 2, (y * h) / 2, (z * d) / 2 + (o.bend || 0) * x * x + (o.lean || 0) * y * y);
+    }
+    b.deleteAttribute('uv1');
+    return crease(b.toNonIndexed(), -0.3);
+  });
+}
+// a moulded skin between two rails of points. f(v): how far it stands into the room, v from the first rail to the second
+function dkSkin(d, A, B, f, inw, m, nv = 30) {
+  const L = [0],
+    n = A.length;
+  for (let i = 1; i < n; i++) L.push(L[i - 1] + Math.hypot(...A[i].map((c, k) => c - A[i - 1][k])));
+  const us = [];
+  for (let i = 0; i < n - 1; i++) {
+    const c = Math.max(2, Math.ceil((L[i + 1] - L[i]) / 0.06));
+    for (let j = 0; j < c + (i == n - 2 ? 1 : 0); j++) us.push([i, j / c]);
+  }
+  const P = [],
+    V = [],
+    I = [],
+    a = new V3(),
+    b = new V3(),
+    N = new V3();
+  us.forEach(([i, t], c) => {
+    a.set(...A[i]).lerp(b.set(...A[i + 1]), t);
+    const A0 = a.clone();
+    a.set(...B[i]).lerp(b.set(...B[i + 1]), t);
+    const B0 = a.clone();
+    N.addVectors(A0, B0).multiplyScalar(0.5);
+    inw(N);
+    N.normalize();
+    for (let j = 0; j <= nv; j++) {
+      const v = j / nv;
+      a.lerpVectors(A0, B0, v).addScaledVector(N, f(v, L[i] + t * (L[i + 1] - L[i])));
+      P.push(a.x, a.y, a.z);
+      V.push((L[i] + t * (L[i + 1] - L[i])) * 1.4, v);
+      if (c && j) {
+        const o = c * (nv + 1) + j;
+        I.push(o, o - 1, o - nv - 1, o - 1, o - nv - 2, o - nv - 1);
+      }
+    }
+  });
+  const g = new T.BufferGeometry();
+  g.setAttribute('position', new T.Float32BufferAttribute(P, 3));
+  g.setAttribute('uv', new T.Float32BufferAttribute(V, 2));
+  g.setIndex(I);
+  g.computeVertexNormals();
+  return add(d, g, dbl(m));
+}
+const bump1 = (v, a, b) => (v <= a || v >= b ? 0 : Math.sin(((v - a) / (b - a)) * Math.PI) ** 0.8),
+  slot1 = (v, c, w = 0.012) => Math.exp(-(((v - c) / w) ** 2));
+// linings of one side. R: { lo, hi, ov } rails of the starboard side
+function dkLining(d, s, R, lin, lin2, floor) {
+  const f = q => [q[0] * s, q[1], q[2]],
+    up = v => v.set(-v.x * 0.75, -1, v.z < -0.4 ? 0.45 : 0.05),
+    side = v => v.set(-Math.sign(v.x || s), 0.1, v.z < -0.8 ? 1 : 0);
+  // the ceiling: a long soft roll beside the overhead panel, a groove, then a flat strip above the windows
+  dkSkin(d, R.hi.map(f), R.ov.map(f), v => 0.012 + 0.058 * bump1(v, 0.27, 0.93) + 0.014 * bump1(v, 0.02, 0.24) - 0.012 * slot1(v, 0.255), up, lin);
+  // below the windows: a padded sill, a groove, the kick panel
+  dkSkin(d, R.lo.map(f), R.lo.map(q => [floor[0] * s, floor[1], Math.max(floor[2], q[2])]), v => 0.03 * bump1(v, 0.0, 0.1) + 0.012 * bump1(v, 0.13, 0.99) - 0.01 * slot1(v, 0.115, 0.008), side, lin2, 40);
+}
+// ---- pilot seat: moulded shell, upholstery in pieces, sheepskin, harness, armrests and rails
+function pilotSeat(d, s, x, c1, c2, wool) {
+  const st = new T.Group();
+  st.position.set(x, -0.71, 0.15);
+  st.scale.setScalar(0.95);
+  d.add(st);
+  const lt = PL(c1, 0.6, 'h'),
+    dk = PL(new T.Color(c1).multiplyScalar(0.62).getHex(), 0.7, 'h'),
+    sh = PL(c2, 0.4),
+    wl = PL(wool, 1, 'w', { bumpScale: 2.2 }),
+    bl = M(0x191c20, { roughness: 0.85 }),
+    P = (p, w, h, e, m, X, Y, Z, rx = 0, ry = 0, rz = 0, o) => add(p, pillow(w, h, e, o), m, X, Y, Z, rx, ry, rz),
+    F = -Math.PI / 2 + 0.07;
+  // seat pan: two thigh pads, a sheepskin middle, side bolsters
+  P(st, 0.47, 0.48, 0.12, sh, 0, -0.035, 0, F);
+  for (const e of [-1, 1]) {
+    P(st, 0.1, 0.46, 0.13, lt, e * 0.2, 0.015, 0, F);
+    P(st, 0.165, 0.16, 0.09, lt, e * 0.082, 0.02, -0.165, F - 0.12);
+  }
+  P(st, 0.33, 0.33, 0.08, wl, 0, 0.018, 0.05, F);
+  const b0 = new T.Group(),
+    bk = new T.Group();
+  b0.position.set(0, 0.03, 0.22);
+  b0.rotation.x = 0.16;
+  st.add(b0);
+  b0.add(bk);
+  bk.rotation.y = Math.PI; // +z of bk faces forward
+  // hard shell, wrapped round the back
+  P(bk, 0.5, 0.7, 0.05, sh, 0, 0.27, -0.005, 0, 0, 0, { bend: 0.075, waist: 0.12, q: 4 });
+  P(bk, 0.4, 0.5, 0.03, dk, 0, 0.3, -0.026, 0, 0, 0, { bend: 0.045, waist: 0.1, q: 4 });
+  // cushions
+  P(bk, 0.3, 0.19, 0.1, wl, 0, 0.09, 0.07, 0, 0, 0, { bend: 0.02 });
+  P(bk, 0.31, 0.21, 0.09, wl, 0, 0.285, 0.068, 0, 0, 0, { bend: 0.02 });
+  P(bk, 0.33, 0.17, 0.08, lt, 0, 0.475, 0.062, 0, 0, 0, { bend: 0.02 });
+  for (const e of [-1, 1]) P(bk, 0.095, 0.56, 0.12, lt, e * 0.19, 0.27, 0.095, 0, e * -0.4, e * 0.03);
+  // headrest on two posts
+  for (const e of [-1, 1]) rod(bk, [e * 0.06, 0.55, 0.03], [e * 0.06, 0.68, 0.035], 0.0075, kM.al, 14);
+  P(bk, 0.29, 0.17, 0.1, lt, 0, 0.69, 0.055, -0.08, 0, 0, { bend: 0.03, q: 4 });
+  P(bk, 0.21, 0.12, 0.05, wl, 0, 0.69, 0.095, -0.08, 0, 0, { bend: 0.015 });
+  P(bk, 0.25, 0.13, 0.03, sh, 0, 0.69, 0.0, -0.08, 0, 0, { bend: 0.02, q: 4 });
+  // the back as the cabin sees it: life vest pocket with its flap, handle, label, bolts
+  P(bk, 0.27, 0.17, 0.05, dk, 0, 0.13, -0.05, 0, 0, 0, { bend: 0.015 });
+  BX(bk, 0.25, 0.003, 0.006, kM.blk, 0, 0.185, -0.077);
+  RS(bk, 0.055, 0.02, 0.003, kM.red, 0, 0.165, -0.078, 0, Math.PI, 0, 0.004, 0.001);
+  rod(bk, [-0.07, 0.565, -0.045], [0.07, 0.565, -0.045], 0.007, kM.blk, 12);
+  for (const e of [-1, 1]) {
+    rod(bk, [e * 0.07, 0.565, -0.045], [e * 0.07, 0.565, -0.015], 0.007, kM.blk, 10);
+    for (const y of [0.05, 0.47]) add(bk, Cyl(0.007, 0.008, 0.008, 14), kM.al, e * 0.17, y, -0.024, Math.PI / 2);
+    // shoulder straps with adjusters
+    const b = new T.Group();
+    b.position.set(e * 0.07, 0.57, 0.108);
+    bk.add(b);
+    BX(b, 0.044, 0.5, 0.003, bl, 0, -0.25, 0.012, 0, 0, e * 0.1);
+    BX(b, 0.053, 0.035, 0.007, kM.al, -e * 0.02, -0.34, 0.014, 0, 0, e * 0.1);
+    BX(b, 0.044, 0.003, 0.07, bl, 0, 0.0, -0.02);
+    // armrest on its pivot
+    P(st, 0.07, 0.34, 0.06, lt, e * 0.285, 0.2, 0.04, -Math.PI / 2 + 0.04);
+    RS(st, 0.05, 0.3, 0.02, sh, e * 0.285, 0.172, 0.05, -Math.PI / 2 + 0.04, 0, 0, 0.02, 0.005);
+    add(st, Cyl(0.034, 0.034, 0.03, 24), sh, e * 0.268, 0.19, 0.225, 0, 0, Math.PI / 2);
+    add(st, Cyl(0.012, 0.012, 0.034, 16), kM.al, e * 0.268, 0.19, 0.225, 0, 0, Math.PI / 2);
+    // lap belt, rails
+    BX(st, 0.15, 0.003, 0.046, bl, e * 0.13, 0.076, 0.11, 0, 0, e * -0.22);
+    BX(st, 0.032, 0.03, 0.62, kM.al, e * 0.19, -0.545, 0.02);
+    BX(st, 0.012, 0.012, 0.62, kM.blk, e * 0.19, -0.527, 0.02);
+    BX(st, 0.05, 0.36, 0.2, kM.grey, e * 0.17, -0.34, 0.03);
+    // electric seat switches on the side
+    RS(st, 0.05, 0.16, 0.012, kM.kn, e * 0.243, -0.03, 0.02, 0, (e * Math.PI) / 2, Math.PI / 2, 0.008, 0.002);
+    for (let i = 0; i < 3; i++) BX(st, 0.01, 0.016, 0.022, i ? kM.kg : kM.al, e * 0.25, -0.03, -0.03 + i * 0.05);
+  }
+  add(st, Cyl(0.03, 0.032, 0.018, 26), kM.al, 0, 0.082, 0.05, 0.1);
+  add(st, Cyl(0.02, 0.02, 0.022, 20), kM.red, 0, 0.083, 0.05, 0.1);
+  BX(st, 0.4, 0.05, 0.38, kM.grey, 0, -0.12, 0);
+  return st;
+}
+// a headset on a hook: band, ear cups, microphone, coiled lead
+function dkHeadset(d, x, y, z, ry) {
+  const h = new T.Group();
+  h.position.set(x, y, z);
+  h.rotation.y = ry;
+  d.add(h);
+  add(h, new T.TorusGeometry(0.075, 0.007, 10, 26, Math.PI), kM.blk);
+  for (const e of [-1, 1]) {
+    add(h, pillow(0.055, 0.075, 0.045, { q: 3 }), kM.rub, e * 0.07, -0.025, 0, 0, Math.PI / 2);
+    add(h, Cyl(0.024, 0.026, 0.012, 20), kM.kg, e * 0.093, -0.025, 0, 0, 0, Math.PI / 2);
+  }
+  rod(h, [0.095, -0.03, 0], [0.07, -0.09, 0.07], 0.0025, kM.al);
+  add(h, pillow(0.02, 0.026, 0.02, { q: 2.5 }), kM.rub, 0.066, -0.094, 0.076);
+  const c = [[-0.09, -0.06, 0], [-0.1, -0.2, 0.02], [-0.06, -0.36, 0.05], [0.0, -0.44, 0.02], [0.05, -0.5, -0.04]].map(q => new V3(...q));
+  add(h, new T.TubeGeometry(new T.CatmullRomCurve3(c), 40, 0.0026, 7), kM.blk);
+}
+// small things fixed to the shell. o: where they go on the starboard side
+function dkFittings(d, U0, s, o) {
+  const { lin2 } = o;
+  // air outlet: a ball in a ring; reading light on a stalk
+  for (const [X, Y, Z] of o.vents) {
+    add(d, new T.TorusGeometry(0.036, 0.007, 12, 30), kM.kg, s * X, Y, Z, Math.PI / 2 - 0.25);
+    add(d, Ball(0.031, 20), lin2, s * X, Y + 0.006, Z);
+    add(d, Cyl(0.014, 0.017, 0.02, 18), kM.rub, s * X, Y - 0.026, Z);
+  }
+  {
+    const p = new T.CatmullRomCurve3([[0, 0, 0], [0.004, -0.04, 0.0], [-0.02, -0.075, -0.02], [-0.045, -0.09, -0.05]].map(q => new V3(s * (o.lamp[0] + q[0]), o.lamp[1] + q[1], o.lamp[2] + q[2])));
+    add(d, new T.TubeGeometry(p, 20, 0.0055, 10), kM.blk);
+    add(d, Cyl(0.012, 0.022, 0.05, 20), kM.blk, s * (o.lamp[0] - 0.05), o.lamp[1] - 0.105, o.lamp[2] - 0.055, 0.5, 0, s * -0.3);
+    add(d, Cyl(0.022, 0.024, 0.01, 20), lin2, s * o.lamp[0], o.lamp[1] + 0.002, o.lamp[2]);
+  }
+  // grab handle over the side window, with its feet
+  const [h0, h1] = o.grab.map(q => new V3(q[0] * s, q[1], q[2])),
+    c = new T.CatmullRomCurve3([h0, h0.clone().add(new V3(-s * 0.03, -0.03, 0.012)), h0.clone().lerp(h1, 0.5).add(new V3(-s * 0.042, -0.042, 0)), h1.clone().add(new V3(-s * 0.03, -0.03, -0.012)), h1]);
+  add(d, new T.TubeGeometry(c, 30, 0.0095, 12), kM.blk);
+  for (const q of [h0, h1]) add(d, Cyl(0.017, 0.02, 0.012, 18), kM.kg, q.x, q.y, q.z);
+  dkHeadset(d, s * o.head[0], o.head[1], o.head[2], s * 1.2);
+  // tablet with the approach chart, on a clamp under the side window
+  if (o.pad) {
+    const t = new T.Group();
+    t.position.set(s * o.pad[0], o.pad[1], o.pad[2]);
+    t.rotation.set(-0.45, -s * 1.0, 0, 'YXZ');
+    t.scale.setScalar(0.8);
+    d.add(t);
+    RS(t, 0.165, 0.228, 0.01, kM.blk, 0, 0, 0, 0, 0, 0, 0.012, 0.003);
+    const m = new T.MeshStandardMaterial({ map: chartT(), emissiveMap: chartT(), emissive: 0xffffff, emissiveIntensity: 0.16, color: 0x8a8f94, roughness: 0.25 }),
+      q = add(t, new T.PlaneGeometry(0.148, 0.208), m, 0, 0, 0.0008);
+    q.userData.keep = 1;
+    for (const e of [-1, 1]) RS(t, 0.03, 0.012, 0.02, kM.kg, 0, e * 0.116, 0.006, 0, 0, 0, 0.004, 0.002);
+    rod(t, [0, -0.02, -0.012], [0, -0.13, -0.05], 0.009, kM.al, 12);
+  }
+  // cup with a lid in its holder
+  if (o.cup) {
+    const [X, Y, Z] = o.cup;
+    add(d, new T.TorusGeometry(0.034, 0.004, 10, 28), kM.kn, s * X, Y - 0.005, Z, Math.PI / 2);
+    add(d, Cyl(0.031, 0.024, 0.092, 26), kM.wht, s * X, Y + 0.02, Z);
+    add(d, Cyl(0.0315, 0.0285, 0.036, 26), PL(0x7a5a3c, 0.9), s * X, Y + 0.022, Z);
+    add(d, Cyl(0.03, 0.033, 0.008, 26), kM.wht, s * X, Y + 0.07, Z);
+  }
+}
+// the wall behind the crew: door with peephole and keypad, breaker panels, folding seat, extinguisher, axe, coats
+function dkBack(d, U0, z, C, lin, lin2, top) {
+  const g = new T.Group();
+  g.position.set(0, 0, z);
+  g.rotation.y = Math.PI;
+  d.add(g);
+  const H = top + 1.27;
+  RS(g, 0.68, H, 0.03, lin2, 0, top - H / 2, 0.016, 0, 0, 0, 0.03, 0.01);
+  RS(g, 0.6, H - 0.07, 0.03, lin, 0, top - H / 2 - 0.02, 0.034, 0, 0, 0, 0.02, 0.008);
+  RS(g, 0.44, 0.3, 0.012, lin2, 0, -0.86, 0.042, 0, 0, 0, 0.02, 0.004);
+  for (let i = 0; i < 11; i++) BX(g, 0.38, 0.008, 0.006, kM.blk, 0, -0.97 + i * 0.022, 0.046);
+  add(g, Cyl(0.012, 0.012, 0.012, 20), kM.al, 0, top - 0.34, 0.04, Math.PI / 2);
+  add(g, Cyl(0.026, 0.026, 0.014, 24), kM.al, 0.24, -0.33, 0.042, Math.PI / 2);
+  RS(g, 0.11, 0.022, 0.02, kM.al, 0.2, -0.33, 0.07, 0, 0, 0, 0.01, 0.004);
+  for (const y of [-0.95, -0.35, 0.22]) add(g, Cyl(0.012, 0.012, 0.09, 14), kM.al, -0.315, y, 0.036);
+  for (const e of [-1, 1]) {
+    const A = Pnl(g, 420, 620, [e * 0.6, 0.02, 0.05], [0, -e * 0.12, 0], C.lin2, { ppm: 1.6 }),
+      r = rng(5 + e);
+    A.sec(0, 0, 420, 620, e < 0 ? '122VU' : '123VU');
+    const ck = memo('cb', () => {
+      const q = Cyl(0.0036, 0.0036, 0.009, 10);
+      q.rotateX(Math.PI / 2);
+      return q;
+    });
+    for (let j = 0; j < 15; j++) {
+      A.line([[24, 40 + j * 36], [396, 40 + j * 36]], '#b9c2c7', 0.5);
+      for (let i = 0; i < 17; i++) {
+        if (r() < 0.1) continue;
+        const a = 30 + i * 22.4,
+          q = 40 + j * 36,
+          [X, Y] = A.L(a, q);
+        A.rr(a - 5, q - 5, 10, 10, '#0c0e10', 5);
+        A.t(['5', '3', '7.5', '10', '15'][(r() * 5) | 0], a, q + 9.5, 4.6);
+        add(A.G, ck, r() < 0.06 ? kM.yel : kM.kn, X, Y, 0.0045).scale.setScalar(1.25);
+      }
+    }
+    A.done();
+    U0.pn.push(A.m);
+  }
+  // folded observer seat, extinguisher, axe, torch, coat hooks
+  add(g, pillow(0.4, 0.34, 0.09), PL(C.s1, 0.6, 'h'), -0.62, -0.62, 0.08);
+  add(g, pillow(0.4, 0.2, 0.08), PL(C.s1, 0.6, 'h'), -0.62, -0.92, 0.075);
+  BX(g, 0.03, 0.62, 0.03, kM.al, -0.39, -0.76, 0.05);
+  BX(g, 0.03, 0.62, 0.03, kM.al, -0.85, -0.76, 0.05);
+  const fx = 0.48;
+  add(g, Cyl(0.055, 0.055, 0.3, 28), kM.red, fx, -0.7, 0.1);
+  add(g, Ball(0.055, 24), kM.red, fx, -0.55, 0.1);
+  add(g, Cyl(0.016, 0.02, 0.06, 16), kM.al, fx, -0.48, 0.1);
+  BX(g, 0.012, 0.012, 0.1, kM.blk, fx, -0.455, 0.12);
+  for (const y of [-0.62, -0.8]) add(g, new T.TorusGeometry(0.057, 0.004, 8, 28), kM.al, fx, y, 0.1, Math.PI / 2);
+  rod(g, [0.72, -0.9, 0.07], [0.72, -0.52, 0.07], 0.012, kM.red, 12);
+  BX(g, 0.13, 0.05, 0.012, kM.al, 0.735, -0.53, 0.07);
+  for (const e of [0, 1]) add(g, new T.TorusGeometry(0.02, 0.005, 8, 16, 4), kM.al, 0.42 + e * 0.1, 0.42, 0.05, 0, 0, 2.6);
+}
+// ---- light inside: it comes through the windows, so it fades towards the floor, under the panels and to the back
+const dkMats = new Map();
+function dkShade(m) {
+  if (m.userData.dk) return m;
+  m.userData.dk = 1;
+  const f = m.onBeforeCompile;
+  m.onBeforeCompile = function (s, r) {
+    f.call(m, s, r);
+    s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vDk;').replace('#include <project_vertex>', '#include <project_vertex>\nvDk=(modelMatrix*vec4(transformed,1.)).xyz;');
+    s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vDk;').replace(
+      '#include <aomap_fragment>',
+      `{vec3 p=vDk;vec3 n=(vec4(normal,0.)*viewMatrix).xyz;
+float a=mix(.34,1.,smoothstep(-1.3,-.15,p.y));
+a*=mix(1.,.36,smoothstep(-.52,-.92,p.z)*smoothstep(-.2,-.34,p.y));
+a*=mix(1.,.6,smoothstep(.15,1.5,p.z));
+a*=mix(.78,1.12,clamp(dot(n,normalize(vec3(0.,.25,-1.)))*.5+.5,0.,1.));
+a*=mix(1.,.8,smoothstep(.3,.62,p.y));
+reflectedLight.indirectDiffuse*=a;reflectedLight.indirectSpecular*=a*mix(.5,1.,a);reflectedLight.directDiffuse*=mix(.75,1.,a);}`
+    );
+  };
+  m.customProgramCacheKey = () => 'dk' + m.type + (m.bumpMap ? 1 : 0) + (m.map ? 1 : 0);
+  return m;
+}
+function dkLight(d, U0) {
+  U0.pn.forEach(dkShade);
+  d.traverse(o => {
+    const m = o.material;
+    if (!o.isMesh || !m.isMeshStandardMaterial || m.transparent || m.userData.dk) return;
+    if (!dkMats.has(m)) dkMats.set(m, dkShade(Object.assign(m.clone(), { userData: { ...m.userData } })));
+    o.material = dkMats.get(m);
+  });
+}
 // ---------- sound ----------
 let gwG,
   hsG,

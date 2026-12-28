@@ -272,11 +272,11 @@ Weather and wind: presets, the wind the aircraft feels, crab, slip and the push 
 
 `KT` `WLV` `WX` `WXK` `WXP` `wxPick` `wxLevel` `wxWant` `wxN` `torAt` `wxWind()` `_wv` `wxEase()` `wxTrim()` `wxReset()` `wxStep()` `RUD` `kbX` `wxFeet()` `wxLat()` `wxRoll` `wxAuto` `wxTouch()` `wxGrip` `wxGround()` `wxRollout()` `wxLift()` `wxTurn()` `wxH` `boltAt()`
 
-## `src/js/cockpit/60-kit.js` (693 lines)
+## `src/js/cockpit/60-kit.js` (646 lines)
 
 Cockpit
 
-`cvT` `mono` `sans` `noiseTex` `wrapN` `grainT` `hideT` `woolT` `PLm` `PL` `crease()` `slab` `RS` `BX` `kM` `kG` `Pnl()` `glassF` `dblM` `dbl` `dkPatch()` `dkWin()` `glassW` `deckScene()` `pilotSeat()`
+`cvT` `mono` `sans` `noiseTex` `wrapN` `grainT` `hideT` `woolT` `PLm` `PL` `crease()` `slab` `RS` `BX` `kM` `kG` `Pnl()` `glassF` `dblM` `dbl` `dkPatch()` `dkWin()` `glassW` `deckScene()`
 
 ## `src/js/cockpit/61-displays.js` (859 lines)
 
@@ -284,13 +284,13 @@ Live glass displays, 1024 px square, drawn the way each maker draws them
 
 `DU` `duT` `duGo` `duData()` `tri` `dPFD()` `dND()` `n1Of` `dEW()` `dSD()`
 
-## `src/js/cockpit/62-jet-deck.js` (1078 lines)
+## `src/js/cockpit/62-jet-deck.js` (1109 lines)
 
 Airbus and Boeing flight decks
 
 `lookS` `SEAT` `seatOf` `dCam` `decks` `chartT_` `chartT` `mcdu()` `N7` `jetDeck()`
 
-## `src/js/cockpit/63-concorde-deck.js` (1247 lines)
+## `src/js/cockpit/63-concorde-deck.js` (1252 lines)
 
 Concorde flight deck: analogue dials with real moving needles, a true attitude ball, and switches you can click
 
@@ -301,6 +301,12 @@ Concorde flight deck: analogue dials with real moving needles, a true attitude b
 The cabin: two and two, small windows, and the famous Mach display on the bulkhead
 
 `cabS` `cabinDeck()` `dkEnv` `dkN` `dkSc` `dkA` `dkB` `deckEnv`
+
+## `src/js/cockpit/65-deck-trim.js` (296 lines)
+
+What surrounds the panels: moulded linings, upholstery, fittings, the wall behind the crew, and soft light
+
+`pillow()` `dkSkin()` `bump1` `slot1` `dkLining()` `pilotSeat()` `dkHeadset()` `dkFittings()` `dkBack()` `dkMats` `dkShade()` `dkLight()`
 
 ## `src/js/audio/70-sound.js` (305 lines)
 

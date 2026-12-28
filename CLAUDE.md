@@ -16,6 +16,7 @@ npm run test:crash     # sea, hill and belly-landing crashes
 npm run shots -- cockpit-a320 menu   # screenshots into tests/out/ (no names = every scene)
 npm run app            # make the Mac app and put it in /Applications (first time, or after changing app/)
 npm run test:app       # the installed Mac app: updates itself, waits during flights, survives bad source
+npm run share          # share/Butter-Landing-3D.zip: the game in one file, to send to people
 npm run map            # refresh docs/CODE_MAP.md after adding or renaming top-level code
 ```
 

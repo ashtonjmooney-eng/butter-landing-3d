@@ -186,20 +186,20 @@ function concDeck() {
     p.add(o);
     U.hit.push({ o, act, tip });
   };
-  // small, deep-set windows as on the real aircraft
+  // two windscreens with one slim post between them, then small side windows as on the real aircraft
   const lo = [
-      [0, -0.235, -1.08],
-      [0.44, -0.225, -1.0],
-      [0.8, -0.165, -0.6],
-      [0.98, -0.115, -0.1],
+      [0, -0.235, -1.1],
+      [0.74, -0.2, -0.72],
+      [0.92, -0.145, -0.28],
+      [0.985, -0.11, 0.08],
       [1.01, -0.07, 0.42],
       [1.03, -0.05, 1.7]
     ],
     hi = [
-      [0, 0.215, -0.86],
-      [0.41, 0.235, -0.8],
-      [0.71, 0.265, -0.45],
-      [0.86, 0.275, -0.02],
+      [0, 0.225, -0.88],
+      [0.66, 0.26, -0.55],
+      [0.81, 0.27, -0.2],
+      [0.87, 0.275, 0.1],
       [0.9, 0.275, 0.42],
       [0.91, 0.275, 1.7]
     ],
@@ -217,25 +217,26 @@ function concDeck() {
         s > 0
           ? dkWin(d, f(lo[i]), f(lo[i + 1]), f(hi[i + 1]), f(hi[i]), mx, a, b, lin2, lin, r)
           : dkWin(d, f(lo[i + 1]), f(lo[i]), f(hi[i]), f(hi[i + 1]), [mx[1], mx[0]], a, b, lin2, lin, r);
-    W(0, [0.035, 0.04], 0.045, 0.045, 0.035);
-    W(1, [0.045, 0.05], 0.045, 0.05, 0.04);
-    W(2, [0.055, 0.06], 0.06, 0.07, 0.05);
-    W(3, [0.1, 0.12], 0.1, 0.09, 0.05);
+    W(0, [0.022, 0.024], 0.04, 0.035, 0.035);
+    W(1, [0.024, 0.026], 0.045, 0.045, 0.04);
+    W(2, [0.026, 0.03], 0.06, 0.07, 0.05);
+    W(3, [0.05, 0.08], 0.1, 0.09, 0.05);
     dkPatch(d, f(lo[4]), f(lo[5]), f(hi[5]), f(hi[4]), 0, lin, 2);
-    for (let i = 0; i < 5; i++) {
-      dkPatch(d, f(hi[i]), f(hi[i + 1]), f(ov[i + 1]), f(ov[i]), 0.02, lin);
-      dkPatch(d, [0.98 * s, -1.3, Math.max(-1.2, lo[i][2])], [1.02 * s, -1.3, Math.max(-1.2, lo[i + 1][2])], f(lo[i + 1]), f(lo[i]), 0, lin2, 2);
-    }
+    dkLining(d, s, { lo, hi, ov }, lin, lin2, [1.0, -1.3, -1.2]);
+    dkFittings(d, U, s, {
+      lin2,
+      vents: [[0.5, 0.4, -0.36], [0.54, 0.45, 0.12]],
+      lamp: [0.64, 0.4, 0.14],
+      grab: [[0.74, 0.292, -0.33], [0.83, 0.297, -0.04]],
+      head: [0.9, -0.08, 0.6],
+      cup: s < 0 ? [0.84, -0.435, 0.46] : null
+    });
     RS(d, 0.26, 1.2, 0.05, PL(C.pan2, 0.6), s * 0.9, -0.47, 0.0, -Math.PI / 2, 0, 0, 0.03);
     BX(d, 0.24, 0.8, 1.18, lin2, s * 0.92, -0.92, 0);
     for (let i = 0; i < 7; i++) BX(d, 0.1, 0.004, 0.008, kM.blk, s * 0.9, -0.469, -0.5 + i * 0.018);
-    add(d, Cyl(0.036, 0.032, 0.05, 20), kM.blk, s * 0.84, -0.445, 0.46);
-    rod(d, [s * 0.44, 0.225, -0.79], [s * 0.72, 0.255, -0.45], 0.008, kM.al, 10);
     // nosewheel steering tiller
     add(d, Cyl(0.052, 0.06, 0.03, 26), kM.kn, s * 0.86, -0.455, -0.3);
     RS(d, 0.022, 0.085, 0.04, kM.kg, s * 0.86, -0.42, -0.3, -Math.PI / 2, 0, 0.4, 0.01, 0.005);
-    add(d, new T.TorusGeometry(0.028, 0.009, 10, 24), lin2, s * 0.52, 0.42, -0.3, Math.PI / 2 - 0.3);
-    add(d, Ball(0.022, 16), kM.blk, s * 0.52, 0.42, -0.3);
     const st = pilotSeat(d, s, s * 0.44, C.s1, C.s2, C.wool);
     st.position.y = -0.735;
     st.scale.setScalar(0.88);
@@ -244,22 +245,25 @@ function concDeck() {
       rod(d, [s * 0.43 + e, -1.13, -0.82], [s * 0.43 + e, -1.25, -0.95], 0.012, kM.grey);
     }
   }
-  BX(d, 2.2, 0.03, 3.2, PL(0x33302c, 0.95, 'w'), 0, -1.24, 0.3);
+  BX(d, 2.2, 0.03, 3.2, PL(0x4d4740, 0.95, 'w'), 0, -1.24, 0.3);
   BX(d, 2, 0.6, 0.03, kM.blk, 0, -1.0, -1.16);
   BX(d, 2.2, 2.2, 0.03, lin2, 0, -0.3, 1.72);
+  BX(d, 0.72, 0.07, 0.02, lin2, 0, 0.432, -0.63); // closes the front edge of the overhead panel
+  dkBack(d, U, 1.7, C, lin, lin2, 0.56);
   BX(d, 1.1, 0.03, 1.7, lin2, 0, 0.645, 1.05);
   RS(d, 0.8, 1.06, 0.03, lin2, 0, 0.507, -0.13, Math.PI / 2 - 0.185, 0, 0, 0.03);
-  RS(d, 0.045, 0.48, 0.03, lin, 0, -0.01, -0.985, 0.46, 0, 0, 0.015);
+  rod(d, [0, lo[0][1], lo[0][2] + 0.004], [0, hi[0][1], hi[0][2] + 0.004], 0.018, lin, 16);
   {
     const s = new T.Shape();
-    s.moveTo(-0.9, 0.42);
-    s.bezierCurveTo(-0.9, 0.74, -0.66, 0.92, -0.45, 0.985);
-    s.lineTo(0, 1.06);
-    s.lineTo(0.45, 0.985);
-    s.bezierCurveTo(0.66, 0.92, 0.9, 0.74, 0.9, 0.42);
+    s.moveTo(-0.88, 0.42);
+    s.bezierCurveTo(-0.87, 0.52, -0.82, 0.63, -0.71, 0.7);
+    s.lineTo(-0.04, 1.045);
+    s.quadraticCurveTo(0, 1.06, 0.04, 1.045);
+    s.lineTo(0.71, 0.7);
+    s.bezierCurveTo(0.82, 0.63, 0.87, 0.52, 0.88, 0.42);
     s.quadraticCurveTo(0.75, 0.5, 0.66, 0.555);
     s.lineTo(-0.66, 0.555);
-    s.quadraticCurveTo(-0.75, 0.5, -0.9, 0.42);
+    s.quadraticCurveTo(-0.75, 0.5, -0.88, 0.42);
     const g = new T.ExtrudeGeometry(s, { depth: 0.024, bevelThickness: 0.012, bevelSize: 0.012, bevelSegments: 4, curveSegments: 16 });
     g.rotateX(-Math.PI / 2);
     add(d, g, shd, 0, -0.262, 0);
@@ -1166,6 +1170,7 @@ function concDeck() {
     (U.yks = U.yks || []).push([y, w]);
   }
   bake(d);
+  dkLight(d, U);
   d.traverse(o => {
     if (!o.isMesh) return;
     const b = o.material.isMeshBasicMaterial || o.material.transparent;

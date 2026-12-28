@@ -156,28 +156,45 @@ function jetDeck(b7, name) {
   const [S, d] = deckScene(),
     U0 = S.userData;
   const C = b7
-    ? { pan: 0x6f6352, lin: 0xa3988a, lin2: 0x7d7365, ov: 0x6a5f4f, sh: 0x26231f, s1: 0x3d3a37, s2: 0x7a7063, wool: 0x8d8579, flr: 0x25221f }
-    : { pan: 0x4e6272, lin: 0x93a5b1, lin2: 0x6d8190, ov: 0x4b5e6d, sh: 0x1c242b, s1: 0x2b4a86, s2: 0x7f919d, wool: 0x9aa6b4, flr: 0x1b2126 };
+    ? { pan: 0x6f6352, lin: 0xa3988a, lin2: 0x7d7365, ov: 0x6a5f4f, sh: 0x26231f, s1: 0x4a4540, s2: 0x8a7f70, wool: 0x9b9184, flr: 0x4a4239 }
+    : { pan: 0x4e6272, lin: 0x93a5b1, lin2: 0x6d8190, ov: 0x4b5e6d, sh: 0x1c242b, s1: 0x33445c, s2: 0x8496a3, wool: 0x8d99a6, flr: 0x3a444d };
   const lin = PL(C.lin, 0.62),
     lin2 = PL(C.lin2, 0.6),
     pan = PL(C.pan, 0.56),
     shd = PL(C.sh, 0.95, 'h'),
     flr = PL(C.flr, 0.95, 'w');
   // glazing plan, starboard: sill and top edge. The panes are the real size, about half a metre tall
-  const lo = [
-      [0, -0.165, -1.28],
-      [0.72, -0.145, -1.05],
-      [1.03, -0.1, -0.5],
-      [1.13, -0.07, 0.04],
-      [1.15, -0.07, 1.5]
-    ],
-    hi = [
-      [0, 0.33, -0.9],
-      [0.61, 0.37, -0.77],
-      [0.87, 0.39, -0.36],
-      [0.96, 0.39, 0.06],
-      [0.98, 0.39, 1.5]
-    ],
+  // Two wide windscreens share one slim post in the middle. The next post is out at the corner, the last one beside the pilot's shoulder.
+  const lo = b7
+      ? [
+          [0, -0.165, -1.27],
+          [1.06, -0.13, -0.7],
+          [1.15, -0.09, -0.06],
+          [1.17, -0.07, 0.44],
+          [1.17, -0.07, 1.5]
+        ]
+      : [
+          [0, -0.165, -1.28],
+          [1.03, -0.13, -0.72],
+          [1.11, -0.085, -0.12],
+          [1.14, -0.07, 0.34],
+          [1.15, -0.07, 1.5]
+        ],
+    hi = b7
+      ? [
+          [0, 0.38, -0.87],
+          [0.92, 0.415, -0.44],
+          [0.98, 0.42, -0.02],
+          [1.0, 0.42, 0.36],
+          [1.01, 0.42, 1.5]
+        ]
+      : [
+          [0, 0.345, -0.9],
+          [0.88, 0.385, -0.48],
+          [0.94, 0.39, -0.08],
+          [0.96, 0.39, 0.28],
+          [0.98, 0.39, 1.5]
+        ],
     ov = [
       [0, 0.47, -0.7],
       [0.35, 0.5, -0.66],
@@ -191,40 +208,44 @@ function jetDeck(b7, name) {
         s > 0
           ? dkWin(d, f(lo[i]), f(lo[i + 1]), f(hi[i + 1]), f(hi[i]), mx, a, b, lin2, lin)
           : dkWin(d, f(lo[i + 1]), f(lo[i]), f(hi[i]), f(hi[i + 1]), [mx[1], mx[0]], a, b, lin2, lin);
-    W(0, [0.045, 0.05], 0.055, 0.05);
-    W(1, [0.05, 0.055], 0.05, 0.05);
-    W(2, [0.055, 0.12], 0.055, 0.055);
+    W(0, [0.024, 0.026], 0.045, 0.03);
+    W(1, [0.026, 0.028], 0.045, 0.03);
+    W(2, [0.028, 0.06], 0.05, 0.035);
     dkPatch(d, f(lo[3]), f(lo[4]), f(hi[4]), f(hi[3]), 0, lin, 2);
-    for (let i = 0; i < 4; i++) {
-      dkPatch(d, f(hi[i]), f(hi[i + 1]), f(ov[i + 1]), f(ov[i]), 0.03, lin);
-      dkPatch(d, [1.12 * s, -1.3, Math.max(-1.3, lo[i][2])], [1.16 * s, -1.3, Math.max(-1.3, lo[i + 1][2])], f(lo[i + 1]), f(lo[i]), 0, lin, 2);
-    }
-    // pillars, grab handles, vents, sun visor on its rail, reading lights, oxygen mask box, coat of small fittings
-    rod(d, [s * 0.64, 0.355, -0.73], [s * 0.89, 0.375, -0.33], 0.008, kM.al, 10);
-    RS(d, 0.3, 0.1, 0.006, M(0x1c2a22, { transparent: true, opacity: 0.86, roughness: 0.25 }), s * 0.44, 0.3, -0.755, -0.62, s * -0.22, 0, 0.02, 0.002);
-    for (const q of [-0.09, 0.09]) BX(d, 0.012, 0.05, 0.012, kM.blk, s * (0.44 + q), 0.352, -0.765);
+    dkLining(d, s, { lo, hi, ov }, lin, lin2, [1.14, -1.3, -1.3]);
+    dkFittings(d, U0, s, {
+      C, lin, lin2, b7,
+      vents: [[0.56, 0.485, -0.42], [0.6, 0.55, 0.1]],
+      lamp: [0.72, 0.5, 0.12],
+      grab: [[0.86, 0.405, -0.4], [0.91, 0.412, -0.12]],
+      head: [1.02, -0.02, 0.52],
+      pad: b7 ? null : [1.02, -0.24, -0.36],
+      cup: s < 0 ? [0.92, -0.462, 0.42] : null
+    });
+    // sun visor: smoked glass in a thin frame, folded up on its rail
+    rod(d, [s * 0.1, hi[0][1] + 0.022, -0.835], [s * 0.8, hi[1][1] + 0.018, -0.505], 0.005, kM.al, 10);
     {
-      const h = add(d, new T.TorusGeometry(0.055, 0.01, 10, 20, Math.PI), kM.blk, s * 0.915, 0.44, -0.22, 0, s * 1.35, 0);
-      h.rotation.z = Math.PI;
+      const v = new T.Group();
+      v.position.set(s * 0.47, hi[0][1] + 0.03, -0.655);
+      v.rotation.set(-1.32, s * -0.44, 0, 'YXZ');
+      d.add(v);
+      const m = RS(v, 0.34, 0.12, 0.004, M(0x26352b, { transparent: true, opacity: 0.55, roughness: 0.12 }), 0, 0, 0, 0, 0, 0, 0.02, 0.001);
+      m.castShadow = false;
+      BX(v, 0.34, 0.008, 0.008, kM.blk, 0, 0.06, 0);
+      for (const q of [-0.1, 0.1]) RS(v, 0.022, 0.03, 0.02, kM.blk, q, 0.062, 0.008, 0, 0, 0, 0.006, 0.002);
     }
-    for (const z of [-0.5, 0.05]) {
-      add(d, new T.TorusGeometry(0.03, 0.009, 10, 24), lin2, s * 0.6, 0.545, z, Math.PI / 2 - 0.3, 0, 0);
-      add(d, Ball(0.024, 16), kM.blk, s * 0.6, 0.545, z);
-    }
-    add(d, Cyl(0.024, 0.018, 0.07, 16), kM.blk, s * 0.56, 0.47, -0.42, 0.6);
-    rod(d, [s * 0.56, 0.52, -0.44], [s * 0.56, 0.6, -0.4], 0.006, kM.al);
     // side console with its ledge, document stowage and mask box
     RS(d, 0.34, 1.32, 0.05, lin2, s * 1.0, -0.5, 0.0, -Math.PI / 2, 0, 0, 0.03);
     BX(d, 0.32, 0.8, 1.3, lin2, s * 1.01, -0.95, 0.0);
     RS(d, 0.17, 0.26, 0.05, PL(C.s2, 0.5), s * 1.02, -0.47, 0.3, -Math.PI / 2, 0, 0, 0.02);
     RS(d, 0.03, 0.05, 0.008, kM.red, s * 1.02, -0.466, 0.24, -Math.PI / 2, 0, 0, 0.006);
     for (let i = 0; i < 8; i++) BX(d, 0.13, 0.004, 0.007, kM.blk, s * 1.02, -0.499, -0.56 + i * 0.016);
-    add(d, Cyl(0.04, 0.036, 0.055, 22), kM.blk, s * 0.94, -0.475, 0.5);
+    
     // side wall: stowage doors, breaker panel, oxygen box and trim lines
-    for (const z of [0.3, 0.8, 1.18]) BX(d, 0.004, 0.5, 0.005, kM.rub, s * 1.062, 0.16, z, 0, 0, s * 0.385);
+    for (const z of [0.95, 1.22]) BX(d, 0.004, 0.5, 0.005, kM.rub, s * 1.062, 0.16, z, 0, 0, s * 0.385);
     BX(d, 0.004, 0.006, 1.2, kM.rub, s * 1.135, -0.08, 0.9);
     {
-      const B = Pnl(d, 360, 330, [s * 1.045, 0.15, 0.55], [0, (-s * Math.PI) / 2, 0], C.lin2, { ppm: 2, bare: 1 });
+      const B = Pnl(d, 360, 330, [s * (b7 ? 1.075 : 1.045), 0.15, b7 ? 0.7 : 0.66], [0, (-s * Math.PI) / 2, 0], C.lin2, { ppm: 2, bare: 1 });
       B.G.rotation.order = 'ZYX';
       B.G.rotation.z = s * 0.385;
       B.sec(0, 0, 360, 330, '121VU   COCKPIT EQUIPMENT');
@@ -238,8 +259,8 @@ function jetDeck(b7, name) {
       U0.pn.push(B.m);
     }
     // window crank
-    add(d, Cyl(0.022, 0.022, 0.02, 18), kM.grey, s * 1.1, -0.16, -0.22, 0, 0, Math.PI / 2);
-    rod(d, [s * 1.085, -0.16, -0.22], [s * 1.075, -0.16, -0.12], 0.008, kM.blk);
+    add(d, Cyl(0.022, 0.022, 0.02, 18), kM.grey, s * 1.085, -0.17, -0.16, 0, 0, Math.PI / 2);
+    rod(d, [s * 1.07, -0.17, -0.16], [s * 1.065, -0.17, -0.07], 0.007, kM.blk);
     pilotSeat(d, s, s * 0.53, C.s1, C.s2, C.wool);
     // folding table with chart, foot rests and pedals
     const tb = new T.Group();
@@ -257,35 +278,44 @@ function jetDeck(b7, name) {
       rod(d, [s * 0.53 + e, -1.18, -0.88], [s * 0.53 + e, -1.3, -1.0], 0.012, kM.grey);
     }
   }
-  RS(d, 0.055, 0.56, 0.03, lin, 0, 0.085, -1.085, 0.655, 0, 0, 0.02);
+  rod(d, [lo[0][0], lo[0][1], lo[0][2] + 0.004], [0, hi[0][1], hi[0][2] + 0.004], 0.02, lin, 16);
   BX(d, 2.4, 0.03, 3, flr, 0, -1.3, 0.2);
   BX(d, 2.2, 0.6, 0.03, kM.blk, 0, -1.05, -1.24);
   BX(d, 2.4, 2.2, 0.03, lin2, 0, -0.3, 1.52);
+  BX(d, 0.86, 0.08, 0.02, lin2, 0, 0.5, -0.685); // closes the front edge of the overhead panel
+  dkBack(d, U0, 1.5, C, lin, lin2, 0.66);
   BX(d, 1.1, 0.03, 1.5, lin2, 0, 0.765, 0.85);
   // standby compass on the centre post
-  RS(d, 0.075, 0.06, 0.05, kM.blk, 0, 0.31, -0.87);
+  RS(d, 0.06, 0.05, 0.045, kM.blk, 0, hi[0][1] + 0.02, -0.845);
   {
     const [x, t] = cvT(256, 128);
     S.userData.cmp = [x, t];
-    const o = add(d, new T.PlaneGeometry(0.058, 0.03), new T.MeshStandardMaterial({ map: t, roughness: 0.4 }), 0, 0.31, -0.8695);
+    const o = add(d, new T.PlaneGeometry(0.048, 0.025), new T.MeshStandardMaterial({ map: t, roughness: 0.4 }), 0, hi[0][1] + 0.02, -0.8445);
   }
   // glareshield: a padded hood with stitched edge
   {
     const s = new T.Shape();
-    s.moveTo(-1.02, 0.5);
-    s.bezierCurveTo(-1.02, 0.9, -0.8, 1.1, -0.62, 1.16);
-    s.lineTo(0, 1.27);
-    s.lineTo(0.62, 1.16);
-    s.bezierCurveTo(0.8, 1.1, 1.02, 0.9, 1.02, 0.5);
+    s.moveTo(-1.0, 0.5);
+    s.bezierCurveTo(-1.02, 0.6, -1.01, 0.67, -0.94, 0.72);
+    s.lineTo(-0.04, 1.215);
+    s.quadraticCurveTo(0, 1.235, 0.04, 1.215);
+    s.lineTo(0.94, 0.72);
+    s.bezierCurveTo(1.01, 0.67, 1.02, 0.6, 1.0, 0.5);
     s.quadraticCurveTo(0.9, 0.535, 0.8, 0.575);
     s.lineTo(0.36, 0.625);
     s.lineTo(-0.36, 0.625);
     s.lineTo(-0.8, 0.575);
-    s.quadraticCurveTo(-0.9, 0.535, -1.02, 0.5);
+    s.quadraticCurveTo(-0.9, 0.535, -1.0, 0.5);
     const g = new T.ExtrudeGeometry(s, { depth: 0.028, bevelThickness: 0.012, bevelSize: 0.012, bevelSegments: 4, curveSegments: 16 });
     g.rotateX(-Math.PI / 2);
     add(d, g, shd, 0, -0.185, 0);
-    rod(d, [-0.36, -0.15, -0.628], [0.36, -0.15, -0.628], 0.0016, PL(0x59636c, 0.9));
+    // stitched seams and the windscreen blower slots
+    const st = PL(b7 ? 0x4a443c : 0x434b53, 0.9);
+    for (const e of [-1, 1]) {
+      rod(d, [0, -0.144, -0.66], [e * 0.36, -0.144, -0.66], 0.0014, st);
+      rod(d, [e * 0.36, -0.144, -0.66], [e * 0.8, -0.144, -0.61], 0.0014, st);
+      for (let i = 0; i < 15; i++) BX(d, 0.03, 0.004, 0.012, kM.rub, e * (0.07 + i * 0.05), -0.1435, -1.15 + i * 0.0275, 0, e * -0.5, 0);
+    }
   }
   // ---- autopilot panel and the panels beside it
   const digs = [];
@@ -371,7 +401,7 @@ function jetDeck(b7, name) {
   {
     const W = 1700,
       H = b7 ? 440 : 450,
-      A = Pnl(d, W, H, [0, -0.53, -0.755], [-0.2, 0, 0], C.pan, { ppm: 2.4 });
+      A = Pnl(d, W, H, [0, -0.565, -0.725], [-0.2, 0, 0], C.pan, { ppm: 2.4 });
     const q = A.x.createLinearGradient(0, 0, 0, 120);
     A.sec(4, 6, W / 2 - 150, H - 12);
     A.sec(W / 2 - 142, 6, 284, H - 12);
@@ -1010,6 +1040,7 @@ function jetDeck(b7, name) {
     U0.pn.push(A.m);
   }
   bake(d);
+  dkLight(d, U0);
   d.traverse(o => {
     if (!o.isMesh) return;
     const b = o.material.isMeshBasicMaterial || o.material.transparent;
