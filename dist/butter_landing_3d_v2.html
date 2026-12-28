@@ -2424,7 +2424,7 @@ kbd {
 </div></div>
 <div class="modal" id="pauseP"><div class="box lg thick"><h2>Paused</h2><label class="row">Aircraft <select data-k="type"></select></label><label class="row">Livery <select data-k="liv"></select></label><label class="row co">Start <select data-k="cst"></select></label><label class="row co">Fuel <select data-k="fuel"></select></label><label class="row so">Runway <select data-k="len"></select></label><label class="row">Time of day <output class="tod"></output><input type="range" data-k="time" min="0" max="24" step=".25"></label><button class="b main" id="resume">Resume</button><button class="b" id="again3">Restart approach</button><button class="b setB">Settings</button><button class="b" id="home1">Main menu</button></div></div>
 <div class="modal" id="settings"><div class="box lg thick"><h2>Settings</h2><div id="tabs" class="sg" role="group" aria-label="Settings sections"><button data-t="g" class="on">Game</button><button data-t="s">Sound</button><button data-t="k">Keys</button></div>
-<div class="tab" data-t="g"><h3>Graphics</h3><label class="row">Quality <select data-k="qual"></select></label><label class="row">Water <select data-k="water"></select></label><label class="row">Field of view <input type="range" data-k="fov" min="35" max="95"></label><h3>Landing</h3><label class="row">Approach length <select data-k="app"></select></label><p class="hint" id="appH"></p><label class="row">Start with landing setup <input type="checkbox" data-k="setup"></label><p class="hint">Flaps full and spoilers on LAND. Turn off to set them yourself.</p><label class="row">Lower the nose manually <input type="checkbox" data-k="manual"></label><label class="row">Camera shake <input type="range" data-k="shake" min="0" max="100"></label><label class="row">Red edges on hard landings <input type="checkbox" data-k="red"></label></div>
+<div class="tab" data-t="g"><h3>Graphics</h3><label class="row">Quality <select data-k="qual"></select></label><label class="row">Water <select data-k="water"></select></label><label class="row">Field of view <input type="range" data-k="fov" min="35" max="95"></label><h3>Assists</h3><label class="row">Straighten the plane on landing <input type="checkbox" data-k="asl"></label><p class="hint">Turns the nose to the runway and levels the wings just before touchdown, then keeps you straight on the ground. You can still steer.</p><h3>Landing</h3><label class="row">Approach length <select data-k="app"></select></label><p class="hint" id="appH"></p><label class="row">Start with landing setup <input type="checkbox" data-k="setup"></label><p class="hint">Flaps full and spoilers on LAND. Turn off to set them yourself.</p><label class="row">Lower the nose manually <input type="checkbox" data-k="manual"></label><label class="row">Camera shake <input type="range" data-k="shake" min="0" max="100"></label><label class="row">Red edges on hard landings <input type="checkbox" data-k="red"></label></div>
 <div class="tab" data-t="s" hidden><label class="row">Sound <input type="checkbox" data-k="snd"></label><label class="row">Volume <input type="range" data-k="vol" min="0" max="100"></label><label class="row">Altitude callouts <input type="checkbox" data-k="call"></label><label class="row">Voice <select data-k="voice"></select></label><button class="b" id="prev">Preview voice</button></div>
 <div class="tab" data-t="k" hidden><p class="hint" id="bindM" aria-live="polite"></p><div id="binds"></div><button class="b" id="bindR">Reset all keys</button></div><button class="b main" id="setX">Done</button></div></div>
 </div>
@@ -15889,6 +15889,7 @@ const cfg = {
   red: true,
   qual: 'medium',
   water: '3d',
+  asl: false,
   manual: true,
   seat: 'm',
   cst: 'rwy',
@@ -17964,10 +17965,17 @@ function wxStep(dt) {
 }
 // Sideways motion in moving air. An aircraft is heavy: when the wind changes it first feels it as slip (g.sl, m/s through the air towards its right),
 // the fin then swings the nose into the wind and the slip dies away while the aircraft starts to drift.
-// g.cb is the crab angle. Nothing straightens it but the pilot's rudder (g.rd), and that is slip again, so the drift builds up slowly.
+// g.cb is the crab angle. Nothing straightens it but the rudder (g.rd): the pilot's, or the assist's when Settings > Assists is on. And that is slip again, so the drift builds up slowly.
 // ap: how much the approach assist flies the crab (0 to 1). Call with g.yaw free of g.cb; it returns the new yaw with it.
 const RUD = 0.23; // about 13 degrees: all the rudder can take out
 let kbX = 0; // the last sideways input came from the keyboard
+// the landing assist (cfg.asl, off by default): how much it works now, 0 above 26 ft to 1 near the ground
+const asAir = () => (cfg.asl && g.phase == 'air' && (!g.free || g.ap > 0.5) && g.vs < 0 ? smooth(26, 9, (g.h + low(g)) * 3.28) : 0),
+  // it takes most of the player's bank out and leans a little into the wind, so the aircraft does not slide sideways
+  asBank = () => {
+    const k = asAir();
+    return k && (+cfg.ctl || g.free) ? k * (clamp((-0.15 * g.x * (g.free ? 0 : 1) - g.dl) / (0.6 * Math.max(30, g.v)), -0.2, 0.2) - (mx - 0.5) * 0.75) : 0;
+  };
 // the pilot's feet, -1 left to 1 right. Rudder keys always; on the landing roll also the arrows and the mouse or finger
 function wxFeet(dt) {
   const roll = g.phase == 'roll' && (!g.free || g.landed),
@@ -17981,7 +17989,16 @@ function wxFeet(dt) {
     r += k('right') - k('left');
     if (!kbX && (+cfg.ctl || g.free || g.cw)) r += Math.sign(m) * Math.max(0, Math.abs(m) - 0.025) * 3;
   }
-  g.rd += (clamp(r, -1, 1) - g.rd) * Math.min(dt * 5, 1);
+  r = clamp(r, -1, 1);
+  if (cfg.asl) {
+    // the assist presses the same rudder, a little further than a foot can; the player's own input goes first
+    const a = asAir(),
+      s = roll
+        ? clamp((g.yaw + g.yr * 0.35 - clamp((g.x * 0.005 + g.lv * 0.05) * smooth(8, 25, g.v), -0.1, 0.1)) * 11, -1.5, 1.5)
+        : a * clamp(Math.asin(clamp(g.wX / Math.max(30, g.v), -0.8, 0.8)) / RUD, -2, 2);
+    r += s * (1 - Math.abs(r));
+  }
+  g.rd += (clamp(r, -2, 2) - g.rd) * Math.min(dt * 5, 1);
 }
 function wxLat(dt, ap, alt) {
   const V = Math.max(30, g.v),
@@ -18005,7 +18022,7 @@ function wxLat(dt, ap, alt) {
     g.cb -= q;
   }
   g.dl = g.wX + g.sl - V * Math.sin(g.cb);
-  if (alt < 260 && g.vs < 0 && ap > 0.5 && !g.wt && Math.abs(g.cb) > 0.055) {
+  if (alt < 260 && g.vs < 0 && ap > 0.5 && !g.wt && !cfg.asl && Math.abs(g.cb) > 0.055) {
     g.wt = 1;
     toast(
       `Nose ${Math.round(Math.abs(g.cb) * 57.3)}° into the wind`,
@@ -18017,9 +18034,9 @@ function wxLat(dt, ap, alt) {
   return yn + g.cb;
 }
 // slip lifts the wing on the windward side, rough air rocks both
-const wxRoll = () => g.wR - (0.35 * g.sl) / Math.max(30, g.v),
+const wxRoll = () => g.wR - (0.35 * g.sl) / Math.max(30, g.v) + asBank(),
   // "Pitch only": the autopilot holds the centreline and lowers a wing into the wind
-  wxAuto = () => clamp((-0.3 * g.x - g.dl) / (0.6 * g.v), -0.17, 0.17);
+  wxAuto = () => clamp((-0.3 * g.x - g.dl) / (0.6 * g.v), -0.17 - 0.05 * asAir(), 0.17 + 0.05 * asAir());
 // wheels on the ground: airspeed becomes ground speed. The nose stays where it points
 function wxTouch(cap) {
   const c = Math.abs(g.cb);
@@ -18047,7 +18064,7 @@ function wxGround(dt, k, S, H) {
   return hand ? t : t * 0.4;
 }
 // the landing roll. The tyres push the aircraft where the nose points, as hard as the grip allows, so a crooked nose runs it off the centreline.
-// Only the rudder and nose wheel (g.rd) turn it back; the wind keeps pushing the tail
+// Only the rudder and nose wheel (g.rd, the pilot's or the assist's) turn it back; the wind keeps pushing the tail
 function wxRollout(dt, k, S, H) {
   const gr = wxGrip(),
     V = Math.max(0.1, g.v),
@@ -18055,7 +18072,7 @@ function wxRollout(dt, k, S, H) {
     c0 = Math.asin(clamp(g.wX / Math.max(30, V), -0.5, 0.5));
   g.yr += (-g.rd * 0.12 * smooth(0, 14, V) + (c0 - g.yaw) * 0.06 * kl - g.yr) * Math.min(dt * 4, 1);
   g.yaw = clamp(g.yaw + g.yr * dt, -0.7, 0.7);
-  if (g.cw && g.wt < 2 && Math.abs(g.yaw) > 0.05 && g.v > 25) {
+  if (g.cw && g.wt < 2 && !cfg.asl && Math.abs(g.yaw) > 0.05 && g.v > 25) {
     g.wt = 2;
     toast('Keep it straight', matchMedia('(pointer:coarse)').matches ? 'Slide your finger sideways, or use Rudder, to steer' : 'Steer with the mouse, the arrow keys or the rudder keys');
   }

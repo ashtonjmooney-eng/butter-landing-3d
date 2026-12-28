@@ -218,7 +218,7 @@ Free flight: one world, any airport to any airport
 
 `freeOn` `trip` `siteG` `siteA` `_K` `_Kq` `_fv` `_fq` `frK` `frA` `wrapA` `gPos` `gYaw` `hdgOf` `applyFrame()` `freeWorld()` `enterFree()` `leaveFree()` `sceneT` `farSea` `deckCl` `highSky()` `siteLod()` `gndL` `isSea` `gndAt` `rough` `setFr()` `pickFr()` `SPD` `vFree` `VR` `TMX` `chaseYaw` `flyAn` `initFree()` `setThrust()` `takeoffStep()` `airFree()` `hitGround()` `freeCam()` `crashYaw` `felled` `knT` `_z0` `_km` `fellAt()` `clearFelled()` `knock()` `needMap()` `showMap()`
 
-## `src/js/sim/51-state.js` (354 lines)
+## `src/js/sim/51-state.js` (355 lines)
 
 Flight, rollout, crash and replay. State is plain numbers so it can be recorded
 
@@ -266,11 +266,11 @@ Cameras
 
 `VIEWS` `camS` `lookQ` `camFor()` `chaseX` `chaseY` `cameraStep()` `mq` `calm`
 
-## `src/js/sim/59-weather.js` (255 lines)
+## `src/js/sim/59-weather.js` (271 lines)
 
 Weather and wind: presets, the wind the aircraft feels, crab, slip and the push on the runway
 
-`KT` `WLV` `WX` `WXK` `WXP` `wxPick` `wxLevel` `wxWant` `wxN` `torAt` `wxWind()` `_wv` `wxEase()` `wxTrim()` `wxReset()` `wxStep()` `RUD` `kbX` `wxFeet()` `wxLat()` `wxRoll` `wxAuto` `wxTouch()` `wxGrip` `wxGround()` `wxRollout()` `wxLift()` `wxTurn()` `wxH` `boltAt()`
+`KT` `WLV` `WX` `WXK` `WXP` `wxPick` `wxLevel` `wxWant` `wxN` `torAt` `wxWind()` `_wv` `wxEase()` `wxTrim()` `wxReset()` `wxStep()` `RUD` `kbX` `asAir` `asBank` `wxFeet()` `wxLat()` `wxRoll` `wxAuto` `wxTouch()` `wxGrip` `wxGround()` `wxRollout()` `wxLift()` `wxTurn()` `wxH` `boltAt()`
 
 ## `src/js/cockpit/60-kit.js` (646 lines)
 

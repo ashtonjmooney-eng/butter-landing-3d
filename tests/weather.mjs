@@ -28,6 +28,32 @@ await open(async T => {
   }
   const lazy = await T.ev(() => { window.noFeet = 1; cfg.ctl = '0'; cfg.wx = 'clear'; wxLevel(2); landJet(); window.noFeet = 0; return { yaw: g.yaw * 57.3, x: g.x }; });
   check(Math.abs(lazy.yaw) > 5 && Math.abs(lazy.x) > 12, `without rudder the nose stays crooked: ${lazy.yaw.toFixed(1)} degrees, ${lazy.x.toFixed(0)} m off the centreline`);
+  // Settings > Assists: nobody touches the rudder, and the aircraft straightens itself before and after touchdown
+  const as = await T.ev(() => {
+    const o = wxTouch,
+      out = [];
+    let c = 0,
+      x = 0;
+    wxTouch = q => ((c = g.cb * 57.3), (x = g.x), o(q));
+    window.noFeet = 1;
+    window.pilot = () => { if (cfg.ctl == '1' && g.phase == 'air') mx = clamp(0.5 + (-0.06 * g.x - g.dl) / (0.6 * g.v) / 0.8, 0.2, 0.8); else mx = 0.5; };
+    cfg.asl = true;
+    cfg.wx = 'clear';
+    for (const [ctl, l] of [['0', 0], ['0', 2], ['0', 4], ['1', 2], ['1', 4]]) {
+      cfg.ctl = ctl;
+      wxLevel(l);
+      const r = landJet();
+      out.push({ ctl, l, c, yaw: g.yaw * 57.3, x0: x, x: g.x, fpm: r.fpm, r: r.r, n: r.notes.join() });
+    }
+    wxTouch = o;
+    window.noFeet = 0;
+    window.pilot = null;
+    cfg.asl = false;
+    cfg.ctl = '0';
+    return out;
+  });
+  for (const a of as)
+    check(Math.abs(a.c) < 5 && Math.abs(a.yaw) < 3 && Math.abs(a.x) < 15 && a.r <= 2 && (a.l || a.fpm == 202), `assist, controls ${a.ctl}, crosswind ${a.l}: nose ${a.c.toFixed(1)} degrees at touchdown, ${a.yaw.toFixed(1)} at the end, ${a.x0.toFixed(0)} m off at touchdown, ${a.x.toFixed(0)} m at the end, ${a.fpm} fpm, rating ${a.r} ${a.n}`);
   const crab = await T.ev(() => [0, 1, 2, 3, 4].map(l => { cfg.wx = 'clear'; wxLevel(l); reset(); ready = true; for (let i = 0; i < 180; i++) step(1 / 60); return Math.abs(g.yaw * 57.3); }));
   check(crab.every((c, i) => !i || c > crab[i - 1] + 2), `crab angle for the five presets: ${crab.map(c => c.toFixed(1)).join(', ')} degrees`);
   const rep = await T.ev(() => { wxPick('snow'); landJet(); wxPick('clear'); startReplay(); for (let i = 0; i < 4; i++) tick(0.03, performance.now()); const a = [mode, snowM.visible]; stopReplay(); return a.join(); });

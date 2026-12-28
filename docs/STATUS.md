@@ -14,7 +14,7 @@
 10. A public website on GitHub Pages that updates on every push to `main`.
 11. A Liquid Glass wheel on Tab: eight kinds of weather with their own crosswind presets, wind speed, direction and gusts, time of day and camera. Realistic crosswind physics.
     The cockpits have two wide windscreens with one slim centre post, moulded linings, upholstered seats, a rear wall with a door, and light that fades towards the floor.
-12. No automatic straightening in a crosswind, neither before nor after touchdown: the pilot does it with the rudder.
+12. No automatic straightening in a crosswind, neither before nor after touchdown: the pilot does it with the rudder. Settings > Assists can do it for the player (off by default).
 13. 3D water: a simulated sea with real moving waves whose length, height and speed follow the wind; foam on breaking crests, surf, rain rings, reflections, and boats that ride the waves. Settings > Water switches back to OG Water, the first look, which the owner wants kept as it was. Mirrors on wet runways; contact shadows.
 14. More detailed maps: woods, rock and meadows on the hills, new trees, eight kinds of building walls with real depth and shop fronts, concrete slabs, tyre marks and joints at the airports.
 15. Los Angeles (LAX), a fifth airport from a photo and the real layout: four runways, nine terminals, the Theme Building, the tower, the city around it, the beach, downtown and the hills. Some places (downtown, the hills) stand closer than in reality so they can be seen.

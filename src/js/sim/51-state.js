@@ -43,6 +43,7 @@ const cfg = {
   red: true,
   qual: 'medium',
   water: '3d',
+  asl: false,
   manual: true,
   seat: 'm',
   cst: 'rwy',

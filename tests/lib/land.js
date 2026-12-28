@@ -2,6 +2,7 @@
 // The jets: hold the glide path with a stick solved from the flight model, then ease to the target sink rate below 34 ft.
 // the pilot's feet: rudder in the last 16 ft to straighten the nose, then steering on the runway. No wind, no rudder
 window.feet = () => {
+  if (window.pilot) pilot(); // a test can steer sideways too
   const a = (g.h + low(g, 'm')) * 3.2808,
     air = g.phase == 'air';
   let r = 0;
