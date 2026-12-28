@@ -90,7 +90,7 @@ addEventListener('resize', () => {
 });
 const fixLen = () =>
   document.querySelectorAll('[data-k=len]').forEach(e => {
-    const fx = cfg.map == 'island' || cfg.map == 'bay';
+    const fx = ownLand(cfg.map);
     e.disabled = fx;
     e.closest('label').classList.toggle('dim', fx);
     e.title = fx ? `This airport's runway is ${SITES[cfg.map].len} m` : '';
@@ -122,7 +122,7 @@ async function flyFree() {
 $('next').onclick = () => {
   const at = frK(g.fr);
   trip.from = at;
-  if (trip.to == at) trip.to = SKEY[(SKEY.indexOf(at) + 1) % 4];
+  if (trip.to == at) trip.to = SKEY[(SKEY.indexOf(at) + 1) % SKEY.length];
   saveTrip();
   trail = [];
   $('rwrap').classList.remove('on');

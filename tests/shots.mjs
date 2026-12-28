@@ -8,7 +8,7 @@ const SCENES = {
   'menu': { js: "setMode('sim');demo.st=3" },
   'menu-free': { js: "setMode('free');demo.st=3" },
   'cockpit-a330': deck(0), 'cockpit-777': deck(1), 'cockpit-a320': deck(2), 'cockpit-concorde': deck(3),
-  'map-city': chase('city'), 'map-valley': chase('valley'), 'map-island': chase('island'), 'map-bay': chase('bay'),
+  'map-city': chase('city'), 'map-valley': chase('valley'), 'map-island': chase('island'), 'map-bay': chase('bay'), 'map-lax': chase('lax'),
   'weather-storm': { mode: 'sim', type: 2, map: 'city', js: "wxPick('storm');setView('Chase');reset();for(let i=0;i<300;i++)step(1/60)" },
   'weather-snow': { mode: 'sim', type: 2, map: 'city', js: "wxPick('snow');setView('Chase');reset();for(let i=0;i<300;i++)step(1/60)" },
   'wheel': { mode: 'sim', type: 2, map: 'city', js: "wxPick('rain');reset();ready=true;step(1/60);wheelShow(1);whOpen('wind')" },

@@ -3,7 +3,7 @@ import { open, check, TRIP_BOT } from './lib/harness.mjs';
 await open(async T => {
   await T.ev(TRIP_BOT);
   await T.start('free', 2);
-  const legs = [['city', 'bay'], ['bay', 'island'], ['island', 'valley'], ['valley', 'city']];
+  const legs = [['city', 'bay'], ['bay', 'island'], ['island', 'valley'], ['valley', 'city'], ['city', 'lax'], ['lax', 'bay']];
   const only = process.argv[2]; // node tests/trips.mjs 0  flies only the first leg
   for (const [i, [a, b]] of legs.entries()) {
     if (only && +only != i) continue;

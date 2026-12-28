@@ -224,17 +224,33 @@ const cone = (r, h, n) => {
   return g;
 };
 // cars
+// a real car shape from the side: bonnet, screen, roof, boot. The body takes the paint colour, glass and tyres stay dark
 const carG = (() => {
   const g = new T.Group(),
-    w = M(0xffffff, { roughness: 0.35, metalness: 0.2 });
-  add(g, Box(1.9, 0.75, 4.4), w, 0, 0.75);
-  add(g, Box(1.7, 0.6, 2.2), M(0x1b2430, { roughness: 0.35, metalness: 0.2 }), 0, 1.4, 0.2);
-  for (const a of [-0.9, 0.9])
-    for (const b of [-1.4, 1.4]) add(g, Cyl(0.36, 0.36, 0.25, 8), M(0x111111, { roughness: 0.35, metalness: 0.2 }), a, 0.36, b, 0, 0, Math.PI / 2);
+    w = M(0xffffff, { roughness: 0.35, metalness: 0.2 }),
+    k = M(0x10151b, { roughness: 0.35, metalness: 0.2 }),
+    side = (pts, wd) => {
+      const s = new T.Shape();
+      pts.forEach((q, i) => s[i ? 'lineTo' : 'moveTo'](q[0], q[1]));
+      const e = new T.ExtrudeGeometry(s, { depth: wd, bevelEnabled: false });
+      return e.translate(0, 0, -wd / 2).rotateY(-Math.PI / 2);
+    };
+  add(g, side([[-2.25, 0.35], [-2.3, 0.8], [-1.75, 0.95], [1.2, 0.98], [2.1, 0.82], [2.25, 0.6], [2.2, 0.35]], 1.8), w);
+  add(g, side([[-1.75, 0.94], [-1.15, 1.42], [0.35, 1.44], [1.2, 0.96]], 1.56), k);
+  add(g, side([[-1.12, 1.41], [-1, 1.49], [0.2, 1.5], [0.36, 1.43]], 1.46), w);
+  for (const a of [-0.82, 0.82]) for (const b of [-1.4, 1.4]) add(g, Cyl(0.33, 0.33, 0.22, 8), k, a, 0.33, b, 0, 0, Math.PI / 2);
   bake(g);
   return g.children[0];
 })();
-const carCols = [0xd8dde2, 0x23272c, 0xa92a25, 0x2a5b96, 0x8c939b, 0xe8c23a, 0xffffff, 0x3b5d44];
+// parked cars, thousands of them: body and cabin only
+const carFar = (() => {
+  const g = new T.Group();
+  add(g, Box(1.8, 0.66, 4.4), M(0xffffff, { roughness: 0.35, metalness: 0.2 }), 0, 0.64);
+  add(g, Box(1.55, 0.5, 2.1), M(0x10151b, { roughness: 0.35, metalness: 0.2 }), 0, 1.2, 0.2);
+  bake(g);
+  return g.children[0];
+})();
+const carCols = [0xe4e6e8, 0x1c1f23, 0x8c939b, 0xf4f4f2, 0x2b2e33, 0xaeb4b9, 0x5a6067, 0xa92a25, 0x2a4b76, 0xd8d3c6, 0x3b4a44];
 class Traffic {
   constructor(p, segs, n, r) {
     this.s = segs.filter(s => Math.hypot(s[2] - s[0], s[3] - s[1]) > 60);

@@ -154,6 +154,7 @@ let deckSc = null,
 function draw() {
   resize();
   rn.info.reset();
+  seaFollow();
   drawMirror();
   rn.setRenderTarget(rt);
   rn.clear();

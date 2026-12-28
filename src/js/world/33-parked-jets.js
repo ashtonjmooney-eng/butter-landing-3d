@@ -29,7 +29,29 @@ const parkPaint = new T.MeshPhysicalMaterial({
   bumpScale: 1.2
 });
 const parkStill = { x: 0, h: 0, d: 0, p: 0, yaw: 0, roll: 0, t: 0.3, tl: 0, ext: 0, next: 0, rev: 0, sp: 0, spin: 0.4, crashed: 0 };
-function parkMerge(kind, min) {
+// far copy: corners closer together than k metres become one, triangles that vanish are dropped
+function coarse(b, k) {
+  const at = new Map(),
+    to = [],
+    seen = new Set(),
+    out = [];
+  for (let i = 0; i < b.p.length; i += 3) {
+    const n = Math.abs(b.n[i]) > 0.6 ? (b.n[i] > 0 ? 1 : 2) : b.n[i + 1] > 0 ? 3 : 4,
+      q = Math.round(b.p[i] / k) + ',' + Math.round(b.p[i + 1] / k) + ',' + Math.round(b.p[i + 2] / k) + ',' + n;
+    if (!at.has(q)) at.set(q, i / 3);
+    to.push(at.get(q));
+  }
+  for (let i = 0; i < b.i.length; i += 3) {
+    const [x, y, z] = [to[b.i[i]], to[b.i[i + 1]], to[b.i[i + 2]]];
+    if (x == y || y == z || z == x) continue;
+    const key = [x, y, z].sort((a, c) => a - c).join();
+    if (seen.has(key)) continue;
+    seen.add(key);
+    out.push(x, y, z);
+  }
+  b.i = out;
+}
+function parkMerge(kind, min, cut = 0) {
   LODMIN = min;
   const P = clean(() => buildPlane(kind[0], kind[1], 1));
   LODMIN = 0;
@@ -80,13 +102,15 @@ function parkMerge(kind, min) {
   go(P.root);
   const out = [];
   for (const [mat, b] of bins) {
+    if (cut) coarse(b, cut);
+    if (!b.i.length) continue;
     const g = new T.BufferGeometry();
     g.setAttribute('position', new T.Float32BufferAttribute(b.p, 3));
     g.setAttribute('normal', new T.Float32BufferAttribute(b.n, 3));
     g.setAttribute('uv', new T.Float32BufferAttribute(b.u, 2));
     if (mat.vertexColors) g.setAttribute('color', new T.Float32BufferAttribute(b.c, 3));
     g.setIndex(b.i);
-    const m = new T.InstancedMesh(g, mat, 64);
+    const m = new T.InstancedMesh(g, mat, 200);
     m.count = 0;
     m.visible = false;
     m.frustumCulled = false;
@@ -101,7 +125,7 @@ function parkMerge(kind, min) {
 function setParked(list, raw) {
   parkL = list;
   parkKey = '';
-  for (const q of list) if (!parkM[q.k]) parkM[q.k] = [parkMerge(parkKinds[q.k], 0), parkMerge(parkKinds[q.k], 0.3), parkMerge(parkKinds[q.k], 0.9)];
+  for (const q of list) if (!parkM[q.k]) parkM[q.k] = [parkMerge(parkKinds[q.k], 0), parkMerge(parkKinds[q.k], 0.3), parkMerge(parkKinds[q.k], 0.9), parkMerge(parkKinds[q.k], 0.9, 0.55)];
   if (!raw) for (const q of list) q.m = new T.Matrix4().makeRotationY(q.ry).setPosition(q.x, 0, q.z);
 }
 const parkF = new T.Frustum(),
@@ -115,13 +139,13 @@ function parkStep() {
   for (const q of parkL) {
     parkS.center.set(q.x + world.position.x, 8 + (q.y || 0), q.z + d);
     const r = parkS.center.distanceTo(cam.position) * (cam.fov / 60);
-    q.l = !parkF.intersectsSphere(parkS) || r > 5200 ? 3 : r < near ? 0 : r < (qual == 'high' ? 1500 : 850) ? 1 : 2;
+    q.l = !parkF.intersectsSphere(parkS) || r > 5200 ? 4 : r < near ? 0 : r < (qual == 'high' ? 1200 : 700) ? 1 : r < (qual == 'high' ? 2200 : 1100) ? 2 : 3;
     key += q.l;
   }
   if (key === parkKey) return;
   parkKey = key;
   for (const k in parkM)
-    for (const l of [0, 1, 2]) {
+    for (const l of [0, 1, 2, 3]) {
       const a = parkL.filter(q => q.k == k && q.l == l);
       for (const m of parkM[k][l]) {
         a.forEach((q, i) => m.setMatrixAt(i, q.m));

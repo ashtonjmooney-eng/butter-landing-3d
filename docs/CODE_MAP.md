@@ -30,7 +30,7 @@ Sky
 
 `skyMat` `dome` `envSc` `envDome` `envGround` `ENVP` `envBand` `envKey` `envPlace()` `pm` `envRT` `envHr`
 
-## `src/js/core/05-post.js` (250 lines)
+## `src/js/core/05-post.js` (251 lines)
 
 Post
 
@@ -42,7 +42,7 @@ Time of day
 
 `day` `dusk` `night` `sunDir` `nightCbs` `curHr` `setTime()` `envBake()`
 
-## `src/js/core/07-reflections.js` (94 lines)
+## `src/js/core/07-reflections.js` (95 lines)
 
 Mirror: the scenery is drawn once more, upside down, for water and wet ground
 
@@ -100,17 +100,17 @@ Sound: four jets with their own spool, the crackle of the jet blast, reheat thun
 
 `cSnd` `concSnd()` `boom()`
 
-## `src/js/world/29-water.js` (265 lines)
+## `src/js/world/29-water.js` (478 lines)
 
-Water: a real sea state from the wind, a mirror of the scenery, foam, shallows and rain rings
+Water: a simulated sea. Three sets of 48 waves, each as long, as high and as fast as the wind makes it
 
-`waveT` `sh` `foamT` `WU` `WATER_FS` `mkWater` `waterMat` `waterL` `waterD` `shoreMaps` `shoreMap()` `SHORE` `_wm` `waterStep()`
+`SEAW` `SEAL` `SEAB` `SEAN` `seaSets` `seaCam` `seaU` `seaPass` `seaD` `seaS` `seaKey` `seaWind()` `seaDraw()` `foamT` `WU` `SHD` `WATER_VS` `WATER_FS` `mkWater` `waterMat` `waterL` `waterD` `ogWater` `isOg` `floU` `floM` `afloat()` `shoreMaps` `shoreMap()` `SHORE` `_wm` `seaGeo` `flatGeo` `seaNet()` `seaFollow()` `waterStep()`
 
-## `src/js/world/30-materials.js` (281 lines)
+## `src/js/world/30-materials.js` (297 lines)
 
 World: x across, z = -distance flown. Runway threshold z=-1500
 
-`TH` `noiseN` `fbmN` `ridge` `maxH` `grassT` `mulU` `NOI` `wpos` `walls()` `capG` `rectR` `ngon` `roofM` `roofL` `conc` `wallW` `greyM` `redM` `yelM` `leafs` `bark` `cone` `carG` `carCols`
+`TH` `noiseN` `fbmN` `ridge` `maxH` `grassT` `mulU` `NOI` `wpos` `walls()` `capG` `rectR` `ngon` `roofM` `roofL` `conc` `wallW` `greyM` `redM` `yelM` `leafs` `bark` `cone` `carG` `carFar` `carCols`
 
 ## `src/js/world/31-terrain.js` (99 lines)
 
@@ -124,11 +124,11 @@ Airport (rebuilt when the runway length changes)
 
 `PAVE` `rwMat` `twMat` `pave()` `simMap` `airport` `papi` `PA` `textM`
 
-## `src/js/world/33-parked-jets.js` (133 lines)
+## `src/js/world/33-parked-jets.js` (157 lines)
 
 Parked airliners: the same models the player flies, merged and instanced, with a lighter copy for the far gates
 
-`HV` `parkKinds` `parkG` `parkM` `parkL` `parkKey` `parkPaint` `parkStill` `parkMerge()` `setParked()` `parkF` `parkS` `parkPM` `parkStep()`
+`HV` `parkKinds` `parkG` `parkM` `parkL` `parkKey` `parkPaint` `parkStill` `coarse()` `parkMerge()` `setParked()` `parkF` `parkS` `parkPM` `parkStep()`
 
 ## `src/js/world/34-make-airport.js` (233 lines)
 
@@ -140,13 +140,13 @@ Polygon tools for the road generator
 
 `area` `cen` `clipP` `insetP` `obb` `inP` `streets()` `lots()`
 
-## `src/js/world/36-landmarks.js` (1011 lines)
+## `src/js/world/36-landmarks.js` (1012 lines)
 
 Landmarks
 
 `anims` `LM`
 
-## `src/js/world/37-harbour-city.js` (633 lines)
+## `src/js/world/37-harbour-city.js` (636 lines)
 
 Harbour City
 
@@ -164,11 +164,11 @@ Countryside under the long approach: farms, villages, a highway, a river and woo
 
 `APP` `farM` `buildFar()` `showFar()` `maps`
 
-## `src/js/world/40-sites-and-coasts.js` (352 lines)
+## `src/js/world/40-sites-and-coasts.js` (376 lines)
 
-The wider world: four airports on their own land, with sea between them
+The wider world: five airports on their own land, with sea between them
 
-`SEA` `SITES` `SKEY` `sLen` `noB` `isl` `islandH` `box2` `bayD` `bayStrip` `bayH` `coast` `cityF` `valleyF` `siteH` `plate()` `lines` `coastCol` `ocean` `roadMats` `drape()` `gableG` `hipG` `winLit` `whiteM` `newHouses` `house()` `placeHouses()`
+`SEA` `SITES` `SKEY` `sLen` `ownLand` `seaL` `noB` `isl` `islandH` `box2` `bayD` `bayStrip` `bayH` `coast` `cityF` `valleyF` `laxE` `laxH` `siteH` `plate()` `lines` `coastCol` `ocean` `roadMats` `drape()` `gableG` `hipG` `winLit` `whiteM` `newHouses` `house()` `placeHouses()`
 
 ## `src/js/world/41-santa-vela-island.js` (413 lines)
 
@@ -176,7 +176,7 @@ Santa Vela: the cliffside island
 
 `buildIsland()` `cone4` `G2h`
 
-## `src/js/world/42-southern-bay.js` (293 lines)
+## `src/js/world/42-southern-bay.js` (299 lines)
 
 Southern Bay: twin runways reaching into the harbour
 
@@ -206,13 +206,19 @@ Building walls: eight kinds of facade, 8 by 8 windows each, with depth, glass th
 
 `facade` `FAC` `shopM` `shops()`
 
+## `src/js/world/47-lax.js` (844 lines)
+
+Los Angeles: four runways between the city and the ocean, laid out like the real airport
+
+`LAZ` `laxCol` `LATILE` `laTile()` `LAFREE` `buildLax()` `laxRunways()`
+
 ## `src/js/sim/50-free-flight.js` (726 lines)
 
 Free flight: one world, any airport to any airport
 
 `freeOn` `trip` `siteG` `siteA` `_K` `_Kq` `_fv` `_fq` `frK` `frA` `wrapA` `gPos` `gYaw` `hdgOf` `applyFrame()` `freeWorld()` `enterFree()` `leaveFree()` `sceneT` `farSea` `deckCl` `highSky()` `siteLod()` `gndL` `isSea` `gndAt` `rough` `setFr()` `pickFr()` `SPD` `vFree` `VR` `TMX` `chaseYaw` `flyAn` `initFree()` `setThrust()` `takeoffStep()` `airFree()` `hitGround()` `freeCam()` `crashYaw` `felled` `knT` `_z0` `_km` `fellAt()` `clearFelled()` `knock()` `needMap()` `showMap()`
 
-## `src/js/sim/51-state.js` (353 lines)
+## `src/js/sim/51-state.js` (354 lines)
 
 Flight, rollout, crash and replay. State is plain numbers so it can be recorded
 
@@ -302,7 +308,7 @@ Sound
 
 `gwG` `hsG` `scG` `sdG` `au` `vol` `eng` `lp` `whine` `wg` `bus` `noiseB` `rg` `rf` `bg_` `duck` `lastSay` `VC` `CLIPS` `VOICES` `audio()` `shot()` `beep` `say()` `onEvent()` `sound()`
 
-## `src/js/ui/80-interface.js` (533 lines)
+## `src/js/ui/80-interface.js` (537 lines)
 
 Interface
 
@@ -326,7 +332,7 @@ The key list in settings
 
 `bindW` `bindUI` `saveBind` `bindMsg` `appHint`
 
-## `src/js/ui/84-world-map.js` (341 lines)
+## `src/js/ui/84-world-map.js` (346 lines)
 
 World map: used by the menu, the corner map and the large map. North (heading 360) is +x, east is +z
 

@@ -10,7 +10,7 @@ npm run watch          # rebuild on save; then refresh the browser
 npm install && npx playwright install chromium   # once, only for the tests
 npm test               # build + smoke test: 4 aircraft land, 7 cameras, replay (about 1 min)
 npm run test:concorde  # takeoff, climb to Mach 2, sonic boom, engines, cockpit clicks
-npm run test:trips     # slow: a robot pilot flies 4 complete free flights
+npm run test:trips     # slow: a robot pilot flies 6 complete free flights
 npm run test:weather   # the Tab wheel, every weather, crosswind landings, replay
 npm run test:crash     # sea, hill and belly-landing crashes
 npm run shots -- cockpit-a320 menu   # screenshots into tests/out/ (no names = every scene)

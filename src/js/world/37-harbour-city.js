@@ -271,6 +271,7 @@ function roadPaint(C, segs, L) {
   }
 }
 function mkBoats(C) {
+  const fleet = []; // boats at sea ride on the waves; the ones on the river lie still
   const boat = (x, z, ry, s, c, y0 = 0) => {
     const g = new T.Group();
     g.position.set(x, y0 + 0.2, z);
@@ -288,6 +289,7 @@ function mkBoats(C) {
     add(g, new T.ExtrudeGeometry(h, { depth: 1.2, bevelEnabled: false }), M(0xf4f5f6, { roughness: 0.35 }), 0, 1.2, 0, Math.PI / 2);
     add(g, Box(1.9, 1, 2.6), M(c), 0, 1.6, 0.6);
     add(g, Box(1.95, 0.5, 1.2), glassM, 0, 1.8, -0.4);
+    if (y0) fleet.push([g, 7 * s]);
   };
   const sail = (x, z, ry, c, y0 = 0) => {
     const g = new T.Group();
@@ -318,8 +320,9 @@ function mkBoats(C) {
     const e2 = new T.ExtrudeGeometry(s2, { depth: 0.08, bevelEnabled: false });
     e2.rotateY(-Math.PI / 2);
     add(g, e2, wallW, 0, 1.8, -0.2);
+    if (y0) fleet.push([g, 9]);
   };
-  return { boat, sail };
+  return { boat, sail, fleet };
 }
 function buildCity() {
   const C = new T.Group(),

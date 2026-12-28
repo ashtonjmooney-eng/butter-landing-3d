@@ -79,6 +79,10 @@ const SEL = {
     ['medium', 'Medium'],
     ['high', 'High']
   ],
+  water: [
+    ['3d', '3D Water'],
+    ['og', 'OG Water']
+  ],
   voice: Object.entries(VOICES).map(([k, v]) => [k, v.n]),
   view: VIEWS.map(v => [v, v]),
   cst: [

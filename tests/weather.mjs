@@ -32,6 +32,15 @@ await open(async T => {
   check(crab.every((c, i) => !i || c > crab[i - 1] + 2), `crab angle for the five presets: ${crab.map(c => c.toFixed(1)).join(', ')} degrees`);
   const rep = await T.ev(() => { wxPick('snow'); landJet(); wxPick('clear'); startReplay(); for (let i = 0; i < 4; i++) tick(0.03, performance.now()); const a = [mode, snowM.visible]; stopReplay(); return a.join(); });
   check(rep == 'replay,true', 'replay shows the weather that was flown');
+  // the sea: higher in more wind, really lifted, and the setting brings the first water back
+  const sea = await T.ev(() => {
+    const hs = [0, 2, 4].map(l => { cfg.wx = 'clear'; wxLevel(l); reset(); ready = true; for (let i = 0; i < 60; i++) step(1 / 60); tick(0.01, performance.now()); return WU.hs.value; }),
+      e = document.querySelector('[data-k="water"]'),
+      pick = v => { e.value = v; e.dispatchEvent(new Event('input')); tick(0.01, performance.now()); return ocean.material == (v == 'og' ? waterD.userData.og : waterD) && ocean.geometry == (v == 'og' ? flatGeo : seaGeo) && wets.every(o => (o.material.userData.wet ? '3d' : 'og') == v) && !!mirSee() == (v != 'og'); };
+    return { hs, og: pick('og'), d3: pick('3d') };
+  });
+  check(sea.hs[0] < sea.hs[1] && sea.hs[1] < sea.hs[2], `wave height grows with the wind: ${sea.hs.map(h => h.toFixed(1)).join(', ')} m`);
+  check(sea.og && sea.d3, 'Settings > Water switches to OG Water and back');
   await T.ev(() => { cfg.type = '3'; applyCfg('type'); loadPlane(); wxPick('rain'); });
   const c = await T.ev(() => ({ ...landConc(), x: Math.round(g.x) }));
   check(c.r <= 4, `Concorde in rain, 18 kt crosswind: ${say(c)}`);

@@ -186,7 +186,7 @@ function buildBay() {
     }
   instChunks(C, Box(1, 1, 1), new T.MeshStandardMaterial({ color: 0xffffff, roughness: 0.6 }), box, 1500, false);
   // ships at anchor, sails, ferries
-  const { boat, sail } = mkBoats(C);
+  const { boat, sail, fleet } = mkBoats(C);
   for (let i = 0; i < 46; i++) {
     const x = -2600 + r() * 5400,
       z = 1400 - r() * 4300;
@@ -224,7 +224,9 @@ function buildBay() {
         const n = 1 + ((r() * 4) | 0);
         for (let k = 0; k < n; k++) add(g, Box(7.4, 2.6, 12), M(cc[(r() * 8) | 0]), (j - 1) * 7.8, 11.4 + k * 2.7, -52 + i * 12.6);
       }
+    fleet.push([g, 180]);
   }
+  afloat(C, fleet);
   // trees: parks, headlands, airport edge
   for (let i = 0, n = 0; i < 9000 && n < (qual == 'low' ? 900 : 2100); i++) {
     const x = (r() - 0.5) * 12000,
@@ -273,9 +275,9 @@ function coastPlate(k) {
   forest(p, A, B, 900, false);
   return p;
 }
-const buildMap = { city: () => buildCity(), valley: () => buildValley(), island: () => buildIsland(), bay: () => buildBay() };
+const buildMap = { city: () => buildCity(), valley: () => buildValley(), island: () => buildIsland(), bay: () => buildBay(), lax: () => buildLax() };
 // airports: the shared kit, with options per place
-const apOpt = { city: {}, valley: {}, island: { bare: 1, notw: 1, noal: 1 }, bay: { in: 1560, sea: 1 } };
+const apOpt = { city: {}, valley: {}, island: { bare: 1, notw: 1, noal: 1 }, bay: { in: 1560, sea: 1 }, lax: { bare: 1, notw: 1 } };
 function siteAirport(k, L) {
   const s = SITES[k],
     A = makeAirport(L, { ...apOpt[k], rw: s.rw });
@@ -287,6 +289,10 @@ function siteAirport(k, L) {
     g.add(b);
     A.userData.papiX = b.userData.papi;
     drect(g, 300, -3000, 520, 26, 0, -59, 0, twMat);
+  }
+  if (k == 'lax') {
+    laxRunways(A);
+    A.userData.park = maps.lax.userData.park.slice();
   }
   if (k == 'island') A.userData.park = (maps.island.userData.park || []).slice();
   return A;

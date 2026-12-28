@@ -5,13 +5,17 @@
 }
 #maps {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
   gap: 12px;
   min-width: 0;
 }
 #maps .map {
+  grid-column: span 2;
   border-radius: 26px;
   padding: 8px;
+}
+#maps .map:nth-child(n + 4) {
+  grid-column: span 3;
 }
 #maps .ph {
   min-height: clamp(74px, 13.5vh, 150px);
@@ -288,6 +292,17 @@
     height: 30px;
     right: 8px;
     top: 8px;
+  }
+  #maps .map,
+  #maps .map:nth-child(4) {
+    grid-column: span 3;
+  }
+  #maps .map:nth-child(5) {
+    grid-column: span 6;
+  }
+  #maps .map:nth-child(5) .ph {
+    flex: none;
+    height: 104px;
   }
   #maps .ph {
     min-height: 84px;

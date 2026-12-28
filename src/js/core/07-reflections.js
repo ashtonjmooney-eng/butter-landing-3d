@@ -27,6 +27,7 @@ function mirY() {
 }
 function mirSee() {
   if (U.uWx.value.y > 0.05) return 1;
+  if (isOg()) return 0; // OG Water has no mirror
   if (ocean.visible) return 1;
   _mf.setFromProjectionMatrix(_mm.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse));
   for (const o of wets) {

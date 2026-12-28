@@ -14,8 +14,9 @@
 10. A public website on GitHub Pages that updates on every push to `main`.
 11. A Liquid Glass wheel on Tab: eight kinds of weather with their own crosswind presets, wind speed, direction and gusts, time of day and camera. Realistic crosswind physics.
 12. No automatic straightening in a crosswind, neither before nor after touchdown: the pilot does it with the rudder.
-13. Water with real waves, reflections, foam, surf and rain rings that follow the wind and the weather; mirrors on wet runways; contact shadows.
+13. 3D water: a simulated sea with real moving waves whose length, height and speed follow the wind; foam on breaking crests, surf, rain rings, reflections, and boats that ride the waves. Settings > Water switches back to OG Water, the first look, which the owner wants kept as it was. Mirrors on wet runways; contact shadows.
 14. More detailed maps: woods, rock and meadows on the hills, new trees, eight kinds of building walls with real depth and shop fronts, concrete slabs, tyre marks and joints at the airports.
+15. Los Angeles (LAX), a fifth airport from a photo and the real layout: four runways, nine terminals, the Theme Building, the tower, the city around it, the beach, downtown and the hills. Some places (downtown, the hills) stand closer than in reality so they can be seen.
 
 Real airline liveries (Qantas, Lufthansa, Midwest) were requested once and not made, because those are protected designs. The game uses invented airlines.
 
@@ -30,7 +31,7 @@ The game grew as one HTML file with very dense code. For the hand-off it was for
 - The trip time shown in the menu is worked out for jets, not Concorde.
 - Concorde's descent from Mach 2 has no autopilot help, and the whole trip has not been flown start to finish in a test.
 - Liquid Glass bending works in Chromium browsers; others get blur.
-- Weather is the same everywhere: it does not differ between the four airports of a free flight.
+- Weather is the same everywhere: it does not differ between the airports of a free flight.
 - Some global names are cryptic (`cCL`, `kM`, `isl`). Rename them when you work in that area, not all at once.
 
 ## Ideas, not requested

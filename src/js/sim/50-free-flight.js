@@ -76,7 +76,7 @@ function enterFree() {
     G.visible = true;
     G.add(maps[k]);
     maps[k].visible = true;
-    const t = maps[k].children.find(o => o.isMesh && o.material === terrMat);
+    const t = maps[k].children.find(o => o.isMesh && (o.material === terrMat || o.userData.land));
     if ((k == 'city' || k == 'valley') && t) t.visible = false;
     else if (t) G.add((s.tm = t));
     if (farM[k]) farM[k].visible = true;
@@ -102,7 +102,7 @@ function leaveFree() {
       world.add(maps[k]);
       maps[k].visible = false;
       if (SITES[k].tm) maps[k].add(SITES[k].tm);
-      const t = maps[k].children.find(o => o.isMesh && o.material === terrMat);
+      const t = maps[k].children.find(o => o.isMesh && (o.material === terrMat || o.userData.land));
       if (t) t.visible = true;
       if (farM[k]) farM[k].visible = false;
     }
@@ -200,8 +200,8 @@ const gndL = (x, d, fr) => {
   };
 // ground under the aircraft in the landing sim too, where the new airports have real edges
 const gndAt = (x, d, fr = g.fr) =>
-    freeOn ? gndL(x, d, fr) : simMap == 'island' || simMap == 'bay' ? Math.max(siteH[simMap](x, -d), simMap == 'island' ? isl.L : SEA) : 0,
-  rough = () => freeOn || simMap == 'island' || simMap == 'bay';
+    freeOn ? gndL(x, d, fr) : ownLand(simMap) ? Math.max(siteH[simMap](x, -d), seaL(simMap)) : 0,
+  rough = () => freeOn || ownLand(simMap);
 function setFr(f) {
   if (f == g.fr) return;
   const A = SITES[frK(g.fr)].M[g.fr & 1],
@@ -713,10 +713,10 @@ function showMap(k) {
     envBake();
   }
   for (const i in maps) maps[i].visible = i == k;
-  ocean.visible = k == 'island' || k == 'bay';
-  ocean.position.y = k == 'island' ? isl.L : SEA;
+  ocean.visible = ownLand(k);
+  ocean.position.y = ownLand(k) ? seaL(k) : SEA;
   const L = sLen(k);
-  if ((simMap != k && (k == 'island' || k == 'bay' || simMap == 'island' || simMap == 'bay')) || L != len) {
+  if ((simMap != k && (ownLand(k) || ownLand(simMap))) || L != len) {
     simMap = k;
     len = L;
     buildAirport(L);

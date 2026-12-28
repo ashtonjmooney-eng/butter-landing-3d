@@ -824,6 +824,7 @@ const LM = {
     lk.rotation.x = -Math.PI / 2;
     lk.position.set(0, H - 6, -245);
     lk.receiveShadow = true;
+    wets.push(lk);
     g.add(lk);
   },
   turbine(p, x, z, y, i) {

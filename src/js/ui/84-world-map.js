@@ -1,5 +1,5 @@
 // ---------- world map: used by the menu, the corner map and the large map. North (heading 360) is +x, east is +z ----------
-const WM = { cx: -5000, cz: -8000, R: 38000, N: 380, img: null };
+const WM = { cx: -3600, cz: -8000, R: 38000, N: 380, img: null };
 function worldImg() {
   if (WM.img) return WM.img;
   const N = WM.N,
@@ -12,7 +12,7 @@ function worldImg() {
   const C = SKEY.map(k => {
     const S = SITES[k],
       m = new V3(0, 0, -2500).applyMatrix4(S.M[0]);
-    return [k, S, m, k == 'island' ? 7800 : k == 'bay' ? 12500 : 12800];
+    return [k, S, m, k == 'island' ? 7800 : k == 'bay' ? 12500 : k == 'lax' ? 14500 : 12800];
   });
   for (let j = 0; j < N; j++)
     for (let i = 0; i < N; i++) {
@@ -23,7 +23,7 @@ function worldImg() {
       for (const [k, S, m, R] of C) {
         if (Math.hypot(gx - m.x, gz - m.z) > R) continue;
         v.set(gx, 0, gz).applyMatrix4(S.I[0]);
-        const f = k == 'bay' ? -30 : k == 'island' ? -23 : -38;
+        const f = k == 'bay' ? -30 : k == 'island' ? -23 : k == 'lax' ? -35 : -38;
         let q = siteH[k](v.x, v.z) + S.y;
         if (q < SEA) q = SEA - 55 * clamp((SEA - q) / (SEA - f));
         if (q > h) {
@@ -49,6 +49,11 @@ function worldImg() {
           r = lerp(88, 138, s) + n;
           g2 = lerp(132, 112, s) + n;
           b = lerp(70, 88, s) + n;
+        } else if (kk == 'lax') {
+          const s = clamp((h - 40) / 300);
+          r = lerp(168, 150, s) + n;
+          g2 = lerp(158, 128, s) + n;
+          b = lerp(124, 92, s) + n;
         } else if (h > 430) {
           const s = clamp((h - 430) / 250);
           r = lerp(r, 236, s);

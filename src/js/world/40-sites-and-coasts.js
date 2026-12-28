@@ -1,4 +1,4 @@
-// ---------- the wider world: four airports on their own land, with sea between them ----------
+// ---------- the wider world: five airports on their own land, with sea between them ----------
 // Every airport is built in its own local frame: the runway starts at z=-1500 and runs towards -z, with the runway surface at y=0
 const SEA = -5,
   SITES = {
@@ -35,6 +35,17 @@ const SEA = -5,
       y: 0,
       rw: ['34', '16'],
       blurb: 'Twin runways in the bay, container port'
+    },
+    lax: {
+      code: 'LAX',
+      name: 'Los Angeles',
+      len: 3382,
+      x: 18000,
+      z: 6500,
+      ro: 20,
+      y: 31,
+      rw: ['25L', '07R'],
+      blurb: 'Four runways between the city and the ocean'
     }
   },
   SKEY = Object.keys(SITES);
@@ -54,6 +65,8 @@ SKEY.forEach((k, i) => {
   s.I = s.M.map(q => q.clone().invert());
 });
 const sLen = k => (k == 'city' || k == 'valley' ? +cfg.len || 3000 : SITES[k].len),
+  ownLand = k => k != 'city' && k != 'valley', // built with its own coast, also in the landing sim
+  seaL = k => SEA - SITES[k].y, // sea level in the airport's frame
   noB = (a, b, c) => noiseN(a + b * 0.37, b + c);
 // --- island: sea cliffs on the right, a runway shelf, then steep green hills
 const isl = {
@@ -142,9 +155,18 @@ const valleyF = (x, z) => {
     k = Math.max(t * (1 - 0.0 * m), e);
   return (k * (70 + 520 * ridge(x / 950 + 3, z / 950)) + smooth(520, 900, ax) * fbmN(x / 180 + 9, z / 180) * 26) * m - (1 - m) * 38;
 };
-const siteH = { city: cityF, valley: valleyF, island: islandH, bay: bayH };
+// --- Los Angeles: a flat city, a bluff and a beach to the west, brown hills to the north and the south-west. laxE: metres inland
+const laxE = (x, z) => (1 - Math.pow(Math.pow(Math.abs(x) / 8200, 2.6) + Math.pow(Math.abs(z - 1800) / 8400, 2.6), 1 / 2.6)) * 8300 + (noiseN(x / 900 + 5, z / 900) - 0.5) * 130;
+const laxH = (x, z) => {
+  const e = laxE(x, z);
+  if (e < 0) return -36 - 30 * smooth(0, 330, -e);
+  const n = smooth(5000, 6700, x) * (70 + 400 * ridge(x / 1500 + 5, z / 1500)),
+    s = smooth(4700, 6400, -x) * smooth(1500, -2600, z) * (50 + 210 * ridge(x / 1300 + 9, z / 1300));
+  return -36 + 5 * smooth(0, 110, e) + 37 * smooth(110, 260, e) - 6 * smooth(300, 460, e) + (n + s) * smooth(300, 1500, e);
+};
+const siteH = { city: cityF, valley: valleyF, island: islandH, bay: bayH, lax: laxH };
 // a terrain sheet on any grid of lines, with the exact mesh height available for roads and houses
-function plate(p, H, xs, zs, colr) {
+function plate(p, H, xs, zs, colr, mat = terrMat) {
   const nx = xs.length,
     nz = zs.length,
     pos = [],
@@ -187,7 +209,8 @@ function plate(p, H, xs, zs, colr) {
   g.setAttribute('bare', new T.Float32BufferAttribute(br, 1));
   g.setIndex(idx);
   g.computeVertexNormals();
-  const m = new T.Mesh(g, terrMat);
+  const m = new T.Mesh(g, mat);
+  m.userData.land = 1;
   m.receiveShadow = true;
   m.renderOrder = -90;
   p.add(m);
@@ -247,6 +270,7 @@ const ocean = (() => {
   o.position.y = SEA;
   o.visible = false;
   noMir(o);
+  wets.push(o);
   world.add(o);
   return o;
 })();

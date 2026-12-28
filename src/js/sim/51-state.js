@@ -42,6 +42,7 @@ const cfg = {
   shake: 100,
   red: true,
   qual: 'medium',
+  water: '3d',
   manual: true,
   seat: 'm',
   cst: 'rwy',
