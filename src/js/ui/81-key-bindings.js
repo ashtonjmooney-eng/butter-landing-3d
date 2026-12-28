@@ -5,6 +5,8 @@ const ACT = [
     ['down', 'Nose down', 'ArrowDown'],
     ['left', 'Bank or steer left', 'ArrowLeft'],
     ['right', 'Bank or steer right', 'ArrowRight'],
+    ['rudL', 'Rudder left', 'Comma'],
+    ['rudR', 'Rudder right', 'Period'],
     ['flap', 'Flaps: next (cycle)', 'KeyF'],
     ['flapB', 'Flaps: back one step', 'KeyV'],
     ['spoil', 'Spoilers: next (cycle)', 'KeyR'],
@@ -61,8 +63,8 @@ const KN = {
   Backslash: '\\',
   Semicolon: ';',
   Quote: "'",
-  Comma: ',',
-  Period: '.',
+  Comma: '<',
+  Period: '>',
   Slash: '/'
 };
 const keyName = c => (c ? KN[c] || c.replace(/^Key|^Digit/, '').replace(/^Numpad/, 'Num ') : 'None');

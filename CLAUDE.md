@@ -51,6 +51,7 @@ Metres, metres per second, radians. `g.vs` is in **feet per minute**. The HUD sh
 
 - Realism and detail: life-accurate cockpits with **normal-size windows**, real panel layouts, real aircraft proportions. They judge by looking, so take screenshots and look at them before saying a visual change is done.
 - **Every** HUD part, button and panel uses the Liquid Glass style (`.lg`, `.lg.thick` for text-heavy panels). Keep the HUD tidy, and check phone sizes: 390x844 and 844x390.
+- In a crosswind **nothing may straighten the aircraft automatically**, not in the flare and not after touchdown. The player does it with the rudder.
 - Heavy, slow nose movement with real inertia. Do not make the aircraft twitchy. Landing feel is the core of the game.
 - New airports, aircraft and modes must match the quality of the existing ones and use the same landing physics.
 - Liveries and airlines are **invented**. Do not copy real airline logos or paint schemes (Qantas, Lufthansa and so on); this came up before.

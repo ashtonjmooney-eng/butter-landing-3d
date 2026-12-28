@@ -680,6 +680,42 @@ output {
   align-items: center;
   gap: 7px;
 }
+/* rudder buttons for touch screens; the keyboard has its own keys */
+#rud {
+  display: none;
+  align-self: flex-end;
+  gap: 10px;
+  pointer-events: auto;
+}
+#rud button {
+  width: 84px;
+  height: 58px;
+  border-radius: 24px;
+  font-size: 15px;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+#rud button.on {
+  --tint: #ffc04d59;
+}
+#rud small {
+  display: block;
+  font-size: 11.5px;
+  color: var(--dim);
+}
+@media (pointer: coarse) {
+  #rud.on {
+    display: flex;
+  }
+}
+@media (max-height: 560px) {
+  #rud {
+    position: absolute;
+    right: 0;
+    bottom: 134px;
+  }
+}
 /* ---- flaps and spoilers */
 .sg {
   display: flex;
@@ -2363,7 +2399,7 @@ kbd {
 <button id="whX" class="lg">Back to flying<kbd id="kW"></kbd></button></div>
 <div id="pop" class="lg thick"><label class="row">Field of view <input type="range" data-k="fov" min="35" max="95"></label><label class="row" id="seatB">Cockpit seat <select data-k="seat"></select></label><label class="row" id="tiltB">Gear tilt <input type="range" data-k="tilt" min="-25" max="25"></label></div>
 <div id="cfg2" class="lg"><div class="cr"><span>Reheat<kbd id="kH"></kbd></span><div class="sg" id="segH" role="group" aria-label="Reheat, all engines"><button data-i="0">Off</button><button data-i="1">On</button></div></div><div class="cr"><span>Engines<kbd id="kE"></kbd></span><div class="sg" id="segE" role="group" aria-label="Start or stop engines"><button data-i="1" aria-label="Engine 1: start or stop"><i></i><b>1</b><small></small></button><button data-i="2" aria-label="Engine 2: start or stop"><i></i><b>2</b><small></small></button><button data-i="3" aria-label="Engine 3: start or stop"><i></i><b>3</b><small></small></button><button data-i="4" aria-label="Engine 4: start or stop"><i></i><b>4</b><small></small></button></div></div><div class="cr"><span>Autopilot<kbd id="kP"></kbd></span><div class="sg" id="segP" role="group" aria-label="Autopilot"><button data-i="0">Off</button><button data-i="1">On</button></div></div><div class="cr"><span>Time<kbd id="kX"></kbd></span><div class="sg" id="segX" role="group" aria-label="Time speed"><button data-i="1" class="on">×1</button><button data-i="2">×2</button><button data-i="4">×4</button><button data-i="8">×8</button></div></div><div class="cr fu"><span>Fuel</span><em id="fuT"></em></div></div><div id="tip" class="lg thick"></div><div id="mk"><div class="lg thick"><b id="mkT"></b><span id="mkD"></span></div></div><div id="mapH" class="lg" role="img"><canvas id="mapC"></canvas><div id="mapT"></div><button id="mapB" class="ic" aria-label="Large map" title="Large map (M)" aria-expanded="false"><svg viewBox="0 0 24 24"><path d="M14 4h6v6M20 4l-7 7M10 20H4v-6M4 20l7-7"/></svg></button></div><div id="res" aria-live="polite"></div>
-<div id="bot"><div id="cfg" class="lg"><div class="cr" id="tRow" hidden><span>Thrust<kbd id="kT"></kbd></span><div class="sg" id="segT" role="group" aria-label="Thrust"><button data-i="0">Idle</button><button data-i="1">Auto</button><button data-i="2">Max</button></div><u><i id="tbar"></i></u></div><div class="cr" id="gRow" hidden><span>Gear<kbd id="kG"></kbd></span><div class="gr2"><div class="sg" id="segG" role="group" aria-label="Landing gear"><button data-i="0">Up</button><button data-i="1">Down</button></div><em id="gSt" aria-live="polite"></em></div><u><i id="gbar"></i></u></div><div class="cr"><span>Flaps<kbd id="kF"></kbd></span><div class="sg" id="segF" role="group" aria-label="Flaps"></div><u><i id="fbar"></i></u></div><div class="cr"><span>Spoilers<kbd id="kS"></kbd></span><div class="sg" id="segS" role="group" aria-label="Spoilers"></div><u><i id="sbar"></i></u></div></div><div id="roll"><button id="brkB" class="lg">Brakes<small id="brkS"></small><i id="brkM"></i></button><button id="revB" class="lg">Reverse<small id="revS"></small><i id="revM"></i></button></div>
+<div id="bot"><div id="cfg" class="lg"><div class="cr" id="tRow" hidden><span>Thrust<kbd id="kT"></kbd></span><div class="sg" id="segT" role="group" aria-label="Thrust"><button data-i="0">Idle</button><button data-i="1">Auto</button><button data-i="2">Max</button></div><u><i id="tbar"></i></u></div><div class="cr" id="gRow" hidden><span>Gear<kbd id="kG"></kbd></span><div class="gr2"><div class="sg" id="segG" role="group" aria-label="Landing gear"><button data-i="0">Up</button><button data-i="1">Down</button></div><em id="gSt" aria-live="polite"></em></div><u><i id="gbar"></i></u></div><div class="cr"><span>Flaps<kbd id="kF"></kbd></span><div class="sg" id="segF" role="group" aria-label="Flaps"></div><u><i id="fbar"></i></u></div><div class="cr"><span>Spoilers<kbd id="kS"></kbd></span><div class="sg" id="segS" role="group" aria-label="Spoilers"></div><u><i id="sbar"></i></u></div></div><div id="rud"><button id="rudLB" class="lg" aria-label="Rudder left">◀<small>Rudder</small></button><button id="rudRB" class="lg" aria-label="Rudder right">▶<small>Rudder</small></button></div><div id="roll"><button id="brkB" class="lg">Brakes<small id="brkS"></small><i id="brkM"></i></button><button id="revB" class="lg">Reverse<small id="revS"></small><i id="revM"></i></button></div>
 <div id="toast" class="lg thick"></div>
 <div id="hud" class="lg"><div class="c">Speed<b id="spd"></b>kt</div><div class="c"><span id="altL">Altitude</span><b id="alt"></b>ft</div><div id="adi"><i></i><span></span></div><div class="c" style="border:0">V/S<b id="vsi"></b>ft/min</div><div class="c">Pitch<b id="pch"></b>degrees</div><div class="c" id="machC">Mach<b id="mach"></b>number</div></div>
 <div id="rbar" class="lg thick"><div id="rTr"><div id="rTk"></div><input id="rBar" type="range" min="0" max="1000" value="0" aria-label="Replay position"></div><div class="row"><button class="b" id="rBack" title="Play backwards">◀ Rewind</button><button class="b" id="r0" title="Back 3 seconds">−3 s</button><button class="b" id="rP" title="Back one frame">◂ Frame</button><button id="rPlay" class="b main" aria-label="Play or pause">▶</button><button class="b" id="rF" title="Forward one frame">Frame ▸</button><button class="b" id="r1" title="Forward 3 seconds">+3 s</button><label>Speed <select id="rsp"></select></label><span id="rTm"></span><label class="keep">Camera <select data-k="view"></select></label><button class="b" id="rX">Exit replay</button></div></div></div>
@@ -13635,6 +13671,10 @@ const newG = () => ({
   wBu: 0,
   wmZ: 0,
   wS: 0,
+  rd: 0,
+  mref: null,
+  cw: 0,
+  wt: 0,
   wdX: 0,
   wdH: 0,
   wV: 0,
@@ -13717,7 +13757,8 @@ const FIELDS = [
   'wFo',
   'wLi',
   'wTo',
-  'wBu'
+  'wBu',
+  'rd'
 ];
 const STEPF = new Set(['fr', 'tm', 'o1', 'o2', 'o3', 'o4', 'q1', 'q2', 'q3', 'q4', 'pa', 'gs', 'down', 'crashed', 'fpm', 'r', 'fs', 'sm']);
 function reset() {
@@ -14557,6 +14598,7 @@ function step(dt) {
   simT += dt;
   g.t = simT;
   if (ready || g.free) wxStep(dt);
+  wxFeet(dt);
   const stick = () => {
       if (held('up')) my = clamp(my - dt * 0.55);
       if (held('down')) my = clamp(my + dt * 0.55);
@@ -14756,8 +14798,8 @@ function step(dt) {
     g.rev += ((input.rev && g.sm == 1 && g.v > 4 ? 1 : 0) - g.rev) * Math.min(dt * 1.2, 1);
     g.brk += ((input.brk ? 1 : 0) - g.brk) * Math.min(dt * 5, 1);
     g.roll += (Math.asin(((tyreD(g.wr) - tyreD(g.wl)) * S.tr) / (2 * S.track)) - g.roll) * Math.min(dt * 3, 1);
-    const wy = wxGround(dt, k, S, H);
-    g.yaw += (wy - g.yaw) * Math.min(dt * 2, 1);
+    const to = g.free && !g.landed;
+    if (!to) wxRollout(dt, k, S, H);
     const off = Math.abs(g.x) > 31 || g.d < 1500 || g.d > 1500 + len,
       past = g.d - 1500 - len;
     let a =
@@ -14768,13 +14810,15 @@ function step(dt) {
       (off ? 2.2 : 0) +
       0.5 * (g.wl + g.wr);
     g.v = Math.max(0, g.v - a * dt);
-    if (+cfg.ctl || g.free) {
-      const s = (mx - 0.5) * clamp(g.v / 12) * 0.09;
+    if (to) {
+      const wy = wxGround(dt, k, S, H);
+      g.yaw += (wy - g.yaw) * Math.min(dt * 2, 1);
+      const s = clamp(mx - 0.5 + g.rd * 0.5, -0.5, 0.5) * clamp(g.v / 12) * 0.09;
       g.yaw += (wy - s * 1.2 - g.yaw) * Math.min(dt * 3, 1);
       g.x += s * g.v * dt;
     }
     g.x = clamp(g.x, -95, 95);
-    g.d += g.v * dt;
+    g.d += Math.sqrt(Math.max(0, g.v * g.v - g.lv * g.lv)) * dt;
     g.spin += (g.v * dt) / S.tr;
     if (off && g.v > 4) {
       g.tr = Math.max(g.tr, 0.3 * clamp(g.v / 40));
@@ -15572,22 +15616,38 @@ function wxStep(dt) {
 }
 // Sideways motion in moving air. An aircraft is heavy: when the wind changes it first feels it as slip (g.sl, m/s through the air towards its right),
 // the fin then swings the nose into the wind and the slip dies away while the aircraft starts to drift.
-// g.cb is the crab angle on final. In the flare the rudder pushes the nose straight, which is slip again, so the drift builds up only slowly.
+// g.cb is the crab angle. Nothing straightens it but the pilot's rudder (g.rd), and that is slip again, so the drift builds up slowly.
 // ap: how much the approach assist flies the crab (0 to 1). Call with g.yaw free of g.cb; it returns the new yaw with it.
 const RUD = 0.23; // about 13 degrees: all the rudder can take out
+let kbX = 0; // the last sideways input came from the keyboard
+// the pilot's feet, -1 left to 1 right. Rudder keys always; on the landing roll also the arrows and the mouse or finger
+function wxFeet(dt) {
+  const roll = g.phase == 'roll' && (!g.free || g.landed),
+    k = id => (held(id) ? 1 : 0);
+  let r = k('rudR') - k('rudL') + (input.rr ? 1 : 0) - (input.rl ? 1 : 0);
+  if (k('left') + k('right')) kbX = 1;
+  if (roll) {
+    if (g.mref === null) g.mref = mx;
+    if (+cfg.ctl || g.free) g.mref = lerp(g.mref, 0.5, Math.min(dt * 0.7, 1));
+    const m = mx - g.mref;
+    r += k('right') - k('left');
+    if (!kbX && (+cfg.ctl || g.free || g.cw)) r += Math.sign(m) * Math.max(0, Math.abs(m) - 0.025) * 3;
+  }
+  g.rd += (clamp(r, -1, 1) - g.rd) * Math.min(dt * 5, 1);
+}
 function wxLat(dt, ap, alt) {
   const V = Math.max(30, g.v),
     y = g.yaw + g.cb,
     c = Math.cos(y),
-    n = Math.sin(y);
+    n = Math.sin(y),
+    f = Math.min(1, Math.abs(g.rd) * 1.3);
   g.sl -= g.wdX * c - g.wdH * n;
   g.v += g.wdX * n + g.wdH * c;
-  const f = smooth(36, 8, alt) * ap,
-    c0 = Math.asin(clamp(g.wX / V, -0.8, 0.8)),
-    hold = Math.asin(clamp((g.wX + g.sl) / V, -0.8, 0.8)) * (+cfg.ctl || g.free ? 0.88 : 1),
-    want = lerp(hold, Math.sign(c0) * Math.max(0, Math.abs(c0) - RUD), f),
-    w = lerp(0.8, 1.5, f);
-  g.yr += ((want - g.cb) * w * w * ap - 1.7 * w * g.yr - (0.45 * g.sl) / V) * dt;
+  const hold = Math.asin(clamp((g.wX + g.sl) / V, -0.8, 0.8)) * (+cfg.ctl || g.free ? 0.88 : 1),
+    // with the rudder held the nose goes to a fixed angle from the wind; without it the fin keeps the slip near zero
+    want = lerp(hold, Math.asin(clamp(g.wX / V, -0.8, 0.8)), f) - g.rd * RUD * ap,
+    w = lerp(0.8, 1.4, f);
+  g.yr += ((want - g.cb) * w * w * ap - 1.7 * w * g.yr - (0.45 * g.sl * (1 - 0.7 * f * ap)) / V - g.rd * 0.05 * (1 - ap)) * dt;
   g.cb += g.yr * dt;
   g.sl += (V * g.yr * lerp(1, f, ap) - 0.09 * g.sl) * dt;
   let yn = g.yaw;
@@ -15597,25 +15657,36 @@ function wxLat(dt, ap, alt) {
     g.cb -= q;
   }
   g.dl = g.wX + g.sl - V * Math.sin(g.cb);
+  if (alt < 260 && g.vs < 0 && ap > 0.5 && !g.wt && Math.abs(g.cb) > 0.055) {
+    g.wt = 1;
+    toast(
+      `Nose ${Math.round(Math.abs(g.cb) * 57.3)}° into the wind`,
+      matchMedia('(pointer:coarse)').matches
+        ? 'Straighten it with Rudder just before touchdown'
+        : `Just before touchdown, hold ${keyName(bind[g.cb > 0 ? 'rudR' : 'rudL'])} to straighten it with the rudder`
+    );
+  }
   return yn + g.cb;
 }
 // slip lifts the wing on the windward side, rough air rocks both
 const wxRoll = () => g.wR - (0.35 * g.sl) / Math.max(30, g.v),
   // "Pitch only": the autopilot holds the centreline and lowers a wing into the wind
   wxAuto = () => clamp((-0.3 * g.x - g.dl) / (0.6 * g.v), -0.17, 0.17);
-// wheels on the ground: airspeed becomes ground speed, and what is left of the crab scrubs off through the tyres
+// wheels on the ground: airspeed becomes ground speed. The nose stays where it points
 function wxTouch(cap) {
   const c = Math.abs(g.cb);
   g.lv = clamp(g.dl + (g.free ? -g.v * Math.sin(g.yaw - g.cb) : Math.sin(g.roll) * g.v * 0.6), -9, 9);
   g.v = Math.max(0, g.v - g.wH);
+  g.cw = Math.abs(g.wX) > 1 ? 1 : 0;
+  g.mref = null;
   if (c > 0.07)
     for (let i = 0; i < 40 * c; i++) for (const s of [-1, 1]) puff('tyre', g.x + s * plane.S.track + R1(1), 0.4, -g.d + R1(3), R1(2) + g.lv, 1, -g.v * 0.2, 1.3, 1.8);
-  if (c > 0.17) cap(c > 0.45 ? 6 : c > 0.31 ? 5 : 4, 'Landed sideways');
+  if (c > 0.2) cap(c > 0.47 ? 6 : c > 0.33 ? 5 : 4, 'Landed sideways');
   g.cb = g.sl = g.yr = 0;
   return c;
 }
 const wxGrip = () => 1 - 0.3 * Math.min(1, g.wRa * 1.3) - 0.5 * g.wSn;
-// rolling: the last drift dies out, the fin turns the nose into the wind, the windward wing gets light. Returns the yaw the wind asks for
+// the take-off run: the last drift dies out, the fin turns the nose into the wind, the windward wing gets light. Returns the yaw the wind asks for
 function wxGround(dt, k, S, H) {
   const gr = wxGrip(),
     hand = +cfg.ctl || g.free,
@@ -15626,6 +15697,30 @@ function wxGround(dt, k, S, H) {
   if (g.wRa + g.wSn > 0.15 && g.v > 14 && Math.random() < dt * 46)
     for (const s of [-1, 1]) puff('mist', g.x + s * S.track + R1(0.8), 0.4, -g.d + 2, s * 3 + g.wX * 0.4 + R1(1.5), 1.6 + Math.random() * 2, -g.v * 0.3, 1.1, 0.9);
   return hand ? t : t * 0.4;
+}
+// the landing roll. The tyres push the aircraft where the nose points, as hard as the grip allows, so a crooked nose runs it off the centreline.
+// Only the rudder and nose wheel (g.rd) turn it back; the wind keeps pushing the tail
+function wxRollout(dt, k, S, H) {
+  const gr = wxGrip(),
+    V = Math.max(0.1, g.v),
+    kl = Math.min(1, k),
+    c0 = Math.asin(clamp(g.wX / Math.max(30, V), -0.5, 0.5));
+  g.yr += (-g.rd * 0.12 * smooth(0, 14, V) + (c0 - g.yaw) * 0.06 * kl - g.yr) * Math.min(dt * 4, 1);
+  g.yaw = clamp(g.yaw + g.yr * dt, -0.7, 0.7);
+  if (g.cw && g.wt < 2 && Math.abs(g.yaw) > 0.05 && g.v > 25) {
+    g.wt = 2;
+    toast('Keep it straight', matchMedia('(pointer:coarse)').matches ? 'Slide your finger sideways, or use Rudder, to steer' : 'Steer with the mouse, the arrow keys or the rudder keys');
+  }
+  const w = g.lv + g.v * Math.sin(g.yaw),
+    am = 2.6 * gr * (1 - 0.62 * kl),
+    a = -clamp(w * 3, -am, am);
+  g.lv += (a + g.wX * 0.012 * kl) * dt;
+  g.x += g.lv * dt;
+  g.v = Math.max(0, g.v - Math.abs(a) * Math.min(1, Math.abs(w) / V) * dt);
+  g.roll += (g.wX / 20) * 0.012 * kl * Math.min(dt * 3, 1);
+  if (Math.abs(w) > 2.5 && Math.random() < dt * 40) for (const s of [-1, 1]) puff('tyre', g.x + s * S.track, 0.3, -g.d + 1, R1(0.8), 0.7, -g.v * 0.25, 0.7, 1.1);
+  if (g.wRa + g.wSn > 0.15 && g.v > 14 && Math.random() < dt * 46)
+    for (const s of [-1, 1]) puff('mist', g.x + s * S.track + R1(0.8), 0.4, -g.d + 2, s * 3 + g.wX * 0.4 + R1(1.5), 1.6 + Math.random() * 2, -g.v * 0.3, 1.1, 0.9);
 }
 // off the ground: ground speed becomes airspeed, and the crosswind is suddenly all slip
 function wxLift() {
@@ -20392,6 +20487,8 @@ const move = e => {
   if (g.phase == 'air' && toastT && $('toast').classList.contains('on') && performance.now() - toastT > 2500) toast('');
   const [X, Y] = whEase((e.clientX - r.left) / r.width, y);
   mx = clamp(X);
+  kbX = 0;
+  if (e.type == 'pointerdown' && e.pointerType != 'mouse' && g.phase == 'roll') g.mref = mx;
   my = clamp(Y);
 };
 const lookable = () => mode != 'title' && (cfg.view == 'Cockpit' || cfg.view == 'Cabin') && !(g && g.crashed);
@@ -20494,6 +20591,8 @@ const hold = (id, k) => {
 };
 hold('revB', 'rev');
 hold('brkB', 'brk');
+hold('rudLB', 'rl');
+hold('rudRB', 'rr');
 addEventListener('keydown', e => {
   if ((e.target.tagName == 'INPUT' && e.target.type != 'range') || e.target.tagName == 'SELECT') return;
   const c = e.code;
@@ -20595,6 +20694,8 @@ const ACT = [
     ['down', 'Nose down', 'ArrowDown'],
     ['left', 'Bank or steer left', 'ArrowLeft'],
     ['right', 'Bank or steer right', 'ArrowRight'],
+    ['rudL', 'Rudder left', 'Comma'],
+    ['rudR', 'Rudder right', 'Period'],
     ['flap', 'Flaps: next (cycle)', 'KeyF'],
     ['flapB', 'Flaps: back one step', 'KeyV'],
     ['spoil', 'Spoilers: next (cycle)', 'KeyR'],
@@ -20651,8 +20752,8 @@ const KN = {
   Backslash: '\\',
   Semicolon: ';',
   Quote: "'",
-  Comma: ',',
-  Period: '.',
+  Comma: '<',
+  Period: '>',
   Slash: '/'
 };
 const keyName = c => (c ? KN[c] || c.replace(/^Key|^Digit/, '').replace(/^Numpad/, 'Num ') : 'None');
@@ -21839,7 +21940,7 @@ function wheelShow(v) {
   $('wheelB').setAttribute('aria-expanded', !!v);
   if (v) {
     for (const k in keys) keys[k] = 0;
-    input.rev = input.brk = 0;
+    input.rev = input.brk = input.rl = input.rr = 0;
     $('pop').classList.remove('on');
     $('popB').classList.remove('on');
     whOf = null;
@@ -22144,6 +22245,7 @@ function hud(s, ang, dist) {
   $('rwp').style.background = !app && left < 400 ? '#ff8a80' : '#fff';
   if (freeOn) freeHud(s);
   if (isC()) concHud(s);
+  $('rud').classList.toggle('on', mode == 'fly' && !s.crashed && Math.abs(s.wX) > 1.5 && !g.done && (s.down ? !!g.landed || !g.free : (freeOn ? g.agl || 0 : alt) < 700));
   $('roll').classList.toggle('on', !!s.down && !s.crashed && mode == 'fly' && !g.done);
   if (s.down) {
     $('revM').style.width = s.rev * 100 + '%';

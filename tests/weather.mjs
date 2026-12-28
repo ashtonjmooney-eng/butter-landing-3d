@@ -26,6 +26,8 @@ await open(async T => {
     const r = await land(w, null, 0);
     check(r.r <= (w == 'hurricane' ? 6 : 4), `${w}: ${say(r)}`);
   }
+  const lazy = await T.ev(() => { window.noFeet = 1; cfg.ctl = '0'; cfg.wx = 'clear'; wxLevel(2); landJet(); window.noFeet = 0; return { yaw: g.yaw * 57.3, x: g.x }; });
+  check(Math.abs(lazy.yaw) > 5 && Math.abs(lazy.x) > 12, `without rudder the nose stays crooked: ${lazy.yaw.toFixed(1)} degrees, ${lazy.x.toFixed(0)} m off the centreline`);
   const crab = await T.ev(() => [0, 1, 2, 3, 4].map(l => { cfg.wx = 'clear'; wxLevel(l); reset(); ready = true; for (let i = 0; i < 180; i++) step(1 / 60); return Math.abs(g.yaw * 57.3); }));
   check(crab.every((c, i) => !i || c > crab[i - 1] + 2), `crab angle for the five presets: ${crab.map(c => c.toFixed(1)).join(', ')} degrees`);
   const rep = await T.ev(() => { wxPick('snow'); landJet(); wxPick('clear'); startReplay(); for (let i = 0; i < 4; i++) tick(0.03, performance.now()); const a = [mode, snowM.visible]; stopReplay(); return a.join(); });

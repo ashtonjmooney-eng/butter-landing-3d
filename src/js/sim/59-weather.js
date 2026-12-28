@@ -112,22 +112,38 @@ function wxStep(dt) {
 }
 // Sideways motion in moving air. An aircraft is heavy: when the wind changes it first feels it as slip (g.sl, m/s through the air towards its right),
 // the fin then swings the nose into the wind and the slip dies away while the aircraft starts to drift.
-// g.cb is the crab angle on final. In the flare the rudder pushes the nose straight, which is slip again, so the drift builds up only slowly.
+// g.cb is the crab angle. Nothing straightens it but the pilot's rudder (g.rd), and that is slip again, so the drift builds up slowly.
 // ap: how much the approach assist flies the crab (0 to 1). Call with g.yaw free of g.cb; it returns the new yaw with it.
 const RUD = 0.23; // about 13 degrees: all the rudder can take out
+let kbX = 0; // the last sideways input came from the keyboard
+// the pilot's feet, -1 left to 1 right. Rudder keys always; on the landing roll also the arrows and the mouse or finger
+function wxFeet(dt) {
+  const roll = g.phase == 'roll' && (!g.free || g.landed),
+    k = id => (held(id) ? 1 : 0);
+  let r = k('rudR') - k('rudL') + (input.rr ? 1 : 0) - (input.rl ? 1 : 0);
+  if (k('left') + k('right')) kbX = 1;
+  if (roll) {
+    if (g.mref === null) g.mref = mx;
+    if (+cfg.ctl || g.free) g.mref = lerp(g.mref, 0.5, Math.min(dt * 0.7, 1));
+    const m = mx - g.mref;
+    r += k('right') - k('left');
+    if (!kbX && (+cfg.ctl || g.free || g.cw)) r += Math.sign(m) * Math.max(0, Math.abs(m) - 0.025) * 3;
+  }
+  g.rd += (clamp(r, -1, 1) - g.rd) * Math.min(dt * 5, 1);
+}
 function wxLat(dt, ap, alt) {
   const V = Math.max(30, g.v),
     y = g.yaw + g.cb,
     c = Math.cos(y),
-    n = Math.sin(y);
+    n = Math.sin(y),
+    f = Math.min(1, Math.abs(g.rd) * 1.3);
   g.sl -= g.wdX * c - g.wdH * n;
   g.v += g.wdX * n + g.wdH * c;
-  const f = smooth(36, 8, alt) * ap,
-    c0 = Math.asin(clamp(g.wX / V, -0.8, 0.8)),
-    hold = Math.asin(clamp((g.wX + g.sl) / V, -0.8, 0.8)) * (+cfg.ctl || g.free ? 0.88 : 1),
-    want = lerp(hold, Math.sign(c0) * Math.max(0, Math.abs(c0) - RUD), f),
-    w = lerp(0.8, 1.5, f);
-  g.yr += ((want - g.cb) * w * w * ap - 1.7 * w * g.yr - (0.45 * g.sl) / V) * dt;
+  const hold = Math.asin(clamp((g.wX + g.sl) / V, -0.8, 0.8)) * (+cfg.ctl || g.free ? 0.88 : 1),
+    // with the rudder held the nose goes to a fixed angle from the wind; without it the fin keeps the slip near zero
+    want = lerp(hold, Math.asin(clamp(g.wX / V, -0.8, 0.8)), f) - g.rd * RUD * ap,
+    w = lerp(0.8, 1.4, f);
+  g.yr += ((want - g.cb) * w * w * ap - 1.7 * w * g.yr - (0.45 * g.sl * (1 - 0.7 * f * ap)) / V - g.rd * 0.05 * (1 - ap)) * dt;
   g.cb += g.yr * dt;
   g.sl += (V * g.yr * lerp(1, f, ap) - 0.09 * g.sl) * dt;
   let yn = g.yaw;
@@ -137,25 +153,36 @@ function wxLat(dt, ap, alt) {
     g.cb -= q;
   }
   g.dl = g.wX + g.sl - V * Math.sin(g.cb);
+  if (alt < 260 && g.vs < 0 && ap > 0.5 && !g.wt && Math.abs(g.cb) > 0.055) {
+    g.wt = 1;
+    toast(
+      `Nose ${Math.round(Math.abs(g.cb) * 57.3)}° into the wind`,
+      matchMedia('(pointer:coarse)').matches
+        ? 'Straighten it with Rudder just before touchdown'
+        : `Just before touchdown, hold ${keyName(bind[g.cb > 0 ? 'rudR' : 'rudL'])} to straighten it with the rudder`
+    );
+  }
   return yn + g.cb;
 }
 // slip lifts the wing on the windward side, rough air rocks both
 const wxRoll = () => g.wR - (0.35 * g.sl) / Math.max(30, g.v),
   // "Pitch only": the autopilot holds the centreline and lowers a wing into the wind
   wxAuto = () => clamp((-0.3 * g.x - g.dl) / (0.6 * g.v), -0.17, 0.17);
-// wheels on the ground: airspeed becomes ground speed, and what is left of the crab scrubs off through the tyres
+// wheels on the ground: airspeed becomes ground speed. The nose stays where it points
 function wxTouch(cap) {
   const c = Math.abs(g.cb);
   g.lv = clamp(g.dl + (g.free ? -g.v * Math.sin(g.yaw - g.cb) : Math.sin(g.roll) * g.v * 0.6), -9, 9);
   g.v = Math.max(0, g.v - g.wH);
+  g.cw = Math.abs(g.wX) > 1 ? 1 : 0;
+  g.mref = null;
   if (c > 0.07)
     for (let i = 0; i < 40 * c; i++) for (const s of [-1, 1]) puff('tyre', g.x + s * plane.S.track + R1(1), 0.4, -g.d + R1(3), R1(2) + g.lv, 1, -g.v * 0.2, 1.3, 1.8);
-  if (c > 0.17) cap(c > 0.45 ? 6 : c > 0.31 ? 5 : 4, 'Landed sideways');
+  if (c > 0.2) cap(c > 0.47 ? 6 : c > 0.33 ? 5 : 4, 'Landed sideways');
   g.cb = g.sl = g.yr = 0;
   return c;
 }
 const wxGrip = () => 1 - 0.3 * Math.min(1, g.wRa * 1.3) - 0.5 * g.wSn;
-// rolling: the last drift dies out, the fin turns the nose into the wind, the windward wing gets light. Returns the yaw the wind asks for
+// the take-off run: the last drift dies out, the fin turns the nose into the wind, the windward wing gets light. Returns the yaw the wind asks for
 function wxGround(dt, k, S, H) {
   const gr = wxGrip(),
     hand = +cfg.ctl || g.free,
@@ -166,6 +193,30 @@ function wxGround(dt, k, S, H) {
   if (g.wRa + g.wSn > 0.15 && g.v > 14 && Math.random() < dt * 46)
     for (const s of [-1, 1]) puff('mist', g.x + s * S.track + R1(0.8), 0.4, -g.d + 2, s * 3 + g.wX * 0.4 + R1(1.5), 1.6 + Math.random() * 2, -g.v * 0.3, 1.1, 0.9);
   return hand ? t : t * 0.4;
+}
+// the landing roll. The tyres push the aircraft where the nose points, as hard as the grip allows, so a crooked nose runs it off the centreline.
+// Only the rudder and nose wheel (g.rd) turn it back; the wind keeps pushing the tail
+function wxRollout(dt, k, S, H) {
+  const gr = wxGrip(),
+    V = Math.max(0.1, g.v),
+    kl = Math.min(1, k),
+    c0 = Math.asin(clamp(g.wX / Math.max(30, V), -0.5, 0.5));
+  g.yr += (-g.rd * 0.12 * smooth(0, 14, V) + (c0 - g.yaw) * 0.06 * kl - g.yr) * Math.min(dt * 4, 1);
+  g.yaw = clamp(g.yaw + g.yr * dt, -0.7, 0.7);
+  if (g.cw && g.wt < 2 && Math.abs(g.yaw) > 0.05 && g.v > 25) {
+    g.wt = 2;
+    toast('Keep it straight', matchMedia('(pointer:coarse)').matches ? 'Slide your finger sideways, or use Rudder, to steer' : 'Steer with the mouse, the arrow keys or the rudder keys');
+  }
+  const w = g.lv + g.v * Math.sin(g.yaw),
+    am = 2.6 * gr * (1 - 0.62 * kl),
+    a = -clamp(w * 3, -am, am);
+  g.lv += (a + g.wX * 0.012 * kl) * dt;
+  g.x += g.lv * dt;
+  g.v = Math.max(0, g.v - Math.abs(a) * Math.min(1, Math.abs(w) / V) * dt);
+  g.roll += (g.wX / 20) * 0.012 * kl * Math.min(dt * 3, 1);
+  if (Math.abs(w) > 2.5 && Math.random() < dt * 40) for (const s of [-1, 1]) puff('tyre', g.x + s * S.track, 0.3, -g.d + 1, R1(0.8), 0.7, -g.v * 0.25, 0.7, 1.1);
+  if (g.wRa + g.wSn > 0.15 && g.v > 14 && Math.random() < dt * 46)
+    for (const s of [-1, 1]) puff('mist', g.x + s * S.track + R1(0.8), 0.4, -g.d + 2, s * 3 + g.wX * 0.4 + R1(1.5), 1.6 + Math.random() * 2, -g.v * 0.3, 1.1, 0.9);
 }
 // off the ground: ground speed becomes airspeed, and the crosswind is suddenly all slip
 function wxLift() {

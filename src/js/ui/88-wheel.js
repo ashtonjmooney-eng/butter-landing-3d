@@ -144,7 +144,7 @@ function wheelShow(v) {
   $('wheelB').setAttribute('aria-expanded', !!v);
   if (v) {
     for (const k in keys) keys[k] = 0;
-    input.rev = input.brk = 0;
+    input.rev = input.brk = input.rl = input.rr = 0;
     $('pop').classList.remove('on');
     $('popB').classList.remove('on');
     whOf = null;

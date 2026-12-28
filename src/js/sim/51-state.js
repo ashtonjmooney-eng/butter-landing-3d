@@ -172,6 +172,10 @@ const newG = () => ({
   wBu: 0,
   wmZ: 0,
   wS: 0,
+  rd: 0,
+  mref: null,
+  cw: 0,
+  wt: 0,
   wdX: 0,
   wdH: 0,
   wV: 0,
@@ -254,7 +258,8 @@ const FIELDS = [
   'wFo',
   'wLi',
   'wTo',
-  'wBu'
+  'wBu',
+  'rd'
 ];
 const STEPF = new Set(['fr', 'tm', 'o1', 'o2', 'o3', 'o4', 'q1', 'q2', 'q3', 'q4', 'pa', 'gs', 'down', 'crashed', 'fpm', 'r', 'fs', 'sm']);
 function reset() {

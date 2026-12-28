@@ -331,6 +331,8 @@ const move = e => {
   if (g.phase == 'air' && toastT && $('toast').classList.contains('on') && performance.now() - toastT > 2500) toast('');
   const [X, Y] = whEase((e.clientX - r.left) / r.width, y);
   mx = clamp(X);
+  kbX = 0;
+  if (e.type == 'pointerdown' && e.pointerType != 'mouse' && g.phase == 'roll') g.mref = mx;
   my = clamp(Y);
 };
 const lookable = () => mode != 'title' && (cfg.view == 'Cockpit' || cfg.view == 'Cabin') && !(g && g.crashed);
@@ -433,6 +435,8 @@ const hold = (id, k) => {
 };
 hold('revB', 'rev');
 hold('brkB', 'brk');
+hold('rudLB', 'rl');
+hold('rudRB', 'rr');
 addEventListener('keydown', e => {
   if ((e.target.tagName == 'INPUT' && e.target.type != 'range') || e.target.tagName == 'SELECT') return;
   const c = e.code;

@@ -18,9 +18,11 @@ Per-aircraft handling is `HV` in `world/33-parked-jets.js`: `v` approach speed (
 
 - `g.v` is **airspeed** in the air and **ground speed** on the wheels. `wxTouch()` and `wxLift()` convert.
 - `wxWind()` works out the wind at the aircraft: it grows with height (power 0.15), gusts, shakes in rough air and swirls round a tornado. `g.wX` blows to the right, `g.wH` is a headwind.
-- `wxLat()` is the sideways physics. A change of wind is first felt as slip `g.sl`; the fin swings the nose into the wind (crab `g.cb`), and only then does the aircraft drift. In the flare the rudder pushes the nose straight, at most `RUD` (13 degrees). What is left at touchdown scrubs the tyres; above 0.17 rad the landing is rated "Landed sideways".
+- `wxLat()` is the sideways physics. A change of wind is first felt as slip `g.sl`; the fin swings the nose into the wind (crab `g.cb`), and only then does the aircraft drift.
+- **Nothing straightens the nose for the player. The owner asked for that.** `wxFeet()` turns the rudder keys (`,` and `.`), the arrows, the mouse and the touch buttons into `g.rd`. In the air the rudder takes out up to `RUD` (13 degrees) of crab. Above 0.2 rad left at touchdown the landing is rated "Landed sideways".
+- `wxRollout()` is the landing roll: the tyres push the aircraft where the nose points, as hard as the grip allows, so a crooked nose runs it off the centreline until the pilot steers. The take-off run still uses `wxGround()`.
 - Slip lifts the windward wing. With "Pitch only" controls the autopilot lowers a wing into the wind; with full controls the player does it.
-- On the runway the fin turns the nose into the wind, and rain or snow lowers braking and grip (`wxGrip()`).
+- On the runway the wind keeps pushing the nose upwind, and rain or snow lowers braking and grip (`wxGrip()`).
 - **No wind in Clear weather must land exactly as before:** 202, 184, 176 and 206 ft/min in the smoke test.
 
 ## Landing rating

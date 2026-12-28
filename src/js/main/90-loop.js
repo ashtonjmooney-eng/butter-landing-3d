@@ -193,6 +193,7 @@ function hud(s, ang, dist) {
   $('rwp').style.background = !app && left < 400 ? '#ff8a80' : '#fff';
   if (freeOn) freeHud(s);
   if (isC()) concHud(s);
+  $('rud').classList.toggle('on', mode == 'fly' && !s.crashed && Math.abs(s.wX) > 1.5 && !g.done && (s.down ? !!g.landed || !g.free : (freeOn ? g.agl || 0 : alt) < 700));
   $('roll').classList.toggle('on', !!s.down && !s.crashed && mode == 'fly' && !g.done);
   if (s.down) {
     $('revM').style.width = s.rev * 100 + '%';

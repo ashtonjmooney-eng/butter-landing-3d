@@ -13,6 +13,7 @@
 9. A Mac app in Applications that does not use the installed Chrome and updates itself when the source changes.
 10. A public website on GitHub Pages that updates on every push to `main`.
 11. A Liquid Glass wheel on Tab: eight kinds of weather with their own crosswind presets, wind speed, direction and gusts, time of day and camera. Realistic crosswind physics.
+12. No automatic straightening in a crosswind, neither before nor after touchdown: the pilot does it with the rudder.
 
 Real airline liveries (Qantas, Lufthansa, Midwest) were requested once and not made, because those are protected designs. The game uses invented airlines.
 

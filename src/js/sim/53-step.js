@@ -5,6 +5,7 @@ function step(dt) {
   simT += dt;
   g.t = simT;
   if (ready || g.free) wxStep(dt);
+  wxFeet(dt);
   const stick = () => {
       if (held('up')) my = clamp(my - dt * 0.55);
       if (held('down')) my = clamp(my + dt * 0.55);
@@ -204,8 +205,8 @@ function step(dt) {
     g.rev += ((input.rev && g.sm == 1 && g.v > 4 ? 1 : 0) - g.rev) * Math.min(dt * 1.2, 1);
     g.brk += ((input.brk ? 1 : 0) - g.brk) * Math.min(dt * 5, 1);
     g.roll += (Math.asin(((tyreD(g.wr) - tyreD(g.wl)) * S.tr) / (2 * S.track)) - g.roll) * Math.min(dt * 3, 1);
-    const wy = wxGround(dt, k, S, H);
-    g.yaw += (wy - g.yaw) * Math.min(dt * 2, 1);
+    const to = g.free && !g.landed;
+    if (!to) wxRollout(dt, k, S, H);
     const off = Math.abs(g.x) > 31 || g.d < 1500 || g.d > 1500 + len,
       past = g.d - 1500 - len;
     let a =
@@ -216,13 +217,15 @@ function step(dt) {
       (off ? 2.2 : 0) +
       0.5 * (g.wl + g.wr);
     g.v = Math.max(0, g.v - a * dt);
-    if (+cfg.ctl || g.free) {
-      const s = (mx - 0.5) * clamp(g.v / 12) * 0.09;
+    if (to) {
+      const wy = wxGround(dt, k, S, H);
+      g.yaw += (wy - g.yaw) * Math.min(dt * 2, 1);
+      const s = clamp(mx - 0.5 + g.rd * 0.5, -0.5, 0.5) * clamp(g.v / 12) * 0.09;
       g.yaw += (wy - s * 1.2 - g.yaw) * Math.min(dt * 3, 1);
       g.x += s * g.v * dt;
     }
     g.x = clamp(g.x, -95, 95);
-    g.d += g.v * dt;
+    g.d += Math.sqrt(Math.max(0, g.v * g.v - g.lv * g.lv)) * dt;
     g.spin += (g.v * dt) / S.tr;
     if (off && g.v > 4) {
       g.tr = Math.max(g.tr, 0.3 * clamp(g.v / 40));

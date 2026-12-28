@@ -1,5 +1,16 @@
 // Simple scripted landings for the landing sim. Both return {fpm, r, notes, left, t}. r indexes RAT (0 = Butter, 6 = Crashed).
 // The jets: hold the glide path with a stick solved from the flight model, then ease to the target sink rate below 34 ft.
+// the pilot's feet: rudder in the last 16 ft to straighten the nose, then steering on the runway. No wind, no rudder
+window.feet = () => {
+  const a = (g.h + low(g, 'm')) * 3.2808,
+    air = g.phase == 'air';
+  let r = 0;
+  if (Math.abs(g.wX) > 0.5 && !window.noFeet) r = air ? (a < 16 && Math.abs(g.cb) > 0.02 ? Math.sign(g.cb) : 0) : (g.yaw + g.yr * 0.3 - clamp(g.x * 0.004 + g.lv * 0.02, -0.09, 0.09)) * 12;
+  kbX = 1;
+  input.rr = r > 0.15 ? 1 : 0;
+  input.rl = r < -0.15 ? 1 : 0;
+  if (g.done) input.rr = input.rl = 0;
+};
 window.landJet = (sink = -150) => {
   reset();
   ready = true;
@@ -24,6 +35,7 @@ window.landJet = (sink = -150) => {
       input.brk = g.nose ? 1 : 0;
       my = 0.45;
     }
+    feet();
     step(1 / 60);
   }
   input.rev = input.brk = 0;
@@ -47,6 +59,7 @@ window.landConc = (flare = 60) => {
       input.brk = g.nose ? 1 : 0;
       my = 0.45;
     }
+    feet();
     step(1 / 60);
   }
   input.rev = input.brk = 0;
