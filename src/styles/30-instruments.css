@@ -134,7 +134,8 @@
   gap: 10px;
   pointer-events: auto;
 }
-#roll.on {
+/* only in flight: "on" is still set when the player leaves for the menu while rolling */
+[data-mode="fly"] #roll.on {
   display: flex;
 }
 #roll button {
@@ -256,7 +257,7 @@
   color: var(--dim);
 }
 @media (pointer: coarse) {
-  #rud.on {
+  [data-mode="fly"] #rud.on {
     display: flex;
   }
 }

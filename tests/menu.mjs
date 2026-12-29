@@ -51,8 +51,16 @@ await open(async T => {
   await click('#go');
   await T.page.waitForFunction(() => mode == 'fly', null, { timeout: 120000 });
   check(await T.ev(() => { reset(); ready = true; for (let i = 0; i < 60; i++) { step(1 / 60); tick(0.001, performance.now()); } return plane.type == +cfg.type && !shedOn && !cam.view?.enabled && sc.environment == envRT.texture; }), 'Fly starts with the chosen aircraft, and the daylight is back');
-  await T.ev(() => { setView('Cockpit'); tick(0.03, performance.now()); toTitle(); });
+  // leave while the aircraft still rolls, with every flight button on the screen
+  const shown = await T.ev(() => { setView('Cockpit'); Object.assign(g, { d: 1900, h: 0, vs: 0, v: 40, down: 1, phase: 'roll' }); tick(0.03, performance.now()); hudT = 0; tick(0.001, performance.now()); const n = $('roll').offsetHeight; $('rud').classList.add('on'); toTitle(); return n; });
   await T.page.waitForFunction(() => demo && document.body.dataset.st == 'home', null, { timeout: 60000 });
   await run(0.2);
   check(await T.ev(() => !deckSc), 'Main menu goes back to the first screen, without the cockpit in front of it');
+  const left = [];
+  for (const st of ['home', 'hangar', 'modes', 'setup']) {
+    await T.ev(st => stageSet(st), st);
+    await run(0.5);
+    left.push(...(await T.ev(st => [...document.querySelectorAll('#top, #hud, #cfg, #cfg2, #rud, #roll, #rbar, #mapH, #wheel, #mk')].filter(e => e.offsetHeight).map(e => st + ' #' + e.id), st)));
+  }
+  check(shown > 0 && !left.length, `no flight buttons stay on any menu page after leaving a rolling aircraft (${left.join(', ') || 'none left'})`);
 });
