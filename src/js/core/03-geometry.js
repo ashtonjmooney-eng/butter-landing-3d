@@ -118,6 +118,13 @@ const clean = f => {
   bakeAir = 0;
   return o;
 };
+// the plain numbers of an attribute
+const flat = a => {
+  if (!a.isInterleavedBufferAttribute && !a.normalized) return a.array;
+  const o = new Float32Array(a.count * a.itemSize);
+  for (let i = 0; i < a.count; i++) for (let k = 0; k < a.itemSize; k++) o[i * a.itemSize + k] = a.getComponent(i, k);
+  return o;
+};
 const bakeMats = {},
   DEC = { depthWrite: false, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -90, side: T.DoubleSide },
   decalVC = new T.MeshStandardMaterial({ vertexColors: true, roughness: 0.9, ...DEC });
@@ -127,7 +134,6 @@ function bake(root, chunk = 0, o = {}) {
     bins = new Map(),
     m4 = new T.Matrix4(),
     n3 = new T.Matrix3(),
-    v = new V3(),
     drop = [];
   root.traverse(q => {
     if (!q.isMesh || q.isInstancedMesh || q.userData.keep || Array.isArray(q.material)) return;
@@ -168,32 +174,11 @@ function bake(root, chunk = 0, o = {}) {
       cx = chunk ? Math.floor(e[14] / chunk) + '_' + Math.floor(e[12] / (chunk * 1.5)) : 0,
       key = mat.uuid + cx + q.castShadow + q.renderOrder;
     let b = bins.get(key);
-    if (!b) bins.set(key, (b = { mat, p: [], n: [], u: [], c: [], i: [], cs: q.castShadow, rs: q.receiveShadow, ro: q.renderOrder }));
-    const g = q.geometry,
-      P = g.attributes.position,
-      N = g.attributes.normal,
-      uv = g.attributes.uv,
-      gcA = g.attributes.color,
-      base = b.p.length / 3,
-      det = m4.determinant() < 0;
-    n3.getNormalMatrix(m4);
-    for (let i = 0; i < P.count; i++) {
-      v.fromBufferAttribute(P, i).applyMatrix4(m4);
-      b.p.push(v.x, v.y, v.z);
-      v.fromBufferAttribute(N, i).applyMatrix3(n3).normalize();
-      b.n.push(v.x, v.y, v.z);
-      b.u.push(uv ? uv.getX(i) : 0, uv ? uv.getY(i) : 0);
-      if (col) b.c.push(col.r, col.g, col.b);
-      else if (mat.vertexColors) gcA ? b.c.push(gcA.getX(i), gcA.getY(i), gcA.getZ(i)) : b.c.push(1, 1, 1);
-    }
-    const I = g.index,
-      n = I ? I.count : P.count;
-    for (let i = 0; i < n; i += 3) {
-      const a = I ? I.getX(i) : i,
-        s = I ? I.getX(i + 1) : i + 1,
-        t = I ? I.getX(i + 2) : i + 2;
-      det ? b.i.push(base + a, base + t, base + s) : b.i.push(base + a, base + s, base + t);
-    }
+    if (!b) bins.set(key, (b = { mat, L: [], nv: 0, ni: 0, cs: q.castShadow, rs: q.receiveShadow, ro: q.renderOrder }));
+    const g = q.geometry;
+    b.L.push({ g, m: m4.clone(), col });
+    b.nv += g.attributes.position.count;
+    b.ni += Math.ceil((g.index || g.attributes.position).count / 3) * 3;
   }
   // take the merged meshes out, and the empty groups they leave behind: thousands of them cost time in every frame
   const gone = new Set();
@@ -220,32 +205,92 @@ function bake(root, chunk = 0, o = {}) {
   }
   for (const L of looks.values()) {
     const b = L[0],
-      sum = k => L.reduce((n, q) => n + q[k].length, 0),
-      join = (k, w) => {
-        const a = new Float32Array(sum(k));
-        let o = 0;
-        for (const q of L) {
-          a.set(q[k], o);
-          o += q[k].length;
-        }
-        return new T.BufferAttribute(a, w);
-      },
-      nv = sum('p') / 3,
-      ix = new (nv > 65535 ? Uint32Array : Uint16Array)(sum('i')),
+      nv = L.reduce((n, q) => n + q.nv, 0),
+      p = new Float32Array(nv * 3),
+      nn = new Float32Array(nv * 3),
+      u = new Float32Array(nv * 2),
+      c = b.mat.vertexColors ? new Float32Array(nv * 3) : null,
+      ix = new (nv > 65535 ? Uint32Array : Uint16Array)(L.reduce((n, q) => n + q.ni, 0)),
       g = new T.BufferGeometry(),
       parts = [];
-    g.setAttribute('position', join('p', 3));
-    g.setAttribute('normal', join('n', 3));
-    g.setAttribute('uv', join('u', 2));
-    if (b.c.length) g.setAttribute('color', join('c', 3));
+    // the sizes are known, so every point is written once, straight to its place
     let o = 0,
-      v0 = 0;
+      v = 0;
     for (const q of L) {
-      for (let i = 0; i < q.i.length; i++) ix[o + i] = q.i[i] + v0;
-      parts.push({ a: o, n: q.i.length, b: new T.Box3().setFromArray(q.p), d: 0 });
-      o += q.i.length;
-      v0 += q.p.length / 3;
+      const o0 = o,
+        box = new T.Box3();
+      let ax = Infinity,
+        ay = Infinity,
+        az = Infinity,
+        bx = -Infinity,
+        by = -Infinity,
+        bz = -Infinity;
+      for (const { g, m, col } of q.L) {
+        const P = flat(g.attributes.position),
+          N = flat(g.attributes.normal),
+          uv = g.attributes.uv && flat(g.attributes.uv),
+          gc = !col && c && g.attributes.color,
+          C = gc && flat(gc),
+          cw = gc && gc.itemSize,
+          e = m.elements,
+          h = n3.getNormalMatrix(m).elements,
+          k = g.attributes.position.count,
+          v0 = v;
+        for (let i = 0; i < k; i++, v++) {
+          const a = i * 3,
+            d = v * 3,
+            x = P[a],
+            y = P[a + 1],
+            z = P[a + 2],
+            X = e[0] * x + e[4] * y + e[8] * z + e[12],
+            Y = e[1] * x + e[5] * y + e[9] * z + e[13],
+            Z = e[2] * x + e[6] * y + e[10] * z + e[14],
+            r = N[a],
+            s = N[a + 1],
+            t = N[a + 2],
+            R = h[0] * r + h[3] * s + h[6] * t,
+            S = h[1] * r + h[4] * s + h[7] * t,
+            W = h[2] * r + h[5] * s + h[8] * t,
+            l = 1 / (Math.sqrt(R * R + S * S + W * W) || 1);
+          p[d] = X;
+          p[d + 1] = Y;
+          p[d + 2] = Z;
+          if (X < ax) ax = X;
+          if (Y < ay) ay = Y;
+          if (Z < az) az = Z;
+          if (X > bx) bx = X;
+          if (Y > by) by = Y;
+          if (Z > bz) bz = Z;
+          nn[d] = R * l;
+          nn[d + 1] = S * l;
+          nn[d + 2] = W * l;
+          if (uv) {
+            u[v * 2] = uv[i * 2];
+            u[v * 2 + 1] = uv[i * 2 + 1];
+          }
+          if (c) {
+            c[d] = col ? col.r : C ? C[i * cw] : 1;
+            c[d + 1] = col ? col.g : C ? C[i * cw + 1] : 1;
+            c[d + 2] = col ? col.b : C ? C[i * cw + 2] : 1;
+          }
+        }
+        const I = g.index && g.index.array,
+          n = I ? I.length : k,
+          det = m.determinant() < 0 ? 1 : 0;
+        for (let i = 0; i < n; i += 3) {
+          ix[o++] = v0 + (I ? I[i] : i);
+          ix[o++] = v0 + (I ? I[i + 1 + det] : i + 1 + det);
+          ix[o++] = v0 + (I ? I[i + 2 - det] : i + 2 - det);
+        }
+      }
+      box.min.set(ax, ay, az);
+      box.max.set(bx, by, bz);
+      parts.push({ a: o0, n: o - o0, b: box, d: 0 });
     }
+    g.setAttribute('position', new T.BufferAttribute(p, 3));
+    g.setAttribute('normal', new T.BufferAttribute(nn, 3));
+    g.setAttribute('uv', new T.BufferAttribute(u, 2));
+    if (c) g.setAttribute('color', new T.BufferAttribute(c, 3));
     g.setIndex(new T.BufferAttribute(ix, 1));
     const o2 = L.length > 1 ? new Pieces(g, b.mat, parts) : new T.Mesh(g, b.mat);
     o2.castShadow = b.cs && b.mat !== glowMat;
