@@ -19,6 +19,9 @@
 14. More detailed maps: woods, rock and meadows on the hills, new trees, eight kinds of building walls with real depth and shop fronts, concrete slabs, tyre marks and joints at the airports.
 15. Los Angeles (LAX), a fifth airport from a photo and the real layout: four runways, nine terminals, the Theme Building, the tower, the city around it, the beach, downtown and the hills. Some places (downtown, the hills) stand closer than in reality so they can be seen.
 16. After touchdown the tilted wheel trucks no longer fold flat by themselves and the tail no longer drops back: both follow the nose as the player lowers it. Settings > Wings flex in flight turns the wing flex off (on by default).
+17. The A320 nose rebuilt from real measurements, with windows that are part of the shape.
+18. Wing strikes: a wing tip can scrape, bend and burn, or in severe cases tear off and explode.
+19. A new menu: a title with a film of the game, a hangar where the chosen aircraft drops onto its wheels and shows its livery, then cards for Landing Simulator and Free Flight.
 
 Real airline liveries (Qantas, Lufthansa, Midwest) were requested once and not made, because those are protected designs. The game uses invented airlines.
 

@@ -389,7 +389,8 @@ box.addEventListener('dblclick', () => {
     lookS.yaw = lookS.p = 0;
   }
 });
-let hovT = 0;
+let hovT = 0,
+  hovE = null;
 box.addEventListener(
   'pointerdown',
   e => {
@@ -403,8 +404,15 @@ box.addEventListener(
   },
   true
 );
+// at most every 60 ms, but always with the last position, so the label never stays on the previous switch
 box.addEventListener('pointermove', e => {
-  if (e.pointerType == 'touch' || performance.now() - hovT < 60) return;
+  if (e.pointerType == 'touch') return;
+  if (!hovE) setTimeout(hover, Math.max(0, 60 - performance.now() + hovT));
+  hovE = e;
+});
+function hover() {
+  const e = hovE;
+  hovE = null;
   hovT = performance.now();
   const h = deckHit(e),
     t = $('tip');
@@ -415,7 +423,7 @@ box.addEventListener('pointermove', e => {
     const r = box.getBoundingClientRect();
     t.style.transform = `translate(${e.clientX - r.left + 16}px,${e.clientY - r.top + 18}px)`;
   }
-});
+}
 box.addEventListener('pointermove', move);
 box.addEventListener('pointerdown', e => {
   move(e);
