@@ -67,6 +67,7 @@ for (const k in T.ShaderChunk) T.ShaderChunk[k] = T.ShaderChunk[k].replaceAll('#
 const _pm = new T.Matrix4(),
   _pf = new T.Frustum(),
   _pe = new V3();
+let warming = 0; // 1 while everything is drawn once before a flight: see warmAll() in main/90-loop.js
 class Pieces extends T.Mesh {
   constructor(g, m, parts) {
     super(g, m);
@@ -94,7 +95,7 @@ class Pieces extends T.Mesh {
     }
     let k = 0;
     for (const q of P)
-      if (_pf.intersectsBox(q.b)) {
+      if (warming || _pf.intersectsBox(q.b)) {
         S[k] = q.a * z;
         N[k++] = q.n;
       }

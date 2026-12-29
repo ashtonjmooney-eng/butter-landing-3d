@@ -159,24 +159,6 @@ function setQuality(q) {
 }
 let deckSc = null,
   deckCam = null;
-// three.js smooths the edges (resolves the 4 samples) after every scene it draws. With noSmooth on, it leaves that to the next scene
-let noSmooth = false;
-{
-  const f = rn.shadowMap.render;
-  rn.shadowMap.render = (l, s, c) => {
-    f.call(rn.shadowMap, l, s, c);
-    if (noSmooth) rt.samples = 0;
-  };
-}
-// the 4 samples and the depth of a finished picture are never read again: tell the graphics chip, so it does not write them back to memory
-function forget(o, only) {
-  const gl = rn.getContext(),
-    q = rn.properties.get(o),
-    f = q.__webglMultisampledFramebuffer || (only ? q.__webglFramebuffer : null);
-  if (!f) return;
-  rn.state.bindFramebuffer(gl.FRAMEBUFFER, f);
-  gl.invalidateFramebuffer(gl.FRAMEBUFFER, only ? [gl.DEPTH_ATTACHMENT] : [gl.COLOR_ATTACHMENT0, gl.DEPTH_ATTACHMENT]);
-}
 // Where everything is, worked out once for each frame. three.js would do it again for every drawing of the scene (mirror, main picture).
 // Hidden groups are skipped: only the group itself is kept up to date, because the distance checks look at it
 sc.matrixWorldAutoUpdate = false;
@@ -224,24 +206,18 @@ function draw(bareGlass) {
   drawMirror();
   rn.setRenderTarget(rt);
   rn.clear();
-  // in the cockpit the flight deck is drawn over the world: the edges are smoothed once, after both
-  const two = deckSc && deckCam,
-    ms = rt.samples;
-  noSmooth = two && ms > 0;
   rn.render(sc, cam);
-  noSmooth = false;
-  rt.samples = ms;
-  if (two) {
+  if (deckSc && deckCam) {
     rn.clearDepth();
     rn.shadowMap.autoUpdate = false;
     if (deckSc.userData.fresh) {
       deckSc.userData.fresh = 0;
       rn.shadowMap.needsUpdate = true;
+      rn.compile(deckSc, deckCam); // all its shaders at once
     }
     rn.render(deckSc, deckCam);
     rn.shadowMap.autoUpdate = true;
   }
-  forget(rt);
   const n = bl.length;
   if (n) {
     brightM.uniforms.s.value = rt.texture;

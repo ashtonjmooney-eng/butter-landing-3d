@@ -11,26 +11,69 @@ function frame(now) {
 // Draws every view once while the loading words are still on screen. Otherwise the first look into the cockpit, the first
 // look into the cabin and the first crash each stop the game for a moment, because their shaders and pictures are not ready
 let warmed = null;
+// The first drawing of a thing makes its shader program and sends its shapes and pictures to the graphics chip. In the middle of a flight that stopped
+// the game for up to a sixth of a second. So all programs are ordered together (the computer makes them side by side, not one after the other), and then
+// everything is drawn once into a tiny picture nobody sees: also what is behind the camera, far away, or hidden until something breaks
+function warmAll(S, C) {
+  const L = [],
+    set = (o, k, v) => {
+      L.push([o, k, o[k]]);
+      o[k] = v;
+    },
+    walk = (o, hid) => {
+      if (o.isLight) return hid && o.visible && set(o, 'visible', false); // the number of lamps is part of every shader
+      if (!o.visible) {
+        if (o.parent === world) return; // belongs to another place
+        set(o, 'visible', true);
+        hid = 1;
+      }
+      if (o.isMesh || o.isPoints || o.isSprite) {
+        if (o.frustumCulled) set(o, 'frustumCulled', false);
+        if (o.isInstancedMesh && !o.count && o.instanceMatrix.count) set(o, 'count', 1);
+        if (!o.geometry.drawRange.count) set(o.geometry.drawRange, 'count', 3);
+      }
+      for (const c of o.children) walk(c, hid);
+    },
+    q = Q[qual],
+    small = ms => new T.WebGLRenderTarget(4, 4, { type: T.HalfFloatType, samples: ms }),
+    a = small(q.ms),
+    b = small(0);
+  if (q.ao) a.depthTexture = new T.DepthTexture(4, 4, T.UnsignedIntType, undefined, undefined, undefined, T.NearestFilter, T.NearestFilter);
+  walk(S, 0);
+  warming = 1;
+  if (S === sc) placeAll(sc, false);
+  rn.setRenderTarget(a);
+  rn.compile(S, C);
+  rn.render(S, C);
+  if (S === sc && mirQ[qual]) {
+    rn.shadowMap.autoUpdate = false;
+    rn.setRenderTarget(b);
+    rn.render(S, mirC);
+    rn.shadowMap.autoUpdate = true;
+  }
+  warming = 0;
+  while (L.length) {
+    const [o, k, v] = L.pop();
+    o[k] = v;
+  }
+  if (a.depthTexture) a.depthTexture.dispose();
+  a.dispose();
+  b.dispose();
+  sunFar.shadow.needsUpdate = true;
+}
 function warm() {
   if (!plane || !g || warmed === plane) return;
   warmed = plane;
   const v = view;
+  warmAll(sc, cam); // first the big one: all shaders at once
+  if (freeOn) for (const k of SKEY) if (SHORE[k]) rn.initTexture(shoreMap(k).t); // the shallow water of every airport on the way
   for (const q of qual == 'low' ? ['Cockpit'] : ['Cockpit', 'Cabin']) {
     view = q;
     tick(0, performance.now());
+    if (deckSc) warmAll(deckSc, deckCam);
   }
   view = v;
   tick(0, performance.now());
-  const l = (plane.inside || []).map(o => [o, o.visible]);
-  for (const [o] of l) {
-    o.visible = true;
-    o.traverse(m => ((m.userData.fc = m.frustumCulled), (m.frustumCulled = false)));
-  }
-  draw();
-  for (const [o, on] of l) {
-    o.visible = on;
-    o.traverse(m => (m.frustumCulled = m.userData.fc));
-  }
   camS.vk = null;
   last = performance.now();
 }
@@ -244,5 +287,8 @@ segSync();
 fillR();
 todT();
 lensAll();
+placeAll(sc, true);
+rn.setRenderTarget(rt);
+rn.compile(sc, cam);
 $('load').classList.remove('on');
 requestAnimationFrame(frame);

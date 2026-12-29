@@ -403,7 +403,7 @@ function plant(p, k, list, chunk = 450, cast = true) {
     f.receiveShadow = true;
     f.boundingSphere = L.reduce((a, o) => a.union(o.m.boundingSphere), L[0].m.boundingSphere.clone());
     const F = { f, L, all: n, far: n, old: 1 };
-    f.onBeforeRender = (r, s, c) => (f.count = c === mirC ? F.all : F.far);
+    f.onBeforeRender = (r, s, c) => (f.count = c === mirC || warming ? F.all : F.far);
     for (const o of L) o.F = F;
     p.add(f);
   }
