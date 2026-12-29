@@ -14,6 +14,7 @@
     "test:crash": "node build.mjs && node tests/crash.mjs",
     "test:touchdown": "node build.mjs && node tests/touchdown.mjs",
     "test:wings": "node build.mjs && node tests/wings.mjs",
+    "test:menu": "node build.mjs && node tests/menu.mjs",
     "app": "node tools/mac-app.mjs",
     "test:app": "node tests/app.mjs",
     "map": "node tools/code-map.mjs",

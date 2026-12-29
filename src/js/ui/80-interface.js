@@ -273,7 +273,7 @@ function toTitle() {
     document.body.dataset.world = 'sim';
     demoInit();
     ui();
-    if (cfg.mode == 'free') tripMap();
+    stageSet('home');
   });
 }
 const setPause = v => {

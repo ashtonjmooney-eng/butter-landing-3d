@@ -16,6 +16,7 @@ const wets = []; // every mesh with a water surface
 const noMir = o => (o.layers.set(NOMIR), o);
 // height of the mirror in the scene: wet ground when low over a runway in the rain, otherwise the water
 function mirY() {
+  if (shedOn) return 0;
   if (freeOn) {
     const k = frK(g.fr),
       s = SITES[k];
@@ -26,6 +27,7 @@ function mirY() {
   return ocean.visible ? ocean.position.y : 0;
 }
 function mirSee() {
+  if (shedOn) return 1;
   if (U.uWx.value.y > 0.05) return 1;
   if (isOg()) return 0; // OG Water has no mirror
   if (ocean.visible) return 1;

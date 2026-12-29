@@ -5,8 +5,11 @@ import { open } from './lib/harness.mjs';
 const deck = t => ({ mode: 'sim', type: t, map: 'city', js: "cfg.seat='c';setView('Cockpit');reset();for(let i=0;i<240;i++)step(1/60)" });
 const chase = map => ({ mode: 'sim', type: 2, map, js: "setView('Chase');reset();for(let i=0;i<300;i++)step(1/60)" });
 const SCENES = {
-  'menu': { js: "setMode('sim');demo.st=3" },
-  'menu-free': { js: "setMode('free');demo.st=3" },
+  'menu': { js: 'demo.st=3' },
+  'menu-hangar': { js: "stageSet('hangar');for(let i=0;i<420;i++)tick(1/60,performance.now())" },
+  'menu-modes': { js: "stageSet('modes');demo.st=3" },
+  'menu-sim': { js: "setMode('sim');stageSet('setup');demo.st=3" },
+  'menu-free': { js: "setMode('free');stageSet('setup');demo.st=3" },
   'cockpit-a330': deck(0), 'cockpit-777': deck(1), 'cockpit-a320': deck(2), 'cockpit-concorde': deck(3),
   'map-city': chase('city'), 'map-valley': chase('valley'), 'map-island': chase('island'), 'map-bay': chase('bay'), 'map-lax': chase('lax'),
   'weather-storm': { mode: 'sim', type: 2, map: 'city', js: "wxPick('storm');setView('Chase');reset();for(let i=0;i<300;i++)step(1/60)" },

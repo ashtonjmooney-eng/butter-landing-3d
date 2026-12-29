@@ -42,7 +42,7 @@ Time of day
 
 `day` `dusk` `night` `sunDir` `nightCbs` `curHr` `setTime()` `envBake()`
 
-## `src/js/core/07-reflections.js` (95 lines)
+## `src/js/core/07-reflections.js` (97 lines)
 
 Mirror: the scenery is drawn once more, upside down, for water and wet ground
 
@@ -218,31 +218,37 @@ Los Angeles: four runways between the city and the ocean, laid out like the real
 
 `LAZ` `laxCol` `LATILE` `laTile()` `LAFREE` `buildLax()` `laxRunways()`
 
-## `src/js/sim/50-free-flight.js` (726 lines)
+## `src/js/sim/48-wing-strike.js` (171 lines)
+
+Wing strikes: a wing tip or engine that meets the ground, a hill or a building
+
+`WPARTS` `_wgQ` `_wgV` `_wgM` `bendTip()` `wingAt` `wingStep()` `wingHit()` `wingSparks()` `wingBurn()` `wingTorn()` `wingBuilding()` `blast()`
+
+## `src/js/sim/50-free-flight.js` (731 lines)
 
 Free flight: one world, any airport to any airport
 
 `freeOn` `trip` `siteG` `siteA` `_K` `_Kq` `_fv` `_fq` `frK` `frA` `wrapA` `gPos` `gYaw` `hdgOf` `applyFrame()` `freeWorld()` `enterFree()` `leaveFree()` `sceneT` `farSea` `deckCl` `highSky()` `siteLod()` `gndL` `isSea` `gndAt` `rough` `setFr()` `pickFr()` `SPD` `vFree` `VR` `TMX` `chaseYaw` `flyAn` `initFree()` `setThrust()` `takeoffStep()` `airFree()` `hitGround()` `freeCam()` `crashYaw` `felled` `knT` `_z0` `_km` `fellAt()` `clearFelled()` `knock()` `needMap()` `showMap()`
 
-## `src/js/sim/51-state.js` (355 lines)
+## `src/js/sim/51-state.js` (359 lines)
 
 Flight, rollout, crash and replay. State is plain numbers so it can be recorded
 
 `RAT` `LIM` `g` `plane` `mode` `paused` `my` `mx` `ready` `len` `view` `keys` `input` `cfg` `rec` `events` `puffs` `crash` `simT` `recT` `rp` `newG` `FIELDS` `STEPF` `reset()` `gearTip` `ev` `low()` `puff` `partG` `R1`
 
-## `src/js/sim/52-damage.js` (740 lines)
+## `src/js/sim/52-damage.js` (742 lines)
 
 Damage you can see: torn tyres, venting struts, scraped and crumpled skin, loose debris, marks on the ground
 
 `tornMemo` `tornTyre()` `tyreD` `showTyres()` `FL_A` `SP_N` `_fA` `_fB` `_fC` `setFlaps()` `PGRP` `_xm` `_xr` `_xt` `flexM()` `scarTex` `scarMesh()` `dents` `dentN` `dent()` `applyDents()` `junk` `JN` `junkM` `_jo` `scrap` `showJunk()` `marks` `MN` `markG` `mkP` `mkC` `markO` `markG` `markL` `markV` `markR` `mark()` `showMarks()` `RUB` `GOU` `wipeDamage()` `tailAt` `tailFx()` `tailHit()` `gearFx()` `gearHit()` `touchdown()` `hint()` `downgrade()` `finish()`
 
-## `src/js/sim/53-step.js` (298 lines)
+## `src/js/sim/53-step.js` (299 lines)
 
 Pitch is a rotation with inertia (rate g.q). In the air the flight controls steer it; on the ground the aircraft pivots on the main wheels.
 
 `step()` `snap()`
 
-## `src/js/sim/54-crash.js` (304 lines)
+## `src/js/sim/54-crash.js` (317 lines)
 
 Crash: rigid bodies joined by breakable joints; whatever is hit hardest lets go first
 
@@ -314,11 +320,17 @@ What surrounds the panels: moulded linings, upholstery, fittings, the wall behin
 
 `pillow()` `dkSkin()` `bump1` `slot1` `dkLining()` `pilotSeat()` `dkHeadset()` `dkFittings()` `dkBack()` `dkMats` `dkShade()` `dkLight()`
 
-## `src/js/audio/70-sound.js` (305 lines)
+## `src/js/audio/70-sound.js` (309 lines)
 
 Sound
 
 `gwG` `hsG` `scG` `sdG` `au` `vol` `eng` `lp` `whine` `wg` `bus` `noiseB` `rg` `rf` `bg_` `duck` `lastSay` `VC` `CLIPS` `VOICES` `audio()` `shot()` `beep` `say()` `onEvent()` `sound()`
+
+## `src/js/ui/79-menu-flow.js` (182 lines)
+
+The way through the menu: home, hangar, modes, setup. body[data-st] says which screen shows
+
+`stBusy` `STAGES` `planeName` `stageSet()` `stageGo()` `menuSound` `hangUI()` `hangSave()`
 
 ## `src/js/ui/80-interface.js` (537 lines)
 
@@ -350,7 +362,7 @@ World map: used by the menu, the corner map and the large map. North (heading 36
 
 `WM` `worldImg()` `drawMap()` `mapT` `trail` `mapBig` `setBig` `mapBig` `navTo()` `freeHud()`
 
-## `src/js/ui/85-menu.js` (134 lines)
+## `src/js/ui/85-menu.js` (128 lines)
 
 Menu: landing sim or free flight
 
@@ -362,17 +374,23 @@ Liquid Glass lensing: a displacement map per glass shape bends the picture along
 
 `lensOK` `lensN` `lensFor()` `lensEls` `lensAll` `fillR` `todT` `segSync` `segS` `setView` `SP` `seek` `play` `speed` `ticks()`
 
-## `src/js/ui/87-title-screen.js` (155 lines)
+## `src/js/ui/87-title-screen.js` (244 lines)
 
-Title screen: the aircraft fly around the city
+Title screen: a film of the aircraft flying, landing and taking off at Harbour City
 
-`demo` `dropDemo()` `demoInit()` `dPath` `demoStep()` `focus()`
+`demo` `dropDemo()` `demoInit()` `dPath` `TD0` `filmLand()` `filmGo()` `FILM` `demoStep()` `focus()`
 
 ## `src/js/ui/88-wheel.js` (256 lines)
 
 The Tab wheel: weather, crosswind, time of day, camera. The flight stands still while it is open
 
 `wheelOn` `whPg` `whAt` `whOf` `WI` `whGust` `whKt` `TOD` `whTod` `WHP` `WHT` `RO` `RI` `whL` `whArc` `whDraw()` `whMark()` `whPanel()` `whOpen()` `whPick()` `whBack` `wheelShow()` `whEase()` `wheelKey()` `whSlice` `whOwn` `whDir` `windChip()`
+
+## `src/js/ui/89-hangar.js` (742 lines)
+
+The hangar in the menu: a big shed with a roof hatch. The chosen aircraft drops in on its real springs
+
+`HGR` `shed` `shedOn` `shGlow` `shedFloor()` `shWall` `shedProps()` `buildShed()` `shedS0` `lowOf` `shedBuild()` `shedDrop()` `shedFall()` `shedPaint()` `shedRepaint` `shedMove()` `shedDust()` `shedShow()` `shedHide()` `shedStep()`
 
 ## `src/js/main/90-loop.js` (216 lines)
 

@@ -3,11 +3,6 @@ const setMode = m => {
   cfg.mode = m == 'free' ? 'free' : 'sim';
   save();
   document.body.dataset.gm = cfg.mode;
-  document.querySelectorAll('#modeSw button').forEach(b => {
-    const on = b.dataset.m2 == cfg.mode;
-    b.classList.toggle('on', on);
-    b.setAttribute('aria-pressed', on);
-  });
   if (cfg.mode == 'free') requestAnimationFrame(tripMap);
 };
 const saveTrip = () => {
@@ -81,7 +76,6 @@ $('swapB').onclick = () => {
   [trip.from, trip.to] = [trip.to, trip.from];
   saveTrip();
 };
-document.querySelectorAll('#modeSw button').forEach(b => (b.onclick = () => setMode(b.dataset.m2)));
 if (SITES[cfg.from] && SITES[cfg.to] && cfg.from != cfg.to) trip = { from: cfg.from, to: cfg.to };
 tripUI();
 setMode(cfg.mode);

@@ -17,7 +17,7 @@ function tick(rdt, now) {
     if (!demo) return;
     demoStep(rdt);
     T0 = demo.t;
-    particles(-1);
+    particles(demo.t);
     junkM[0].visible = junkM[1].visible = false;
     markG.setDrawRange(0, 0);
     markV = -1;
@@ -154,7 +154,7 @@ function tick(rdt, now) {
   if (airport && airport.userData.dish) airport.userData.dish.rotation.y = at * 1.6;
   if (freeOn) for (const k of SKEY) if (siteA[k].userData.dish) siteA[k].userData.dish.rotation.y = at * 1.6;
   if (mode != 'title') sound(s, on);
-  else if (vol) vol.gain.setTargetAtTime(0, au.currentTime, 0.1);
+  else if (vol) menuSound();
   if (toastT && mode == 'fly' && ready && performance.now() - toastT > 6500) {
     toast('');
     toastT = 0;
