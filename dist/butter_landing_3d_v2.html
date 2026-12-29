@@ -2424,7 +2424,7 @@ kbd {
 </div></div>
 <div class="modal" id="pauseP"><div class="box lg thick"><h2>Paused</h2><label class="row">Aircraft <select data-k="type"></select></label><label class="row">Livery <select data-k="liv"></select></label><label class="row co">Start <select data-k="cst"></select></label><label class="row co">Fuel <select data-k="fuel"></select></label><label class="row so">Runway <select data-k="len"></select></label><label class="row">Time of day <output class="tod"></output><input type="range" data-k="time" min="0" max="24" step=".25"></label><button class="b main" id="resume">Resume</button><button class="b" id="again3">Restart approach</button><button class="b setB">Settings</button><button class="b" id="home1">Main menu</button></div></div>
 <div class="modal" id="settings"><div class="box lg thick"><h2>Settings</h2><div id="tabs" class="sg" role="group" aria-label="Settings sections"><button data-t="g" class="on">Game</button><button data-t="s">Sound</button><button data-t="k">Keys</button></div>
-<div class="tab" data-t="g"><h3>Graphics</h3><label class="row">Quality <select data-k="qual"></select></label><label class="row">Water <select data-k="water"></select></label><label class="row">Field of view <input type="range" data-k="fov" min="35" max="95"></label><h3>Assists</h3><label class="row">Straighten the plane on landing <input type="checkbox" data-k="asl"></label><p class="hint">Turns the nose to the runway and levels the wings just before touchdown, then keeps you straight on the ground. You can still steer.</p><h3>Landing</h3><label class="row">Approach length <select data-k="app"></select></label><p class="hint" id="appH"></p><label class="row">Start with landing setup <input type="checkbox" data-k="setup"></label><p class="hint">Flaps full and spoilers on LAND. Turn off to set them yourself.</p><label class="row">Lower the nose manually <input type="checkbox" data-k="manual"></label><label class="row">Camera shake <input type="range" data-k="shake" min="0" max="100"></label><label class="row">Red edges on hard landings <input type="checkbox" data-k="red"></label></div>
+<div class="tab" data-t="g"><h3>Graphics</h3><label class="row">Quality <select data-k="qual"></select></label><label class="row">Water <select data-k="water"></select></label><label class="row">Field of view <input type="range" data-k="fov" min="35" max="95"></label><h3>Assists</h3><label class="row">Straighten the plane on landing <input type="checkbox" data-k="asl"></label><p class="hint">Turns the nose to the runway and levels the wings just before touchdown, then keeps you straight on the ground. You can still steer.</p><h3>Landing</h3><label class="row">Approach length <select data-k="app"></select></label><p class="hint" id="appH"></p><label class="row">Start with landing setup <input type="checkbox" data-k="setup"></label><p class="hint">Flaps full and spoilers on LAND. Turn off to set them yourself.</p><label class="row">Lower the nose manually <input type="checkbox" data-k="manual"></label><label class="row">Camera shake <input type="range" data-k="shake" min="0" max="100"></label><label class="row">Wings flex in flight <input type="checkbox" data-k="flex"></label><label class="row">Red edges on hard landings <input type="checkbox" data-k="red"></label></div>
 <div class="tab" data-t="s" hidden><label class="row">Sound <input type="checkbox" data-k="snd"></label><label class="row">Volume <input type="range" data-k="vol" min="0" max="100"></label><label class="row">Altitude callouts <input type="checkbox" data-k="call"></label><label class="row">Voice <select data-k="voice"></select></label><button class="b" id="prev">Preview voice</button></div>
 <div class="tab" data-t="k" hidden><p class="hint" id="bindM" aria-live="polite"></p><div id="binds"></div><button class="b" id="bindR">Reset all keys</button></div><button class="b main" id="setX">Done</button></div></div>
 </div>
@@ -15892,6 +15892,7 @@ const cfg = {
   call: true,
   shake: 100,
   red: true,
+  flex: true,
   qual: 'medium',
   water: '3d',
   asl: false,
@@ -17293,7 +17294,7 @@ function startCrash(tail, soft) {
     gf: rough(),
     wet: freeOn ? isSea(g.x, g.d, g.fr) : rough() && partG < seaL(simMap) + 0.1,
     tail: tail ? 1 : 0,
-    bn: { aft: g.ab, L: g.fx, R: g.fx },
+    bn: { aft: g.ab, L: cfg.flex ? g.fx : 0, R: cfg.flex ? g.fx : 0 },
     bv: { aft: tail ? -0.7 : (-0.1 * f) / 5, L: -f * 0.09, R: -f * 0.09 }
   };
   PARTS.forEach(n => (crash.dmg[n] = 0));
@@ -17603,7 +17604,8 @@ nightCbs.push(n => {
 });
 const _fxm = new T.Matrix4();
 function posePlane(P, s, cruise) {
-  const S = P.S;
+  const S = P.S,
+    fx = cfg.flex ? (s.fx || 0) * (S.conc ? 0.25 : 1) : 0; // Settings > Wings flex: only how the wings look
   eul.set(s.p, s.yaw, -s.roll);
   _q.setFromEuler(eul);
   _a.set(s.x, s.h, -s.d);
@@ -17613,7 +17615,7 @@ function posePlane(P, s, cruise) {
     if (s.pose) m.compose(s.pose[n].p, s.pose[n].q, _b);
     else {
       m.compose(_a, _q, _b);
-      if (!cruise) m.multiply(flexM(S, n, (s.fx || 0) * (S.conc ? 0.25 : 1), (s.fx || 0) * (S.conc ? 0.25 : 1), s.ab || 0, _fxm));
+      if (!cruise) m.multiply(flexM(S, n, fx, fx, s.ab || 0, _fxm));
     }
     P.P[n].matrixWorldNeedsUpdate = true;
   }

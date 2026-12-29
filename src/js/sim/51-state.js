@@ -41,6 +41,7 @@ const cfg = {
   call: true,
   shake: 100,
   red: true,
+  flex: true,
   qual: 'medium',
   water: '3d',
   asl: false,

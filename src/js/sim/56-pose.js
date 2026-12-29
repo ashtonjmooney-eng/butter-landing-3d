@@ -6,7 +6,8 @@ nightCbs.push(n => {
 });
 const _fxm = new T.Matrix4();
 function posePlane(P, s, cruise) {
-  const S = P.S;
+  const S = P.S,
+    fx = cfg.flex ? (s.fx || 0) * (S.conc ? 0.25 : 1) : 0; // Settings > Wings flex: only how the wings look
   eul.set(s.p, s.yaw, -s.roll);
   _q.setFromEuler(eul);
   _a.set(s.x, s.h, -s.d);
@@ -16,7 +17,7 @@ function posePlane(P, s, cruise) {
     if (s.pose) m.compose(s.pose[n].p, s.pose[n].q, _b);
     else {
       m.compose(_a, _q, _b);
-      if (!cruise) m.multiply(flexM(S, n, (s.fx || 0) * (S.conc ? 0.25 : 1), (s.fx || 0) * (S.conc ? 0.25 : 1), s.ab || 0, _fxm));
+      if (!cruise) m.multiply(flexM(S, n, fx, fx, s.ab || 0, _fxm));
     }
     P.P[n].matrixWorldNeedsUpdate = true;
   }
