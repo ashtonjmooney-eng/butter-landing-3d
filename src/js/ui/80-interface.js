@@ -335,6 +335,11 @@ const over = e =>
   );
 const move = e => {
   if (mode != 'fly' || paused || over(e)) return;
+  if (mouseOff && e.pointerType == 'mouse') {
+    if (!ready) my = 0.5;
+    ready = true;
+    return;
+  }
   ready = true;
   const r = box.getBoundingClientRect(),
     y = (e.clientY - r.top) / r.height;
@@ -344,6 +349,7 @@ const move = e => {
   kbX = 0;
   if (e.type == 'pointerdown' && e.pointerType != 'mouse' && g.phase == 'roll') g.mref = mx;
   my = clamp(Y);
+  if (whOf && whOf.roll) g.mref = null; // the way back to the pointer is not a steering order on the landing roll
 };
 const lookable = () => mode != 'title' && (cfg.view == 'Cockpit' || cfg.view == 'Cabin') && !(g && g.crashed);
 let lookOn = null;
@@ -513,6 +519,7 @@ addEventListener('keydown', e => {
   if (btn && (a || c == 'Space')) document.activeElement.blur();
   if (e.repeat) return;
   if (a == 'wheel') wheelShow(1);
+  else if (a == 'mouse') mouseFree(!mouseOff);
   else if (a == 'cam') nextView();
   else if (a && /^v\d$/.test(a)) setView(VIEWS[+a[1]]);
   else if (a == 'again') {

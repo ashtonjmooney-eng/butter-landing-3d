@@ -17,6 +17,7 @@ const bindUI = () => {
   $('brkS').textContent = matchMedia('(pointer:coarse)').matches ? 'hold' : 'hold ' + keyName(bind.brk);
   $('kW').textContent = keyName(bind.wheel || 'Tab');
   $('wheelB').title = 'Weather and options (' + keyName(bind.wheel) + ')';
+  $('mouseB').title = 'Free the mouse from steering' + (bind.mouse ? ' (' + keyName(bind.mouse) + ')' : '');
   $('pause').title = 'Pause (' + keyName(bind.pause) + ')';
   $('again').title = 'Restart approach (' + keyName(bind.again) + ')';
   if (plane && g) cfgHud(g, 1);

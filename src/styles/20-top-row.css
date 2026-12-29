@@ -140,3 +140,9 @@
   display: flex;
   animation: pop 0.4s var(--sp) both;
 }
+/* a finger only steers while it is on the picture, so touch screens do not need the free mouse */
+@media (pointer: coarse) {
+  #mouseB {
+    display: none;
+  }
+}

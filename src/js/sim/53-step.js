@@ -5,6 +5,7 @@ function step(dt) {
   simT += dt;
   g.t = simT;
   if (ready || g.free) wxStep(dt);
+  mouseRest(dt);
   wxFeet(dt);
   const stick = () => {
       if (held('up')) my = clamp(my - dt * 0.55);

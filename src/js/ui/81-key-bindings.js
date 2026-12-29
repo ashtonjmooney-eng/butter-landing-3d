@@ -26,6 +26,7 @@ const ACT = [
     ['Game'],
     ['wheel', 'Weather and options wheel', 'Tab'],
     ['hud', 'Hide or show the UI', 'KeyU'],
+    ['mouse', 'Mouse steering on or off', 'KeyL'],
     ['pause', 'Pause', 'KeyP'],
     ['again', 'Restart', 'Backspace'],
     ['map', 'Large map (free flight)', 'KeyM'],

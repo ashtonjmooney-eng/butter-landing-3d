@@ -266,7 +266,7 @@ Damage you can see: torn tyres, venting struts, scraped and crumpled skin, loose
 
 `tornMemo` `tornTyre()` `tyreD` `showTyres()` `FL_A` `SP_N` `_fA` `_fB` `_fC` `setFlaps()` `PGRP` `_xm` `_xr` `_xt` `flexM()` `scarTex` `scarMesh()` `dents` `dentN` `dent()` `applyDents()` `junk` `JN` `junkM` `_jo` `scrap` `showJunk()` `marks` `MN` `markG` `mkP` `mkC` `markO` `markG` `markL` `markV` `markR` `mark()` `showMarks()` `RUB` `GOU` `wipeDamage()` `tailAt` `tailFx()` `tailHit()` `gearFx()` `gearHit()` `touchdown()` `hint()` `downgrade()` `finish()`
 
-## `src/js/sim/53-step.js` (299 lines)
+## `src/js/sim/53-step.js` (300 lines)
 
 Pitch is a rotation with inertia (rate g.q). In the air the flight controls steer it; on the ground the aircraft pivots on the main wheels.
 
@@ -356,6 +356,12 @@ Sound
 
 `gwG` `hsG` `scG` `sdG` `au` `vol` `eng` `lp` `whine` `wg` `bus` `noiseB` `rg` `rf` `bg_` `duck` `lastSay` `VC` `CLIPS` `VOICES` `audio()` `shot()` `beep` `say()` `onEvent()` `sound()`
 
+## `src/js/ui/75-free-mouse.js` (22 lines)
+
+Free mouse: the mouse stops steering, so it can go to the buttons. The stick stays where it was and the keys still fly
+
+`mouseOff` `mouseFree()` `mouseRest`
+
 ## `src/js/ui/76-hide-ui.js` (37 lines)
 
 Hide UI: only the picture stays, in the hangar, in flight and in a replay. Pause, settings, the wheel and the landing result still open
@@ -380,13 +386,13 @@ The way through the menu: home, hangar, modes, setup. body[data-st] says which s
 
 `stBusy` `STAGES` `planeName` `stageSet()` `stageGo()` `menuSound` `hangUI()` `hangSave()`
 
-## `src/js/ui/80-interface.js` (551 lines)
+## `src/js/ui/80-interface.js` (558 lines)
 
 Interface
 
 `SK` `save` `names` `toastT` `toast()` `card()` `results()` `ui()` `SEL` `livFill()` `applyCfg()` `freePlane()` `dryAir` `loadPlane()` `pick` `busy` `fly()` `toTitle()` `setPause` `over` `move` `lookable` `lookOn` `tch` `lookBy` `hovT` `hovE` `hover()` `hold` `nextView()`
 
-## `src/js/ui/81-key-bindings.js` (83 lines)
+## `src/js/ui/81-key-bindings.js` (84 lines)
 
 Key bindings
 
@@ -398,7 +404,7 @@ Flaps and spoilers
 
 `flMax` `flN` `vref` `setFlap()` `setSpoil()` `click` `setGearSel()` `revT` `revNo()` `cfK` `cfgHud()`
 
-## `src/js/ui/83-key-list.js` (99 lines)
+## `src/js/ui/83-key-list.js` (100 lines)
 
 The key list in settings
 

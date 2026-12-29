@@ -51,6 +51,25 @@ await open(async T => {
   await click('#go');
   await T.page.waitForFunction(() => mode == 'fly', null, { timeout: 120000 });
   check(await T.ev(() => { reset(); ready = true; for (let i = 0; i < 60; i++) { step(1 / 60); tick(0.001, performance.now()); } return plane.type == +cfg.type && !shedOn && !cam.view?.enabled && sc.environment == envRT.texture; }), 'Fly starts with the chosen aircraft, and the daylight is back');
+  // the free mouse: it moves to a button and the stick stays, the keys still fly, and back again the stick follows it smoothly
+  const fm = await T.ev(async () => {
+    const ptr = (x, y, type = 'pointermove') => box.dispatchEvent(new PointerEvent(type, { bubbles: true, clientX: x, clientY: y, pointerType: 'mouse' }));
+    const key = (type, code) => document.body.dispatchEvent(new KeyboardEvent(type, { bubbles: true, code }));
+    const W = innerWidth, H = innerHeight, r = {};
+    ptr(W * 0.7, H * 0.4);
+    r.steers = Math.abs(mx - 0.7) < 0.02 && Math.abs(my - 0.4) < 0.02;
+    key('keydown', 'KeyL'); key('keyup', 'KeyL');
+    ptr(W * 0.1, H * 0.95); ptr(W * 0.1, H * 0.9, 'pointerdown');
+    r.stays = Math.abs(mx - 0.7) < 0.02 && Math.abs(my - 0.4) < 0.02 && $('mouseB').classList.contains('on');
+    const y0 = my; key('keydown', 'ArrowUp'); for (let i = 0; i < 12; i++) step(1 / 60); key('keyup', 'ArrowUp');
+    r.keys = my < y0 - 0.05;
+    Object.assign(g, { d: 1900, h: 0, vs: 0, v: 50, down: 1, phase: 'roll' }); for (let i = 0; i < 90; i++) step(1 / 60);
+    r.centre = Math.abs(mx - 0.5) < 0.02;
+    const m0 = mx; $('mouseB').click(); ptr(W * 0.2, H * 0.5); r.soft = !mouseOff && Math.abs(mx - m0) < 0.05;
+    await new Promise(q => setTimeout(q, 1600)); ptr(W * 0.2, H * 0.5); r.back = Math.abs(mx - 0.2) < 0.02;
+    return r;
+  });
+  check(Object.values(fm).every(Boolean), 'the mouse can be freed from steering and taken back: ' + JSON.stringify(fm));
   // leave while the aircraft still rolls, with every flight button on the screen
   const shown = await T.ev(() => { setView('Cockpit'); Object.assign(g, { d: 1900, h: 0, vs: 0, v: 40, down: 1, phase: 'roll' }); tick(0.03, performance.now()); hudT = 0; tick(0.001, performance.now()); const n = $('roll').offsetHeight; $('rud').classList.add('on'); toTitle(); return n; });
   await T.page.waitForFunction(() => demo && document.body.dataset.st == 'home', null, { timeout: 60000 });
