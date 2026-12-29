@@ -8,7 +8,7 @@ Per-aircraft handling is `HV` in `world/33-parked-jets.js`: `v` approach speed (
 
 - The stick sets a target pitch. Pitch is a damped rotation with rate `g.q`, so the nose has weight. That slow answer was asked for.
 - In the landing sim, sink rate comes from pitch above trim, speed error, spoilers and ground effect below 30 ft. Autothrust holds approach speed and goes idle in the flare.
-- On the ground the aircraft pivots on the main wheels, the nose falls faster as lift dies, and bogies tilt (`cfg.tilt`, `g.tl`).
+- On the ground the aircraft pivots on the main wheels, the nose falls faster as lift dies, and bogies tilt (`cfg.tilt`, `g.tl`). After touchdown nothing folds or drops by itself: the trucks keep their tilt while the nose is held up and flatten only with the pitch, and the nose rises again only if the player eases the stick and pulls again (`g.el0`).
 - Flap steps `g.fs` 0 to 4, moving position `g.fl` 0 to 1. Spoiler modes `g.sm`: 0 off, 1 land (armed), 2 half, 3 full. **Reverse thrust works only with spoilers in Land.**
 - Gear selector `g.gs`, real position `g.gr` 0 to 1.
 
@@ -20,6 +20,7 @@ Per-aircraft handling is `HV` in `world/33-parked-jets.js`: `v` approach speed (
 - `wxWind()` works out the wind at the aircraft: it grows with height (power 0.15), gusts, shakes in rough air and swirls round a tornado. `g.wX` blows to the right, `g.wH` is a headwind.
 - `wxLat()` is the sideways physics. A change of wind is first felt as slip `g.sl`; the fin swings the nose into the wind (crab `g.cb`), and only then does the aircraft drift.
 - **Nothing straightens the nose for the player. The owner asked for that.** `wxFeet()` turns the rudder keys (`,` and `.`), the arrows, the mouse and the touch buttons into `g.rd`. In the air the rudder takes out up to `RUD` (13 degrees) of crab. Above 0.2 rad left at touchdown the landing is rated "Landed sideways".
+- Wing flex (`g.fx`) is only a picture: nothing in the physics reads it. Settings > Wings flex in flight (`cfg.flex`, on by default) turns it off in `posePlane()`. A damaged wing still sags in a crash.
 - Settings > Assists (`cfg.asl`, off by default) lets the game press the rudder: `asAir()` fades it in below 26 ft, `asBank()` levels the wings, and on the roll it steers straight. It uses the same `g.rd` and physics, up to twice a foot's rudder, and the player's own input goes first.
 - `wxRollout()` is the landing roll: the tyres push the aircraft where the nose points, as hard as the grip allows, so a crooked nose runs it off the centreline until the pilot steers. The take-off run still uses `wxGround()`.
 - Slip lifts the windward wing. With "Pitch only" controls the autopilot lowers a wing into the wind; with full controls the player does it.

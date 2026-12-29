@@ -49,7 +49,7 @@ function startCrash(tail, soft) {
     gf: rough(),
     wet: freeOn ? isSea(g.x, g.d, g.fr) : rough() && partG < seaL(simMap) + 0.1,
     tail: tail ? 1 : 0,
-    bn: { aft: g.ab, L: g.fx, R: g.fx },
+    bn: { aft: g.ab, L: cfg.flex ? g.fx : 0, R: cfg.flex ? g.fx : 0 },
     bv: { aft: tail ? -0.7 : (-0.1 * f) / 5, L: -f * 0.09, R: -f * 0.09 }
   };
   PARTS.forEach(n => (crash.dmg[n] = 0));

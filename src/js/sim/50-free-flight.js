@@ -352,7 +352,7 @@ function takeoffStep(dt, S, H) {
     g.idle = 0;
     g.cap = 0;
     g.p0 = 0;
-    g.pk1 = g.pk2 = 0;
+    g.pk2 = 0;
   }
 }
 function airFree(dt, S, H, stick) {

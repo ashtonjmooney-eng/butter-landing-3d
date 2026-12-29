@@ -230,13 +230,13 @@ Flight, rollout, crash and replay. State is plain numbers so it can be recorded
 
 `RAT` `LIM` `g` `plane` `mode` `paused` `my` `mx` `ready` `len` `view` `keys` `input` `cfg` `rec` `events` `puffs` `crash` `simT` `recT` `rp` `newG` `FIELDS` `STEPF` `reset()` `gearTip` `ev` `low()` `puff` `partG` `R1`
 
-## `src/js/sim/52-damage.js` (741 lines)
+## `src/js/sim/52-damage.js` (740 lines)
 
 Damage you can see: torn tyres, venting struts, scraped and crumpled skin, loose debris, marks on the ground
 
 `tornMemo` `tornTyre()` `tyreD` `showTyres()` `FL_A` `SP_N` `_fA` `_fB` `_fC` `setFlaps()` `PGRP` `_xm` `_xr` `_xt` `flexM()` `scarTex` `scarMesh()` `dents` `dentN` `dent()` `applyDents()` `junk` `JN` `junkM` `_jo` `scrap` `showJunk()` `marks` `MN` `markG` `mkP` `mkC` `markO` `markG` `markL` `markV` `markR` `mark()` `showMarks()` `RUB` `GOU` `wipeDamage()` `tailAt` `tailFx()` `tailHit()` `gearFx()` `gearHit()` `touchdown()` `hint()` `downgrade()` `finish()`
 
-## `src/js/sim/53-step.js` (297 lines)
+## `src/js/sim/53-step.js` (298 lines)
 
 Pitch is a rotation with inertia (rate g.q). In the air the flight controls steer it; on the ground the aircraft pivots on the main wheels.
 
@@ -254,7 +254,7 @@ Replay
 
 `FRI` `YWI` `sample()` `startReplay()` `stopReplay()`
 
-## `src/js/sim/56-pose.js` (50 lines)
+## `src/js/sim/56-pose.js` (51 lines)
 
 Posing planes from a state
 

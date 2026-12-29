@@ -42,6 +42,7 @@ await open(async T => {
 | smoke | pass: A320 202, A330 184, 777 176, Concorde 206 ft/min; 7 cameras; replay |
 | concorde | pass: lift-off 193 kt, Mach 2.02 at 56,098 ft, one boom, engine relight, 3 cockpit clicks |
 | crash | pass: sea, hill, gear-up runway |
+| touchdown | pass: trucks and tail stay still until the player lowers the nose |
 | weather (29 December) | pass: the wheel, a landing in each of 8 weathers, crab 0 to 27 degrees, replay, Concorde in rain, free flight in rain |
 | trips | pass: all 4 flights arrive, 152 to 225 ft/min |
 

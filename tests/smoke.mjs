@@ -14,6 +14,22 @@ await open(async T => {
     const n = await T.ev(v => { setView(v); for (let i = 0; i < 3; i++) tick(0.03, performance.now()); return rn.info.render.triangles + '/' + view; }, v);
     check(n.endsWith('/' + v), `camera ${v}`);
   }
+  // Settings > Wings flex in flight: the wing moves against the body only while it is on, and flying is the same either way
+  const fx = await T.ev(() => {
+    const out = [];
+    cfg.type = '2'; applyCfg('type'); loadPlane();
+    for (const on of [true, false]) {
+      cfg.flex = on;
+      const r = landJet();
+      g.fx = 0.05;
+      posePlane(plane, g, false);
+      const a = plane.P.mid.matrix.elements, b = plane.P.tipL.matrix.elements;
+      out.push([Math.max(...a.map((v, i) => Math.abs(v - b[i]))) > 1e-6, r.fpm]);
+    }
+    cfg.flex = true;
+    return out;
+  });
+  check(fx[0][0] && !fx[1][0] && fx[0][1] == fx[1][1], `wing flex on: ${fx[0][0] ? 'moves' : 'stiff'}, off: ${fx[1][0] ? 'moves' : 'stiff'}, landing ${fx[0][1]} and ${fx[1][1]} fpm`);
   const m = await T.ev(() => { landConc(); startReplay(); tick(0.03, performance.now()); const a = mode; stopReplay(); return a; });
   check(m == 'replay', 'replay opens');
 });
