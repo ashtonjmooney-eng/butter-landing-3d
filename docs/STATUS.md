@@ -18,6 +18,7 @@
 13. 3D water: a simulated sea with real moving waves whose length, height and speed follow the wind; foam on breaking crests, surf, rain rings, reflections, and boats that ride the waves. Settings > Water switches back to OG Water, the first look, which the owner wants kept as it was. Mirrors on wet runways; contact shadows.
 14. More detailed maps: woods, rock and meadows on the hills, new trees, eight kinds of building walls with real depth and shop fronts, concrete slabs, tyre marks and joints at the airports.
 15. Los Angeles (LAX), a fifth airport from a photo and the real layout: four runways, nine terminals, the Theme Building, the tower, the city around it, the beach, downtown and the hills. Some places (downtown, the hills) stand closer than in reality so they can be seen.
+16. After touchdown the tilted wheel trucks no longer fold flat by themselves and the tail no longer drops back: both follow the nose as the player lowers it. Settings > Wings flex in flight turns the wing flex off (on by default).
 
 Real airline liveries (Qantas, Lufthansa, Midwest) were requested once and not made, because those are protected designs. The game uses invented airlines.
 

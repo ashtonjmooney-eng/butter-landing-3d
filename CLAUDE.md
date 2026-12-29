@@ -13,6 +13,7 @@ npm run test:concorde  # takeoff, climb to Mach 2, sonic boom, engines, cockpit 
 npm run test:trips     # slow: a robot pilot flies 6 complete free flights
 npm run test:weather   # the Tab wheel, every weather, crosswind landings, replay
 npm run test:crash     # sea, hill and belly-landing crashes
+npm run test:touchdown # after touchdown no wheel folds and no tail drops by itself
 npm run shots -- cockpit-a320 menu   # screenshots into tests/out/ (no names = every scene)
 npm run app            # make the Mac app and put it in /Applications (first time, or after changing app/)
 npm run test:app       # the installed Mac app: updates itself, waits during flights, survives bad source

@@ -8,7 +8,7 @@ Per-aircraft handling is `HV` in `world/33-parked-jets.js`: `v` approach speed (
 
 - The stick sets a target pitch. Pitch is a damped rotation with rate `g.q`, so the nose has weight. That slow answer was asked for.
 - In the landing sim, sink rate comes from pitch above trim, speed error, spoilers and ground effect below 30 ft. Autothrust holds approach speed and goes idle in the flare.
-- On the ground the aircraft pivots on the main wheels, the nose falls faster as lift dies, and bogies tilt (`cfg.tilt`, `g.tl`).
+- On the ground the aircraft pivots on the main wheels, the nose falls faster as lift dies, and bogies tilt (`cfg.tilt`, `g.tl`). After touchdown nothing folds or drops by itself: the trucks keep their tilt while the nose is held up and flatten only with the pitch, and the nose rises again only if the player eases the stick and pulls again (`g.el0`).
 - Flap steps `g.fs` 0 to 4, moving position `g.fl` 0 to 1. Spoiler modes `g.sm`: 0 off, 1 land (armed), 2 half, 3 full. **Reverse thrust works only with spoilers in Land.**
 - Gear selector `g.gs`, real position `g.gr` 0 to 1.
 

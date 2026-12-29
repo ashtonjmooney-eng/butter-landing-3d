@@ -622,8 +622,7 @@ function touchdown() {
   g.tdT = simT;
   g.tl0 = g.tl;
   g.p0 = g.p;
-  g.el = clamp((0.5 - my) * 2.2, -1, 1);
-  g.tq = 0;
+  g.el = g.el0 = clamp((0.5 - my) * 2.2, -1, 1);
   g.notes = [];
   g.cap = 0;
   g.ev = (-Math.max(0.4, f / 196.85) / S.ext) * 0.8;
@@ -718,7 +717,7 @@ function hint() {
       ? 'Hold Reverse and Brakes to slow down'
       : (bind.rev ? 'Hold ' + keyName(bind.rev) + ': reverse thrust  ·  ' : '') + (bind.brk ? 'Hold ' + keyName(bind.brk) + ': brakes' : ''),
     S.ax > 1 && cfg.manual && Math.abs(g.tl0) > 0.03
-      ? 'The wheels settle first. Then ease the nose down: it is heavy, so stay gentle'
+      ? 'Ease the nose down and the wheels settle with it. It is heavy, so stay gentle'
       : cfg.manual
         ? 'Ease the nose down. It is heavy, so stay gentle'
         : 'Stop before the end of the runway'

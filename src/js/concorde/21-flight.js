@@ -182,7 +182,7 @@ function concTakeoff(dt) {
     g.idle = 0;
     g.cap = 0;
     g.p0 = 0;
-    g.pk1 = g.pk2 = 0;
+    g.pk2 = 0;
   }
 }
 function concDyn(dt, S, H, alt, rwy) {

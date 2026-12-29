@@ -121,25 +121,22 @@ function step(dt) {
     const bog = S.ax > 1 && Math.abs(g.tl0) > 0.03,
       k = ((g.v + g.wH * clamp(g.v / 30)) / H.v) ** 2,
       pc = (S.ext * 0.6) / -S.nzG,
-      W = 0.042 * (bog && !g.truck ? 0.5 : 1) * (1 + 0.55 * (1 - k)); // W: the nose is heavier than the tail, more so as the wing stops lifting
+      W = 0.042 * (1 + 0.55 * (1 - k)); // W: the nose is heavier than the tail, more so as the wing stops lifting
     const e = cfg.manual ? clamp((0.5 - my) * 2.2, -1, 1) : clamp((W - (g.p > 0.035 ? 0.026 : 0.015)) / (0.058 * Math.max(k, 0.05)), -1, 1);
     g.el += (e - g.el) * Math.min(dt * 3.2, 1);
-    // bogies: the tilted truck is pressed flat by the weight coming onto it
+    // bogies: the trucks keep their tilt while the nose is held up and settle only as far as the player lowers it.
+    // Nothing folds by itself: g.tl follows the pitch, from the angle at touchdown (g.p0) to flat just before the nose wheel
     if (!g.truck) {
-      if (!bog) {
+      const up = g.p0 - pc;
+      if (!bog) g.tl = 0;
+      else if (up > 0.03) {
+        const k = g.tl0 * clamp((g.p - pc) / up / 0.8 - 0.25);
+        if (Math.abs(k) < Math.abs(g.tl)) g.tl = k;
+      } else g.tl -= Math.sign(g.tl0) * Math.min(Math.abs(g.tl), dt * 0.12); // landed flat: the weight eases them down
+      if (!g.tl) {
         g.truck = 1;
-        g.tl = 0;
-      } else {
-        const sg = Math.sign(g.tl0);
-        g.tq += (0.1 + 0.3 * g.sp + 0.6 * Math.max(0, -g.el) + g.fpm / 2600 - g.tq) * Math.min(dt * 5, 1);
-        g.tl -= sg * g.tq * dt;
-        if (g.tl * sg <= 0) {
-          g.tl = 0;
-          g.truck = 1;
-          g.pk1 = g.tq * 57.3;
-          if (g.pk1 > 50) downgrade(1, 'Gear slammed down');
-          g.tr = Math.min(1, g.tr + (g.pk1 > 50 ? 0.3 : g.pk1 > 27 ? 0.14 : 0.05));
-          ev('thump', { k: g.pk1 > 27 ? 1 : 0.4 });
+        if (bog) {
+          ev('thump', { k: 0.4 });
           for (const s of [-1, 1]) for (let i = 0; i < 8; i++) puff('tyre', g.x + s * S.track, 0.4, -g.d - 1.5, R1(1), 0.8, -g.v * 0.3, 0.7, 1.1);
         }
       }
@@ -167,6 +164,10 @@ function step(dt) {
         }
       }
       g.q += a * dt;
+      // the stick is still back from the flare: that may hold the nose up, but never lift it further and drop the tail.
+      // Only easing it and pulling again does, or a nose wheel that is already down (touch and go)
+      g.el0 = g.nose ? -1 : Math.min(g.el0, g.el);
+      if (g.q > 0 && !(g.free && !g.landed) && g.el < g.el0 + 0.1) g.q = 0;
       g.p += g.q * dt;
       if (g.p < -0.006 && g.q < 0) {
         g.p = -0.006;
