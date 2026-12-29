@@ -101,6 +101,9 @@ try {
   check((await ev('mode')) == 'fly' && (await shows('one')()), 'and does not interrupt the flight');
   await ev('toTitle()');
   check(await until(shows('two')), 'it loads when you go back to the menu');
+  // the app saves a version once it has started, a moment after its page appears
+  await until(async () => (await ev("mode + document.getElementById('load').className")) == 'title');
+  await sleep(1500);
   await quit();
 
   renameSync(COPY, COPY + '-moved');
