@@ -374,20 +374,38 @@ function treeKind(k) {
   return q;
 }
 // list as for instanced(): [x, y, z, turn, size, colour]
+// Close groups show leaves and a trunk. The far pictures of a whole neighbourhood are one mesh: first the trees that are far now, then the close ones,
+// which only the mirror draws as pictures
 function plant(p, k, list, chunk = 450, cast = true) {
-  const q = treeKind(k);
+  const q = treeKind(k),
+    A = new Map();
   for (const m of instChunks(p, q.g, q.m, list, chunk, cast)) {
     const t = new T.InstancedMesh(q.t, q.b, m.count),
-      f = new T.InstancedMesh(q.f, q.fm, m.count);
-    t.instanceMatrix = f.instanceMatrix = m.instanceMatrix;
-    f.instanceColor = m.instanceColor;
-    t.boundingSphere = f.boundingSphere = m.boundingSphere;
+      c = m.boundingSphere.center,
+      key = Math.floor(c.x / 2200) + '_' + Math.floor(c.z / 2200);
+    t.instanceMatrix = m.instanceMatrix;
+    t.boundingSphere = m.boundingSphere;
     t.castShadow = cast;
-    m.receiveShadow = t.receiveShadow = f.receiveShadow = true;
+    m.receiveShadow = t.receiveShadow = true;
+    m.visible = t.visible = false;
     noMir(m);
     noMir(t);
-    p.add(t, f);
-    lodT.push({ m, t, f, on: -1 });
+    p.add(t);
+    const o = { m, t, on: 0, v: m.instanceMatrix.version, F: null };
+    lodT.push(o);
+    A.has(key) ? A.get(key).push(o) : A.set(key, [o]);
+  }
+  for (const L of A.values()) {
+    const n = L.reduce((a, o) => a + o.m.count, 0),
+      f = new T.InstancedMesh(q.f, q.fm, n);
+    f.instanceMatrix.setUsage(T.DynamicDrawUsage);
+    f.instanceColor = new T.InstancedBufferAttribute(new Float32Array(n * 3).fill(1), 3).setUsage(T.DynamicDrawUsage);
+    f.receiveShadow = true;
+    f.boundingSphere = L.reduce((a, o) => a.union(o.m.boundingSphere), L[0].m.boundingSphere.clone());
+    const F = { f, L, all: n, far: n, old: 1 };
+    f.onBeforeRender = (r, s, c) => (f.count = c === mirC ? F.all : F.far);
+    for (const o of L) o.F = F;
+    p.add(f);
   }
 }
 const forest = (p, A, B, chunk, cast) => {
@@ -395,17 +413,37 @@ const forest = (p, A, B, chunk, cast) => {
   plant(p, 1, A.filter((_, i) => !(i % 3)), chunk, cast);
   plant(p, 2, B, chunk, cast);
 };
-mirC.layers.enable(3);
 // near groups show leaves, far ones the picture. Mirrors always use the picture
 function treeStep() {
   const R = (qual == 'low' ? 90 : qual == 'high' ? 620 : 330) * (60 / cam.fov);
+  let old = null;
   for (const q of lodT) {
-    const b = q.m.boundingSphere;
+    const b = q.m.boundingSphere,
+      v = q.m.instanceMatrix.version;
     _a.copy(b.center).applyMatrix4(q.m.matrixWorld);
     const on = _a.distanceTo(cam.position) - b.radius < R ? 1 : 0;
-    if (on == q.on) continue;
+    if (on == q.on && v == q.v && !q.F.old) continue;
     q.on = on;
+    q.v = v; // a tree was knocked down or put back
     q.m.visible = q.t.visible = !!on;
-    q.f.layers.set(on ? 3 : 0);
+    q.F.old = 1;
+    (old ||= new Set()).add(q.F);
   }
+  if (old)
+    for (const F of old) {
+      const M = F.f.instanceMatrix,
+        C = F.f.instanceColor;
+      let n = 0;
+      F.old = 0;
+      for (const on of [0, 1]) {
+        for (const { m, on: o } of F.L)
+          if (o == on) {
+            M.array.set(m.instanceMatrix.array, n * 16);
+            if (m.instanceColor) C.array.set(m.instanceColor.array, n * 3);
+            n += m.count;
+          }
+        if (!on) F.far = n;
+      }
+      M.needsUpdate = C.needsUpdate = true;
+    }
 }

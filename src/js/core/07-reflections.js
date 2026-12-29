@@ -41,7 +41,7 @@ function waterSee() {
   for (const o of wets) {
     let p = o;
     while (p && p.visible) p = p.parent;
-    if (!p && _mf.intersectsObject(o)) return 1;
+    if (!p && (o.parts ? o.pick(cam) : _mf.intersectsObject(o))) return 1;
   }
   return 0;
 }

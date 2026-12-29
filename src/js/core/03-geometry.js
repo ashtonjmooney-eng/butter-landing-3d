@@ -60,6 +60,53 @@ const speck = (x, w, h, cols, n, sz) => {
     x.fillRect(Math.random() * w, Math.random() * h, sz, sz * (1 + Math.random() * 2));
   }
 };
+// Many pieces of scenery in one geometry and one draw order. Each order costs the browser and the driver far more time than the triangles in it.
+// Before every drawing (main picture, mirror, shadow) it keeps the pieces that this camera can see, the nearest first.
+// It borrows the BatchedMesh path of three.js for the multi-draw call. The pieces never move by themselves, so the shader part of it is switched off
+for (const k in T.ShaderChunk) T.ShaderChunk[k] = T.ShaderChunk[k].replaceAll('#ifdef USE_BATCHING', '#ifdef PIECES_THAT_MOVE');
+const _pm = new T.Matrix4(),
+  _pf = new T.Frustum(),
+  _pe = new V3();
+class Pieces extends T.Mesh {
+  constructor(g, m, parts) {
+    super(g, m);
+    const n = parts.length;
+    this.isBatchedMesh = true;
+    this.parts = parts; // [{ a: first index, n: how many, b: box, d: distance }]
+    this._multiDrawStarts = new Int32Array(n);
+    this._multiDrawCounts = new Int32Array(n);
+    this._multiDrawCount = 0;
+  }
+  pick(c) {
+    const P = this.parts,
+      S = this._multiDrawStarts,
+      N = this._multiDrawCounts,
+      z = this.geometry.index.array.BYTES_PER_ELEMENT;
+    _pf.setFromProjectionMatrix(_pm.multiplyMatrices(c.projectionMatrix, c.matrixWorldInverse).multiply(this.matrixWorld));
+    _pe.setFromMatrixPosition(c.matrixWorld).applyMatrix4(_pm.copy(this.matrixWorld).invert());
+    for (const q of P) q.d = q.b.distanceToPoint(_pe);
+    // almost in order already from the last time, so this is quick
+    for (let i = 1; i < P.length; i++) {
+      const q = P[i];
+      let j = i - 1;
+      for (; j >= 0 && P[j].d > q.d; j--) P[j + 1] = P[j];
+      P[j + 1] = q;
+    }
+    let k = 0;
+    for (const q of P)
+      if (_pf.intersectsBox(q.b)) {
+        S[k] = q.a * z;
+        N[k++] = q.n;
+      }
+    return (this._multiDrawCount = k);
+  }
+  onBeforeRender(r, s, c) {
+    this.pick(c);
+  }
+  onBeforeShadow(r, o, c, sc) {
+    this.pick(sc);
+  }
+}
 // merge a tree of static meshes into few draw calls: plain colours become vertex colours; chunks along z keep culling useful
 let LODMIN = 0,
   bakeAir = 0, // aircraft and cockpits: clean parts with their own materials
@@ -164,15 +211,42 @@ function bake(root, chunk = 0, o = {}) {
     return o === root || bakeAir || o.type != 'Group' || o.children.length > 0;
   };
   thin(root);
-  const out = [];
+  // one mesh for each look. With chunks, the pieces stay apart inside it, so what is out of view is still left out
+  const looks = new Map();
   for (const b of bins.values()) {
-    const g = new T.BufferGeometry();
-    g.setAttribute('position', new T.Float32BufferAttribute(b.p, 3));
-    g.setAttribute('normal', new T.Float32BufferAttribute(b.n, 3));
-    g.setAttribute('uv', new T.Float32BufferAttribute(b.u, 2));
-    if (b.c.length) g.setAttribute('color', new T.Float32BufferAttribute(b.c, 3));
-    g.setIndex(b.i);
-    const o2 = new T.Mesh(g, b.mat);
+    const k = b.mat.uuid + b.cs + b.ro;
+    looks.has(k) ? looks.get(k).push(b) : looks.set(k, [b]);
+  }
+  for (const L of looks.values()) {
+    const b = L[0],
+      sum = k => L.reduce((n, q) => n + q[k].length, 0),
+      join = (k, w) => {
+        const a = new Float32Array(sum(k));
+        let o = 0;
+        for (const q of L) {
+          a.set(q[k], o);
+          o += q[k].length;
+        }
+        return new T.BufferAttribute(a, w);
+      },
+      nv = sum('p') / 3,
+      ix = new (nv > 65535 ? Uint32Array : Uint16Array)(sum('i')),
+      g = new T.BufferGeometry(),
+      parts = [];
+    g.setAttribute('position', join('p', 3));
+    g.setAttribute('normal', join('n', 3));
+    g.setAttribute('uv', join('u', 2));
+    if (b.c.length) g.setAttribute('color', join('c', 3));
+    let o = 0,
+      v0 = 0;
+    for (const q of L) {
+      for (let i = 0; i < q.i.length; i++) ix[o + i] = q.i[i] + v0;
+      parts.push({ a: o, n: q.i.length, b: new T.Box3().setFromArray(q.p), d: 0 });
+      o += q.i.length;
+      v0 += q.p.length / 3;
+    }
+    g.setIndex(new T.BufferAttribute(ix, 1));
+    const o2 = L.length > 1 ? new Pieces(g, b.mat, parts) : new T.Mesh(g, b.mat);
     o2.castShadow = b.cs && b.mat !== glowMat;
     o2.receiveShadow = b.rs;
     o2.renderOrder = b.ro;
@@ -180,9 +254,7 @@ function bake(root, chunk = 0, o = {}) {
     if (b.mat.userData.wet || (b.mat.depthWrite === false && b.mat.polygonOffset)) noMir(o2);
     if (b.mat.userData.wet) wets.push(o2);
     root.add(o2);
-    out.push(o2);
   }
-  return out;
 }
 // flat ground layers: painted in order without depth writes, so they never flicker
 const decalMats = {};
