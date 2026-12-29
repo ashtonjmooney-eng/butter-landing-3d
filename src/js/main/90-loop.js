@@ -56,7 +56,7 @@ function warmAll(S, C) {
     const [o, k, v] = L.pop();
     o[k] = v;
   }
-  if (a.depthTexture) a.depthTexture.dispose();
+  rn.setRenderTarget(null); // or the next pass brings the tiny picture back to life
   a.dispose();
   b.dispose();
   sunFar.shadow.needsUpdate = true;

@@ -6705,15 +6705,19 @@ function noseGear(S, wheels, li) {
     add(g, Cyl(c * k * 0.9, c * k * 0.9, 0.01, 20), G(0xfff3d6), a * k, y, zz - 0.034, Math.PI / 2);
     rod(g, [a * k, y, zz + 0.04], [0, y, z + 0.04], 0.018 * k, strut, 8);
   }
-  const lab = tex(128, 64, x => {
-    x.fillStyle = LIV[li].base;
-    x.fillRect(0, 0, 128, 64);
-    x.fillStyle = LIV[li].dark ? '#eef2f4' : '#223';
-    x.font = 'bold 46px Arial';
-    x.textAlign = 'center';
-    x.fillText(LIV[li].reg.slice(3), 64, 49);
+  // the letters on the nose gear door: one picture for each airline
+  const lab = memo('plate' + li, () => {
+    const map = tex(128, 64, x => {
+      x.fillStyle = LIV[li].base;
+      x.fillRect(0, 0, 128, 64);
+      x.fillStyle = LIV[li].dark ? '#eef2f4' : '#223';
+      x.font = 'bold 46px Arial';
+      x.textAlign = 'center';
+      x.fillText(LIV[li].reg.slice(3), 64, 49);
+    });
+    return new T.MeshStandardMaterial({ map, roughness: 0.4 });
   });
-  add(g, Box(0.57 * k, 0.34 * k, 0.03), new T.MeshStandardMaterial({ map: lab, roughness: 0.4 }), 0, S.nhip * 0.86, z + 0.2 * k);
+  add(g, Box(0.57 * k, 0.34 * k, 0.03), lab, 0, S.nhip * 0.86, z + 0.2 * k);
   bake(g);
   g.userData = { mv, keep: 1, fold };
   return g;
@@ -23599,6 +23603,7 @@ function dropDecks(keep) {
     if (k != keep) {
       decks[k].traverse(o => {
         if (o.geometry) o.geometry.dispose();
+        if (o.isLight && o.shadow) o.shadow.dispose();
         for (const m of [].concat(o.material || [])) for (const i in m) if (m[i] && m[i].isTexture && m[i].userData.deck) m[i].dispose();
       });
       if (deckSc === decks[k]) deckSc = null;
@@ -23889,6 +23894,7 @@ function jetDeck(b7, name) {
   RS(d, 0.06, 0.05, 0.045, kM.blk, 0, hi[0][1] + 0.02, -0.845);
   {
     const [x, t] = cvT(256, 128);
+    t.userData.deck = 1;
     S.userData.cmp = [x, t];
     const o = add(d, new T.PlaneGeometry(0.048, 0.025), new T.MeshStandardMaterial({ map: t, roughness: 0.4 }), 0, hi[0][1] + 0.02, -0.8445);
   }
@@ -23927,6 +23933,7 @@ function jetDeck(b7, name) {
       nm = b7 ? ['IAS MACH', 'HDG TRK', 'VERT SPD', 'ALTITUDE', 'AP'] : ['SPD', 'HDG', 'ALT', 'V/S'],
       wd = A.W;
     const [xx, tt] = cvT(1024, 128);
+    tt.userData.deck = 1;
     S.userData.fcu = [xx, tt, b7];
     const strip = new T.MeshBasicMaterial({ map: tt });
     cs.slice(0, 4).forEach((X, i) => {
@@ -24979,6 +24986,7 @@ function concDeck() {
   }
   // digits that change: one shared strip
   const [gx, gt] = cvT(1024, 512);
+  gt.userData.deck = 1;
   const gM = new T.MeshBasicMaterial({ map: gt });
   U.scr.push(gM);
   const win_ = (A, a, q, w, h, u0, v0, uw, vh) => {
@@ -26499,6 +26507,7 @@ function jetCabin() {
     cabJ.S.traverse(o => {
       if (o.geometry) o.geometry.dispose();
       if (o.isInstancedMesh) o.dispose();
+      if (o.isLight && o.shadow) o.shadow.dispose();
     });
     cabJ.own.forEach(o => o.dispose());
   }
@@ -30925,7 +30934,7 @@ function warmAll(S, C) {
     const [o, k, v] = L.pop();
     o[k] = v;
   }
-  if (a.depthTexture) a.depthTexture.dispose();
+  rn.setRenderTarget(null); // or the next pass brings the tiny picture back to life
   a.dispose();
   b.dispose();
   sunFar.shadow.needsUpdate = true;

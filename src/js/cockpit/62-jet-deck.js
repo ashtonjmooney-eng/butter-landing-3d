@@ -11,6 +11,7 @@ function dropDecks(keep) {
     if (k != keep) {
       decks[k].traverse(o => {
         if (o.geometry) o.geometry.dispose();
+        if (o.isLight && o.shadow) o.shadow.dispose();
         for (const m of [].concat(o.material || [])) for (const i in m) if (m[i] && m[i].isTexture && m[i].userData.deck) m[i].dispose();
       });
       if (deckSc === decks[k]) deckSc = null;
@@ -301,6 +302,7 @@ function jetDeck(b7, name) {
   RS(d, 0.06, 0.05, 0.045, kM.blk, 0, hi[0][1] + 0.02, -0.845);
   {
     const [x, t] = cvT(256, 128);
+    t.userData.deck = 1;
     S.userData.cmp = [x, t];
     const o = add(d, new T.PlaneGeometry(0.048, 0.025), new T.MeshStandardMaterial({ map: t, roughness: 0.4 }), 0, hi[0][1] + 0.02, -0.8445);
   }
@@ -339,6 +341,7 @@ function jetDeck(b7, name) {
       nm = b7 ? ['IAS MACH', 'HDG TRK', 'VERT SPD', 'ALTITUDE', 'AP'] : ['SPD', 'HDG', 'ALT', 'V/S'],
       wd = A.W;
     const [xx, tt] = cvT(1024, 128);
+    tt.userData.deck = 1;
     S.userData.fcu = [xx, tt, b7];
     const strip = new T.MeshBasicMaterial({ map: tt });
     cs.slice(0, 4).forEach((X, i) => {

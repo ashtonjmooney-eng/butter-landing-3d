@@ -270,6 +270,7 @@ function concDeck() {
   }
   // digits that change: one shared strip
   const [gx, gt] = cvT(1024, 512);
+  gt.userData.deck = 1;
   const gM = new T.MeshBasicMaterial({ map: gt });
   U.scr.push(gM);
   const win_ = (A, a, q, w, h, u0, v0, uw, vh) => {

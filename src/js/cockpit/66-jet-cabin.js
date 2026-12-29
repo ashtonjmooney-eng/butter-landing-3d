@@ -26,6 +26,7 @@ function jetCabin() {
     cabJ.S.traverse(o => {
       if (o.geometry) o.geometry.dispose();
       if (o.isInstancedMesh) o.dispose();
+      if (o.isLight && o.shadow) o.shadow.dispose();
     });
     cabJ.own.forEach(o => o.dispose());
   }

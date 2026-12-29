@@ -840,15 +840,19 @@ function noseGear(S, wheels, li) {
     add(g, Cyl(c * k * 0.9, c * k * 0.9, 0.01, 20), G(0xfff3d6), a * k, y, zz - 0.034, Math.PI / 2);
     rod(g, [a * k, y, zz + 0.04], [0, y, z + 0.04], 0.018 * k, strut, 8);
   }
-  const lab = tex(128, 64, x => {
-    x.fillStyle = LIV[li].base;
-    x.fillRect(0, 0, 128, 64);
-    x.fillStyle = LIV[li].dark ? '#eef2f4' : '#223';
-    x.font = 'bold 46px Arial';
-    x.textAlign = 'center';
-    x.fillText(LIV[li].reg.slice(3), 64, 49);
+  // the letters on the nose gear door: one picture for each airline
+  const lab = memo('plate' + li, () => {
+    const map = tex(128, 64, x => {
+      x.fillStyle = LIV[li].base;
+      x.fillRect(0, 0, 128, 64);
+      x.fillStyle = LIV[li].dark ? '#eef2f4' : '#223';
+      x.font = 'bold 46px Arial';
+      x.textAlign = 'center';
+      x.fillText(LIV[li].reg.slice(3), 64, 49);
+    });
+    return new T.MeshStandardMaterial({ map, roughness: 0.4 });
   });
-  add(g, Box(0.57 * k, 0.34 * k, 0.03), new T.MeshStandardMaterial({ map: lab, roughness: 0.4 }), 0, S.nhip * 0.86, z + 0.2 * k);
+  add(g, Box(0.57 * k, 0.34 * k, 0.03), lab, 0, S.nhip * 0.86, z + 0.2 * k);
   bake(g);
   g.userData = { mv, keep: 1, fold };
   return g;
