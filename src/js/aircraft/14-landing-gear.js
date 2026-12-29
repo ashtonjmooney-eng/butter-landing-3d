@@ -150,13 +150,11 @@ function gearDoors(S, P, mt, l, lo) {
   }
   // nose: two long panels at the front that close again, two small ones round the leg that stay open
   const fy = (x, z) => {
-      const q = sect(S, z - S.nz);
-      return q.yc - q.hh * Math.sqrt(Math.max(0, 1 - (x / q.hw) ** 2));
+      return skinLow(S, z - S.nz, x);
     },
     fuv = (x, z) => {
       const s = z - S.nz,
-        q = sect(S, s),
-        t = Math.acos(clamp((fy(x, z) - q.yc) / q.hh, -1, 1)) / Math.PI;
+        t = skinT(S, s, fy(x, z)) / Math.PI;
       return x > 0 ? [1 - s / S.L, 1 - (0.5 + t / 2)] : [s / S.L, 1 - t / 2];
     },
     e = S.nsp * 0.725 + 0.07,

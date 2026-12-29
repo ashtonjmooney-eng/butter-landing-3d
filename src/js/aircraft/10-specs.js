@@ -162,11 +162,12 @@ const SPEC = [
 ];
 const sect = (S, s) => {
   if (S.sec) return S.sec(S, s);
+  if (S.nose && s < S.nose.len) return noseSect(S, Math.max(0, s));
   let yc = S.yc,
     hh = S.hh,
     hw = S.hw;
   s = clamp(s, 0, S.L);
-  if (s < S.nl) {
+  if (s < S.nl && !S.nose) {
     const t = s / S.nl,
       tip = S.yc - S.drop,
       u = (1 - Math.pow(1 - t, 1.85)) ** 0.64,

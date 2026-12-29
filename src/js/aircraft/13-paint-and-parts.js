@@ -85,10 +85,7 @@ function liveryTex(S, li, lo) {
     px = W / S.L,
     py = h2 / arc,
     K = W / 4096;
-  const V = (s, y) => {
-    const q = sect(S, s);
-    return Math.acos(clamp((y - q.yc) / q.hh, -1, 1)) / Math.PI;
-  };
+  const V = (s, y) => skinT(S, s, y) / Math.PI;
   const mk = () => {
       const c = document.createElement('canvas');
       c.width = W;
@@ -272,17 +269,18 @@ function liveryTex(S, li, lo) {
       P(2.72, 0, 0.17),
       P(2.55, 0, 0)
     ];
-    const wide = S.id == 'B777';
-    if (!wide) poly(x, mask, '#0b0d11');
-    poly(o, mask, `rgb(255,${wide ? 90 : 40},40)`);
+    const wide = S.id == 'B777',
+      flat = !S.nose; // measured noses have real windows, see 16-nose.js
+    if (flat && !wide) poly(x, mask, '#0b0d11');
+    if (flat) poly(o, mask, `rgb(255,${wide ? 90 : 40},40)`);
     const cg = x.createLinearGradient(0, Y(2 * n, top), 0, Y(2 * n, sill));
     cg.addColorStop(0, '#33506b');
     cg.addColorStop(1, '#111b27');
-    for (const p of [
+    for (const p of flat ? [
       [P(1.42, 0, 0.018), P(1.86, 0, 0.21), P(2.1, sill + 0.02), P(2.74, top + 0.01), P(2.6, 0, 0.18), P(2.44, 0, 0.018)],
       [P(2.24, sill), P(2.94, sill), P(3.0, top), P(2.82, top)],
       [P(3.04, sill), P(3.5, sill + 0.02), P(3.72, sill + 0.2), P(3.62, top - 0.1), P(3.4, top), P(3.1, top)]
-    ]) {
+    ] : []) {
       poly(x, p, cg, '#000', wide ? 7 : 4);
       poly(b, p, '#707070');
     }

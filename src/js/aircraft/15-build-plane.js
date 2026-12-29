@@ -20,9 +20,11 @@ function buildPlane(type, li, lo) {
   // fuselage
   {
     const ns = 72,
-      nt = 20,
+      ts = S.nose ? noseRows(lo) : Array.from({ length: 21 }, (_, j) => (j / 20) * Math.PI),
+      nt = ts.length - 1,
       ss = [];
-    for (let i = 0; i <= 16; i++) ss.push(S.nl * Math.pow(i / 16, 1.7) * 0.999 + 0.0005);
+    if (S.nose) ss.push(S.nose.len);
+    else for (let i = 0; i <= 16; i++) ss.push(S.nl * Math.pow(i / 16, 1.7) * 0.999 + 0.0005);
     const b1 = S.nl + (S.wing[0][2] - S.nz - S.nl) * 0.62,
       b2 = S.wing[0][2] - S.nz + S.wing[0][3] + S.L * 0.055;
     for (const s of [b1, (b1 + b2) / 2, b2]) ss.push(s);
@@ -35,9 +37,9 @@ function buildPlane(type, li, lo) {
       const q = sect(S, s);
       for (const st of [0, 1])
         for (let j = 0; j <= nt; j++) {
-          const t = (j / nt) * Math.PI;
+          const t = ts[j];
           pos.push((st ? 1 : -1) * Math.sin(t) * q.hw, q.yc + Math.cos(t) * q.hh, S.nz + s);
-          uv.push(st ? 1 - s / S.L : s / S.L, 1 - (st * 0.5 + (j / nt) * 0.5));
+          uv.push(st ? 1 - s / S.L : s / S.L, 1 - (st * 0.5 + (t / Math.PI) * 0.5));
         }
     });
     const part = [[], [], []];
@@ -50,12 +52,19 @@ function buildPlane(type, li, lo) {
           st ? part[k].push(a, b, a + 1, b, b + 1, a + 1) : part[k].push(a, a + 1, b, b, a + 1, b + 1);
         }
     }
+    const nn = [],
+      n0 = pos.length / 3;
+    if (S.nose) {
+      noseSkin(S, lo, pos, nn, uv, part[0]);
+      noseGlass(S, P.fwd, lo);
+    }
     const g = new T.BufferGeometry();
     g.setAttribute('position', new T.Float32BufferAttribute(pos, 3));
     g.setAttribute('uv', new T.Float32BufferAttribute(uv, 2));
     g.setIndex([].concat(...part));
     g.computeVertexNormals();
     const N = g.attributes.normal;
+    for (let i = 0; i < nn.length; i += 3) N.setXYZ(n0 + i / 3, nn[i], nn[i + 1], nn[i + 2]);
     for (let i = 0; i < ss.length * 2; i++)
       for (const j of [0, nt]) {
         const a = i * n + j,
@@ -64,7 +73,6 @@ function buildPlane(type, li, lo) {
           k = Math.hypot(y, z) || 1;
         N.setXYZ(a, 0, y / k, z / k);
       }
-    const h = nt / 2; // small nose cap
     [P.fwd, P.mid, P.aft].forEach((p, k) => {
       const q = g.clone();
       q.setIndex(part[k]);
@@ -137,7 +145,16 @@ function buildPlane(type, li, lo) {
   // pitot probes and cockpit wipers
   for (const s of [-1, 1]) {
     const q = sect(S, S.nl * 0.5);
-    rod(P.fwd, [s * q.hw * 0.93, q.yc - 0.25, S.nz + S.nl * 0.5], [s * (q.hw * 0.93 + 0.16), q.yc - 0.25, S.nz + S.nl * 0.5 - 0.18], 0.022, metal);
+    if (S.nose) {
+      // three pitot probes on their short masts
+      for (const [a, y] of s < 0 ? [[1.62, 3.42], [1.78, 2.86]] : [[1.62, 3.42]]) {
+        const p = nosePt(S, a, skinT(S, a, y)),
+          v = noseN(S, a, skinT(S, a, y)),
+          e = p.clone().addScaledVector(v, 0.11);
+        rod(P.fwd, [s * p.x, p.y, S.nz + p.z], [s * e.x, e.y, S.nz + e.z], 0.014, metal);
+        rod(P.fwd, [s * e.x, e.y, S.nz + e.z + 0.03], [s * e.x, e.y, S.nz + e.z - 0.17], 0.011, metal);
+      }
+    } else rod(P.fwd, [s * q.hw * 0.93, q.yc - 0.25, S.nz + S.nl * 0.5], [s * (q.hw * 0.93 + 0.16), q.yc - 0.25, S.nz + S.nl * 0.5 - 0.18], 0.022, metal);
   }
   for (const sd of [-1, 1]) {
     const m = sd < 0,
