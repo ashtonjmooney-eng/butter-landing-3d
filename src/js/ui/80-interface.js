@@ -99,6 +99,10 @@ const SEL = {
   seat: [
     ['m', 'Between the pilots'],
     ['c', "Captain's seat"]
+  ],
+  cseat: [
+    ['a', 'In the aisle'],
+    ['w', 'At the window']
   ]
 };
 document.querySelectorAll('[data-k]').forEach(e => {
@@ -129,6 +133,7 @@ function livFill() {
   document.body.dataset.mt = c ? 'conc' : 'jet';
 }
 function applyCfg(k) {
+  if (k == 'cseat') lookS.yaw = lookS.p = 0;
   if (k == 'type' || k == 'liv') {
     livFill();
     save();
@@ -160,6 +165,7 @@ function applyCfg(k) {
     segSync();
   }
   $('tiltB').hidden = cfg.type == '2';
+  $('cabB').hidden = isC();
 }
 function freePlane(p) {
   p.root.removeFromParent();
@@ -176,11 +182,8 @@ function loadPlane() {
   plane = dryAir(clean(() => buildPlane(+cfg.type, +cfg.liv)));
   LF.add(plane.root);
   $('tiltB').hidden = cfg.type == '2';
+  $('cabB').hidden = isC();
   document.body.dataset.ac = isC() ? 'conc' : 'jet';
-  if (!isC() && cfg.view == 'Cabin') setView('Chase');
-  document.querySelectorAll('[data-k=view] option').forEach(o => {
-    if (o.value == 'Cabin') o.hidden = o.disabled = !isC();
-  });
   if (!isC() && cSnd) cSnd.out.gain.setTargetAtTime(0, au.currentTime, 0.05);
 }
 livFill();
@@ -259,6 +262,7 @@ function fly() {
 function toTitle() {
   wheelShow(0);
   mode = 'title';
+  deckSc = null; // or the cockpit stays in front of the menu
   paused = false;
   rp = null;
   $('rwrap').classList.remove('on');

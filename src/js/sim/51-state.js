@@ -47,6 +47,7 @@ const cfg = {
   asl: false,
   manual: true,
   seat: 'm',
+  cseat: 'a',
   cst: 'rwy',
   fuel: '40',
   livJ: '0',

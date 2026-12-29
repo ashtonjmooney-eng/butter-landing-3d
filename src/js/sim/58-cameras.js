@@ -37,9 +37,12 @@ function camFor(v, s, P) {
   } else if (v == 'Cockpit' || v == 'Cabin') {
     body = true;
     const q = seatOf(),
-      P0 = q.p + lookS.p;
-    e.set(q.x, S.conc ? S.yc + (v == 'Cabin' ? 0.3 : 0.95) : S.yc + S.hh * 0.42, S.conc ? (v == 'Cabin' ? -8 : S.nz + 8.9) : S.nz + S.nl * 0.42);
-    a.set(e.x - Math.sin(lookS.yaw) * Math.cos(P0) * 4, e.y + Math.sin(P0) * 4, e.z - Math.cos(lookS.yaw) * Math.cos(P0) * 4);
+      P0 = q.p + lookS.p,
+      Y0 = lookS.yaw + (q.w || 0),
+      jc = v == 'Cabin' && !S.conc ? cabAt(S) : null;
+    if (jc) e.set(q.x, jc.y + q.y, jc.z + q.z);
+    else e.set(q.x, S.conc ? S.yc + (v == 'Cabin' ? 0.3 : 0.95) : S.yc + S.hh * 0.42, S.conc ? (v == 'Cabin' ? -8 : S.nz + 8.9) : S.nz + S.nl * 0.42);
+    a.set(e.x - Math.sin(Y0) * Math.cos(P0) * 4, e.y + Math.sin(P0) * 4, e.z - Math.cos(Y0) * Math.cos(P0) * 4);
     fov += q.f;
   } else {
     const zz = Math.floor((s.d - 1500) / 420),
@@ -132,7 +135,7 @@ function cameraStep(s, P, v, dt, rt_) {
     v == 'Gear cam' || v == 'Wing'
       ? 0.25
       : v == 'Cabin'
-        ? 1.4
+        ? (P.S.conc ? 1.4 : 0.35)
         : v == 'Cockpit'
           ? freeOn && !s.down
             ? 1.5

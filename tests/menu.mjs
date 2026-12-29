@@ -46,7 +46,8 @@ await open(async T => {
   await click('#go');
   await T.page.waitForFunction(() => mode == 'fly', null, { timeout: 120000 });
   check(await T.ev(() => { reset(); ready = true; for (let i = 0; i < 60; i++) { step(1 / 60); tick(0.001, performance.now()); } return plane.type == +cfg.type && !shedOn && !cam.view?.enabled && sc.environment == envRT.texture; }), 'Fly starts with the chosen aircraft, and the daylight is back');
-  await T.ev(() => toTitle());
+  await T.ev(() => { setView('Cockpit'); tick(0.03, performance.now()); toTitle(); });
   await T.page.waitForFunction(() => demo && document.body.dataset.st == 'home', null, { timeout: 60000 });
-  check(true, 'Main menu goes back to the first screen');
+  await run(0.2);
+  check(await T.ev(() => !deckSc), 'Main menu goes back to the first screen, without the cockpit in front of it');
 });

@@ -88,7 +88,7 @@ function tick(rdt, now) {
     plane.hideNose = cp || cb;
     plane.cabin = cb;
     posePlane(plane, s);
-    if (plane.C) for (const n of ['mid', 'aft', 'fin']) plane.P[n].visible = !cb;
+    for (const n of ['mid', 'aft', 'fin']) plane.P[n].visible = !cb;
     highSky(s);
     applyDents(plane, s.t);
     if (felled.length) fellAt(s.t);
@@ -104,7 +104,7 @@ function tick(rdt, now) {
     }
     particles(s.t);
     if (cp || cb) {
-      const D = clean(() => (cb ? cabinDeck() : plane.S.conc ? concDeck() : jetDeck(plane.S.id == 'B777', plane.S.id))),
+      const D = clean(() => (cb ? (plane.S.conc ? cabinDeck() : jetCabin()) : plane.S.conc ? concDeck() : jetDeck(plane.S.id == 'B777', plane.S.id))),
         u = D.userData,
         n = U.uNight.value,
         q = seatOf(),
@@ -121,12 +121,12 @@ function tick(rdt, now) {
       u.pn.forEach(m => (m.emissiveIntensity = lerp(0.22, 0.95, n)));
       u.tick(s, n, f);
       dCam.fov = cam.fov;
-      dCam.far = cb ? 17 : 12;
+      dCam.far = cb ? 24 : 12;
       dCam.aspect = cam.aspect;
       dCam.updateProjectionMatrix();
       deckCam = dCam;
       dCam.position.set(q.x, q.y, q.z);
-      dCam.rotation.set(q.p + lookS.p, lookS.yaw, 0);
+      dCam.rotation.set(q.p + lookS.p, lookS.yaw + (q.w || 0), 0);
     } else deckSc = null;
     finalM.uniforms.red.value = cfg.red ? s.red : 0;
     finalM.uniforms.fade.value = 0;

@@ -65,7 +65,7 @@ const WHP = {
         applyCfg('time');
       }
     })),
-  camera: () => VIEWS.filter(v => v != 'Cabin' || isC()).map(v => ({ n: v, i: WI.camera, on: cfg.view == v, s: '', go: () => setView(v) }))
+  camera: () => VIEWS.map(v => ({ n: v, i: WI.camera, on: cfg.view == v, s: '', go: () => setView(v) }))
 };
 const WHT = { root: 'Options', weather: 'Weather', wind: 'Crosswind', time: 'Time of day', camera: 'Camera' },
   RO = 194,

@@ -2,7 +2,8 @@
 // a soft cushion: a rounded box. o.bend wraps its sides forward, o.waist narrows the bottom, q is how square it is
 function pillow(w, h, d, o = {}) {
   return memo(['pil', w, h, d, JSON.stringify(o)].join(), () => {
-    const b = new T.BoxGeometry(2, 2, 2, 18, 18, 6),
+    const n = o.n || 18, // how fine: small numbers for things there are many of
+      b = new T.BoxGeometry(2, 2, 2, n, n, o.n ? 3 : 6),
       p = b.attributes.position,
       q = o.q || 5;
     for (let i = 0; i < p.count; i++) {

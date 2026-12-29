@@ -38,7 +38,7 @@ The build parses each script on its own (so a syntax error names its file and li
 | `concorde` | 20-22 | model and liveries, atmosphere, engines, flight and autopilot, sound and sonic boom |
 | `world` | 29-47 | ground and building materials, terrain, airports, parked jets, road generator, landmarks, the two original areas, the wider world, the island and the bay, how weather looks. `43-ground.js` is the look of all ground (turf, woods, rock, snow, concrete, runway), `45-trees.js` the trees (leaves near, a picture of the same tree far away, switched by `treeStep()`), `46-facades.js` the building walls and shops, `47-lax.js` Los Angeles. An airport with its own coast (`ownLand(k)`) has its sea at `seaL(k)` |
 | `sim` | 50-59 | free flight, state and settings, damage, the step function, crash bodies, replay, posing, particles, cameras, wind and weather |
-| `cockpit` | 60-64 | panel drawing kit, live displays, Airbus and Boeing decks, Concorde deck, Concorde cabin |
+| `cockpit` | 60-66 | panel drawing kit, live displays, Airbus and Boeing decks, Concorde deck, Concorde cabin, linings and seats, passenger cabins of the jets |
 | `audio` | 70 | engine, wind, tyre and warning sounds made in Web Audio, plus the voice clips |
 | `ui` | 79-89 | menu stages (home, hangar, modes, setup), settings, keys, flap panel, maps, Liquid Glass lensing, title film, the Tab wheel, the hangar |
 | `main` | 90 | `frame()` and `tick()` |

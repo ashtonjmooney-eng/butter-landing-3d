@@ -18,6 +18,9 @@ const SCENES = {
   'gear-cam': { mode: 'sim', type: 0, map: 'city', js: "setView('Gear cam');reset();for(let i=0;i<300;i++)step(1/60)" },
   'concorde-reheat': { mode: 'free', type: 3, js: "cfg.cst='rwy';setView('Chase');reset();setThrust(2);for(let i=0;i<1200;i++)step(1/60)" },
   'concorde-mach2': { mode: 'free', type: 3, js: "cfg.cst='m2';setView('Side');reset();for(let i=0;i<180;i++)step(1/60)" },
+  'cabin-a320': { mode: 'sim', type: 2, map: 'city', js: "setView('Cabin');reset();for(let i=0;i<60;i++)step(1/60)" },
+  'cabin-a330': { mode: 'sim', type: 0, map: 'city', js: "setView('Cabin');reset();for(let i=0;i<60;i++)step(1/60)" },
+  'cabin-777': { mode: 'sim', type: 1, map: 'city', js: "cfg.cseat='w';setView('Cabin');reset();for(let i=0;i<60;i++)step(1/60)" },
   'concorde-cabin': { mode: 'free', type: 3, js: "cfg.cst='m2';setView('Cabin');reset();for(let i=0;i<60;i++)step(1/60)" }
 };
 const want = process.argv.slice(2);

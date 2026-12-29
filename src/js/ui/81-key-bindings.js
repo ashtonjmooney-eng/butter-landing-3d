@@ -32,7 +32,7 @@ const ACT = [
     ['cam', 'Next camera', 'KeyC'],
     ...['Chase', 'Gear cam', 'Cockpit', 'Side', 'Wing', 'Runway', 'Cabin'].map((v, i) => [
       'v' + i,
-      v == 'Gear cam' ? 'Landing gear' : v == 'Cabin' ? 'Cabin (Concorde)' : v,
+      v == 'Gear cam' ? 'Landing gear' : v == 'Cabin' ? 'Cabin' : v,
       'Digit' + (i + 1)
     ])
   ],

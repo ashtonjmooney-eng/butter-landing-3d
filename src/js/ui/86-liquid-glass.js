@@ -88,7 +88,6 @@ const segSync = () => {
       b.setAttribute('aria-pressed', on);
     });
 const setView = v => {
-  if (v == 'Cabin' && !isC() && mode != 'title') return;
   if (v != cfg.view) lookS.yaw = lookS.p = 0;
   cfg.view = v;
   view = v;

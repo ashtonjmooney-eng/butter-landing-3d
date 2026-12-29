@@ -92,9 +92,6 @@
 [data-ac="conc"] #segF button:nth-child(5) {
   display: none;
 }
-[data-ac="jet"] #seg button[data-v="Cabin"] {
-  display: none;
-}
 [data-mt="jet"] .co,
 [data-gm="sim"] .co,
 [data-world="sim"]:not([data-mode="title"]) #pauseP .co {

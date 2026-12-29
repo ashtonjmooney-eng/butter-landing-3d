@@ -14,6 +14,19 @@ await open(async T => {
     const n = await T.ev(v => { setView(v); for (let i = 0; i < 3; i++) tick(0.03, performance.now()); return rn.info.render.triangles + '/' + view; }, v);
     check(n.endsWith('/' + v), `camera ${v}`);
   }
+  for (const t of [2, 0, 1]) {
+    const n = await T.ev(t => {
+      cfg.type = String(t); applyCfg('type'); loadPlane(); setView('Cabin');
+      const o = [];
+      for (const c of ['a', 'w']) { cfg.cseat = c; tick(0.03, performance.now()); }
+      cfg.cseat = 'a';
+      let empty = 0, m = 0;
+      jetCabin().traverse(q => q.isMesh && (m++, q.geometry.attributes.position || empty++));
+      return { m, empty, on: deckSc === jetCabin(), id: plane.S.id };
+    }, t);
+    check(n.on && n.m > 40 && !n.empty, `${NAMES[t]} has a passenger cabin (${n.m} parts)`);
+  }
+  await T.ev("setView('Chase')");
   // Settings > Wings flex in flight: the wing moves against the body only while it is on, and flying is the same either way
   const fx = await T.ev(() => {
     const out = [];

@@ -230,7 +230,7 @@ Free flight: one world, any airport to any airport
 
 `freeOn` `trip` `siteG` `siteA` `_K` `_Kq` `_fv` `_fq` `frK` `frA` `wrapA` `gPos` `gYaw` `hdgOf` `applyFrame()` `freeWorld()` `enterFree()` `leaveFree()` `sceneT` `farSea` `deckCl` `highSky()` `siteLod()` `gndL` `isSea` `gndAt` `rough` `setFr()` `pickFr()` `SPD` `vFree` `VR` `TMX` `chaseYaw` `flyAn` `initFree()` `setThrust()` `takeoffStep()` `airFree()` `hitGround()` `freeCam()` `crashYaw` `felled` `knT` `_z0` `_km` `fellAt()` `clearFelled()` `knock()` `needMap()` `showMap()`
 
-## `src/js/sim/51-state.js` (359 lines)
+## `src/js/sim/51-state.js` (360 lines)
 
 Flight, rollout, crash and replay. State is plain numbers so it can be recorded
 
@@ -272,7 +272,7 @@ Particles, a pure function of time so they rewind
 
 `MAXP` `pg` `pP` `pC` `pS` `pMat` `pts` `KIND` `particles()`
 
-## `src/js/sim/58-cameras.js` (149 lines)
+## `src/js/sim/58-cameras.js` (152 lines)
 
 Cameras
 
@@ -314,11 +314,17 @@ The cabin: two and two, small windows, and the famous Mach display on the bulkhe
 
 `cabS` `cabinDeck()` `dkEnv` `dkN` `dkSc` `dkA` `dkB` `deckEnv`
 
-## `src/js/cockpit/65-deck-trim.js` (296 lines)
+## `src/js/cockpit/65-deck-trim.js` (297 lines)
 
 What surrounds the panels: moulded linings, upholstery, fittings, the wall behind the crew, and soft light
 
 `pillow()` `dkSkin()` `bump1` `slot1` `dkLining()` `pilotSeat()` `dkHeadset()` `dkFittings()` `dkBack()` `dkMats` `dkShade()` `dkLight()`
+
+## `src/js/cockpit/66-jet-cabin.js` (716 lines)
+
+Passenger cabins of the jets: real seat layouts, seats in the airline's colours, windows that show the wing
+
+`CAB_L` `CAB_P` `cabAt` `cabEye` `cabJ` `jetCabin()` `cabBuild()` `li_` `cabMap()`
 
 ## `src/js/audio/70-sound.js` (309 lines)
 
@@ -332,11 +338,11 @@ The way through the menu: home, hangar, modes, setup. body[data-st] says which s
 
 `stBusy` `STAGES` `planeName` `stageSet()` `stageGo()` `menuSound` `hangUI()` `hangSave()`
 
-## `src/js/ui/80-interface.js` (537 lines)
+## `src/js/ui/80-interface.js` (549 lines)
 
 Interface
 
-`SK` `save` `names` `toastT` `toast()` `card()` `results()` `ui()` `SEL` `livFill()` `applyCfg()` `freePlane()` `dryAir` `loadPlane()` `pick` `busy` `fly()` `toTitle()` `setPause` `over` `move` `lookable` `lookOn` `tch` `lookBy` `hovT` `hold` `nextView()`
+`SK` `save` `names` `toastT` `toast()` `card()` `results()` `ui()` `SEL` `livFill()` `applyCfg()` `freePlane()` `dryAir` `loadPlane()` `pick` `busy` `fly()` `toTitle()` `setPause` `over` `move` `lookable` `lookOn` `tch` `lookBy` `hovT` `hovE` `hover()` `hold` `nextView()`
 
 ## `src/js/ui/81-key-bindings.js` (82 lines)
 
@@ -368,7 +374,7 @@ Menu: landing sim or free flight
 
 `setMode` `saveTrip` `tripMap()` `tripUI()` `fixLen` `flyFree()`
 
-## `src/js/ui/86-liquid-glass.js` (171 lines)
+## `src/js/ui/86-liquid-glass.js` (170 lines)
 
 Liquid Glass lensing: a displacement map per glass shape bends the picture along its rim (Chromium browsers; others get plain blur)
 
