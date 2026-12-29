@@ -22,6 +22,8 @@ const VOICES = {
   captain: { n: 'Captain (deep male)', p: 0.72, r: 1, re: /\b(david|mark|guy|daniel|alex|aaron|fred|arthur|george|eric|christopher|male)\b/i, l: 'en-US' },
   officer: { n: 'First Officer (male)', p: 1.12, r: 1.16, re: /\b(mark|george|ryan|thomas|james|tom|arthur|gordon|male|david|daniel)\b/i, l: 'en-GB' },
   british: { n: 'British (female)', p: 1.02, r: 1, re: /\b(hazel|sonia|libby|susan|kate|serena|martha|female)\b/i, l: 'en-GB' },
+  // sounds from FlightGear's A320, see src/assets/voices/airbus/SOURCE.md. At the 200 ft minimum this voice says "two hundred", as it has just said "minimum"
+  airbus: { n: 'Airbus GPWS', p: 0.72, r: 1, re: /\b(david|mark|guy|daniel|alex|male)\b/i, l: 'en-US', as: { minimums: '200' } },
   retro: { n: 'Retro computer', p: 0.1, r: 0.85, re: /./, l: 'en-US' }
 };
 function audio() {
@@ -169,7 +171,10 @@ function say(c, force) {
   if (!cfg.snd || (!cfg.call && !force) || !au) return;
   const id = cfg.voice,
     V = VOICES[id],
-    clip = (VC[id == 'retro' ? 'captain' : id] || {})[c];
+    own = VC[id == 'retro' ? 'captain' : id] || {};
+  let clip = own[(V.as && V.as[c]) || c];
+  if (clip === undefined && EXTRA.includes(c)) return; // only some voices make these calls
+  if (clip === undefined && id == 'airbus') clip = (VC.captain || {})[c];
   if (clip === null) {
     setTimeout(() => say(c, force), 60);
     return;

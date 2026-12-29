@@ -83,9 +83,9 @@ function step(dt) {
       if (alt < 500) ev('call', { c: 'gear' });
       toast('Landing gear is up', gearTip() + ' now.');
     }
-    for (const a of [1000, 500, 200, 100, 50, 40, 30, 20, 10])
+    for (const a of CALLS)
       if (alt <= a && g.last > a) {
-        ev('call', { c: a == 200 ? 'minimums' : String(a) });
+        ev('call', { c: CALLN[a] || String(a) });
         if (a == 20 && plane.type != 1 && plane.type != 3) g.retard = simT + 0.62;
       }
     if (g.retard && simT > g.retard) {

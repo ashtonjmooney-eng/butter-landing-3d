@@ -8,7 +8,7 @@
 |---|---|
 | `/*{{css}}*/` | `src/styles/*.css` in number order |
 | `/*{{three}}*/` | `vendor/three.r160.min.js` (global `THREE`) |
-| `/*{{voices}}*/` | `src/assets/voices/<voice>/<clip>.mp3` as `window.VOICE_CLIPS` |
+| `/*{{voices}}*/` | `src/assets/voices/<voice>/<clip>.mp3` or `.flac` as `window.VOICE_CLIPS` |
 | `/*{{archive}}*/` | `src/versions/archive.b64`: the older versions of the game (their list goes in with the voices) |
 | `/*{{js}}*/` | `src/js/**/*.js` in number order, joined into **one** strict-mode script |
 | `{{img:maps/x.jpg}}` | `src/assets/maps/x.jpg` (menu card pictures) |

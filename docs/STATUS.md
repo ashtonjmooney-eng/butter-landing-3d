@@ -33,6 +33,7 @@
 28. New airports: terminals, towers, hangars, fire stations, cargo sheds, fuel depots, radar and signs, each place with its own style, and the new gates at Santa Vela and LAX too (`world/27-airport-kit.js`, `world/28-gate.js`).
 29. Maps: new clouds, farmland, concrete edges with worn soil, terraces with vines on Santa Vela, garden trees in Maple Suburbs, detailed industrial sheds at Harbour City.
 30. New noses with real windows for the A330 and 777, new engines for the three jets (`aircraft/18-engines.js`), new wheels, legs and brakes for all four aircraft.
+31. A cockpit voice "Airbus GPWS" in Settings > Sound, with callouts from FlightGear's A320 (GPL 2, see `src/assets/voices/airbus/SOURCE.md`) and four extra height calls.
 
 Real airline liveries (Qantas, Lufthansa, Midwest) were requested once and not made, because those are protected designs. The game uses invented airlines.
 

@@ -15,6 +15,7 @@ npm run test:weather   # the Tab wheel, every weather, crosswind landings, repla
 npm run test:crash     # sea, hill and belly-landing crashes
 npm run test:wings     # wing strikes: scrape, bend, torn off with an explosion, building
 npm run test:menu      # clicks through the menu: Play, hangar drop, livery, mode, airport, Fly
+npm run test:voice     # the Airbus GPWS voice: every clip decodes, fallbacks, height calls on a landing
 npm run versions       # pack the older versions named in src/versions/list.json (then build)
 npm run test:versions  # every old version opens, flies and returns to the newest
 npm run test:touchdown # after touchdown no wheel folds and no tail drops by itself

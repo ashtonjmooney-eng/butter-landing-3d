@@ -471,9 +471,9 @@ function airFree(dt, S, H, stick) {
   }
   if (g.vs < 0) {
     const L = g.last;
-    for (const a of [1000, 500, 200, 100, 50, 40, 30, 20, 10])
+    for (const a of CALLS)
       if (alt <= a && L > a && L < 1e8 && near) {
-        ev('call', { c: a == 200 ? 'minimums' : String(a) });
+        ev('call', { c: CALLN[a] || String(a) });
         if (a == 20 && plane.type != 1 && plane.type != 3) g.retard = simT + 0.62;
       }
   }

@@ -41,9 +41,9 @@ export function build() {
   if (/<\/script/i.test(js)) throw new Error('src/js must not contain a closing script tag');
   const css = ordered('src/styles', '.css').map(read).join('');
   const voices = {};
-  for (const f of walk('src/assets/voices').filter(f => f.endsWith('.mp3')).sort()) {
+  for (const f of walk('src/assets/voices').filter(f => /\.(mp3|flac)$/.test(f)).sort()) {
     const [voice, clip] = f.split(/[\\/]/).slice(-2);
-    (voices[voice] ??= {})[clip.replace('.mp3', '').replaceAll('_', ' ')] = b64(f);
+    (voices[voice] ??= {})[clip.replace(/\.\w+$/, '').replaceAll('_', ' ')] = b64(f);
   }
   // older versions of the game (tools/versions.mjs). They borrow photos and voices from this build
   const list = JSON.parse(read('src/versions/list.json')).map(({ id, date, name, text }) => ({ id, date, name, text }));

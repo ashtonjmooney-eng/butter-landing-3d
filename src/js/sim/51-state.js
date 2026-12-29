@@ -320,6 +320,10 @@ function reset() {
   cfgHud(g, 1);
 }
 const gearTip = () => (matchMedia('(pointer:coarse)').matches || !bind.gear ? 'Set Gear to Down' : 'Press ' + keyName(bind.gear) + ' to lower it');
+// height calls: feet, and what is said when it is not simply the number. Voices without a clip for an EXTRA call stay quiet
+const CALLS = [1000, 500, 400, 300, 282, 218, 200, 100, 50, 40, 30, 20, 10],
+  CALLN = { 282: 'hundred above', 218: 'minimum', 200: 'minimums' },
+  EXTRA = ['400', '300', 'hundred above', 'minimum'];
 const ev = (id, o = {}) => {
   const e = Object.assign({ t: simT, id }, o);
   events.push(e);

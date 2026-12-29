@@ -254,11 +254,11 @@ Free flight: one world, any airport to any airport
 
 `freeOn` `trip` `siteG` `siteA` `_K` `_Kq` `_fv` `_fq` `frK` `frA` `wrapA` `gPos` `gYaw` `hdgOf` `applyFrame()` `freeWorld()` `enterFree()` `leaveFree()` `sceneT` `farSea` `deckCl` `highSky()` `siteLod()` `gndL` `isSea` `gndAt` `rough` `setFr()` `pickFr()` `SPD` `vFree` `VR` `TMX` `chaseYaw` `flyAn` `initFree()` `setThrust()` `takeoffStep()` `airFree()` `hitGround()` `freeCam()` `crashYaw` `felled` `knT` `_z0` `_km` `fellAt()` `clearFelled()` `knock()` `needMap()` `showMap()`
 
-## `src/js/sim/51-state.js` (360 lines)
+## `src/js/sim/51-state.js` (364 lines)
 
 Flight, rollout, crash and replay. State is plain numbers so it can be recorded
 
-`RAT` `LIM` `g` `plane` `mode` `paused` `my` `mx` `ready` `len` `view` `keys` `input` `cfg` `rec` `events` `puffs` `crash` `simT` `recT` `rp` `newG` `FIELDS` `STEPF` `reset()` `gearTip` `ev` `low()` `puff` `partG` `R1`
+`RAT` `LIM` `g` `plane` `mode` `paused` `my` `mx` `ready` `len` `view` `keys` `input` `cfg` `rec` `events` `puffs` `crash` `simT` `recT` `rp` `newG` `FIELDS` `STEPF` `reset()` `gearTip` `CALLS` `CALLN` `EXTRA` `ev` `low()` `puff` `partG` `R1`
 
 ## `src/js/sim/52-damage.js` (743 lines)
 
@@ -350,7 +350,7 @@ Passenger cabins of the jets: real seat layouts, seats in the airline's colours,
 
 `CAB_L` `CAB_P` `cabAt` `cabEye` `cabJ` `jetCabin()` `cabBuild()` `li_` `cabMap()`
 
-## `src/js/audio/70-sound.js` (309 lines)
+## `src/js/audio/70-sound.js` (314 lines)
 
 Sound
 

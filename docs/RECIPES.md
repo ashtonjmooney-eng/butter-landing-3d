@@ -62,4 +62,8 @@ One line in `ACT` (`ui/81-key-bindings.js`). It then appears in Settings and can
 
 ## Voice clips
 
-`src/assets/voices/{captain,officer,british}/<clip>.mp3`. An underscore in a file name is a space in the code: `pull_up.mp3` is `say('pull up')`. All three voices need the same 18 clips. They were made with the open Piper voices `en_US-norman-medium`, `en_US-john-medium` and `en_GB-cori-high`.
+`src/assets/voices/<voice>/<clip>.mp3` or `.flac`. An underscore in a file name is a space in the code: `pull_up.mp3` is `say('pull up')`. The voices `captain`, `officer` and `british` need the same 18 clips. They were made with the open Piper voices `en_US-norman-medium`, `en_US-john-medium` and `en_GB-cori-high`.
+
+`airbus` ("Airbus GPWS") holds sounds from FlightGear's A320 under the GPL 2: read `src/assets/voices/airbus/SOURCE.md` before you change or add one, and keep the credits. A clip it lacks is said by the captain.
+
+Height calls are in `CALLS` and `CALLN` (`sim/51-state.js`). The ones in `EXTRA` (400, 300, hundred above, minimum) are said only by a voice that has the clip; the others stay quiet. `npm run test:voice` checks all of this.
