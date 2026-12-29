@@ -1,4 +1,4 @@
-// ---------- Liquid Glass lensing: a displacement map per glass shape bends the picture along its rim (Chromium browsers; others get plain blur)
+// ---------- Liquid Glass lensing in the page, used when the game does not draw the glass itself (core/08-glass.js): a displacement map per glass shape bends the picture along its rim (Chromium browsers; others get plain blur)
 const lensOK = /Chrome\//.test(navigator.userAgent) && !!(window.CSS && CSS.supports('backdrop-filter', 'url(#a)'));
 let lensN = 0;
 function lensFor(el) {

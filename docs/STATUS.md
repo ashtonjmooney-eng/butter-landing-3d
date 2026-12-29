@@ -37,6 +37,7 @@
 32. Headbob: a switch in the hangar. The nose sinks into its gear on every beat and bounces out again, with sliders for tempo and intensity (`ui/77-headbob.js`). The torque links of every nose gear now fold as the leg moves, in flight too.
 33. Hide UI: the key U, the eye button in the hangar or View options > Hide HUD leave only the picture, in the hangar, in flight and in a replay. U, Esc or the button at the top bring it back (`ui/76-hide-ui.js`).
 34. Free mouse: the arrow button at the top left or the key L stops the mouse from steering, so it can go to the buttons. The stick stays where it was, the keys still fly, and on the ground the nose wheel goes back to the middle (`ui/75-free-mouse.js`).
+35. A second round of speed work with the same picture: Liquid Glass drawn by the game, less than half the draw orders, no freezes at first sight, far less graphics memory. See "Speed" in `ARCHITECTURE.md`.
 
 Real airline liveries (Qantas, Lufthansa, Midwest) were requested once and not made, because those are protected designs. The game uses invented airlines.
 
@@ -58,4 +59,3 @@ The game grew as one HTML file with very dense code. For the hand-off it was for
 
 - Autopilot descent and approach for Concorde.
 - Gamepad support.
-- Performance pass on a real graphics card.

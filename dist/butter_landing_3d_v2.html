@@ -108,6 +108,7 @@ canvas {
 .glg .lg {
   -webkit-backdrop-filter: none !important;
   backdrop-filter: none !important;
+  contain: layout; /* as the filter did: the rim is placed inside its own panel */
 }
 button,
 select,
@@ -29263,7 +29264,7 @@ $('next').onclick = () => {
 };
 window.fixT = 1;
 fixLen();
-// ---------- Liquid Glass lensing: a displacement map per glass shape bends the picture along its rim (Chromium browsers; others get plain blur)
+// ---------- Liquid Glass lensing in the page, used when the game does not draw the glass itself (core/08-glass.js): a displacement map per glass shape bends the picture along its rim (Chromium browsers; others get plain blur)
 const lensOK = /Chrome\//.test(navigator.userAgent) && !!(window.CSS && CSS.supports('backdrop-filter', 'url(#a)'));
 let lensN = 0;
 function lensFor(el) {

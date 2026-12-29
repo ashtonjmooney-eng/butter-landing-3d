@@ -57,6 +57,7 @@
 .glg .lg {
   -webkit-backdrop-filter: none !important;
   backdrop-filter: none !important;
+  contain: layout; /* as the filter did: the rim is placed inside its own panel */
 }
 button,
 select,
