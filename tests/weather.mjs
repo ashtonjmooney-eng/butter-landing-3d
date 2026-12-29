@@ -77,3 +77,26 @@ await open(async T => {
   const r = JSON.parse(await T.ev(() => { trip = { from: 'city', to: 'bay' }; trail = []; wxPick('rain'); reset(); return bot(); }));
   check(r.done && r.at == 'bay' && r.r <= 4, `free flight in rain, city to bay: ${r.fpm} fpm, rating ${r.r}, ${r.notes.join(', ')}`);
 });
+// one broken pixel (NaN) in the mirror picture shows as black blocks in a white ball on wet ground. Parked jets far away once made them
+await open(async T => {
+  await T.start('sim', 2, 'lax');
+  const n = await T.ev(() => {
+    const bad = R => {
+      const a = new Uint16Array(R.width * R.height * 4);
+      rn.readRenderTargetPixels(R, 0, 0, R.width, R.height, a);
+      return a.some((v, i) => i % 4 < 3 && ((v >> 10) & 31) == 31);
+    };
+    wxPick('hurricane');
+    setView('Chase');
+    reset();
+    ready = true;
+    let mirror = 0, screen = 0, seen = 0;
+    for (let i = 0; i < 120; i++) {
+      tick(1 / 60, performance.now());
+      if (mirOn) (seen++, (mirror += bad(mirRT)));
+      if (i % 4 == 0) screen += bad(rt);
+    }
+    return { mirror, screen, seen };
+  });
+  check(n.seen == 120 && !n.mirror && !n.screen, `no broken pixels on wet ground: ${n.mirror} of ${n.seen} mirror pictures, ${n.screen} of 30 screens`);
+}, { w: 1440, h: 810 });

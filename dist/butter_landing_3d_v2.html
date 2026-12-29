@@ -2481,6 +2481,11 @@ const rng = s => () => {
 #endif
 ` +
     a.slice(j);
+  // A few corners of the aircraft skin have a zero normal, and normalize(0) is NaN. In the far copies of parked jets such a corner can cover a pixel:
+  // one NaN pixel in the mirror picture showed as black blocks in a white ball. It must be caught here, a test in the fragment shader is too late
+  const nv = 'vNormal = normalize( transformedNormal );';
+  if (!C.normal_vertex.includes(nv)) throw new Error('three.js has changed: ' + nv);
+  C.normal_vertex = C.normal_vertex.replace(nv, 'vNormal=dot(transformedNormal,transformedNormal)>1e-12?normalize(transformedNormal):vec3(0.,0.,1.);');
   C.fog_pars_vertex = '#ifdef USE_FOG\nvarying vec3 vFogRay;\n#endif';
   C.fog_vertex = '#ifdef USE_FOG\nvFogRay=mvPosition.xyz*mat3(viewMatrix);\n#endif';
   C.fog_pars_fragment =
