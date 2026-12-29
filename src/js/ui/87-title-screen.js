@@ -235,6 +235,10 @@ function focus(x, y, z, d, L) {
 }
 focus.T = new T.Matrix4();
 // a graphics reset (driver restart, sleep) wipes cached reflections and shadows: rebuild them
+rn.domElement.addEventListener('webglcontextrestored', () => {
+  decks = {}; // the cockpit is built again at the next look, with its own light
+  dkN = -9;
+});
 rn.domElement.addEventListener('webglcontextrestored', () =>
   setTimeout(() => {
     envHr = -9;

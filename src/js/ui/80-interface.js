@@ -182,6 +182,7 @@ function loadPlane() {
   if (plane) freePlane(plane);
   plane = dryAir(clean(() => buildPlane(+cfg.type, +cfg.liv)));
   LF.add(plane.root);
+  dropDecks((plane.S.conc ? 'conc' : plane.S.id) + qual);
   $('tiltB').hidden = cfg.type == '2';
   $('cabB').hidden = isC();
   document.body.dataset.ac = isC() ? 'conc' : 'jet';

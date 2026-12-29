@@ -42,17 +42,32 @@ const rod = (p, a, b, r, m, n = 8) => {
   o.quaternion.setFromUnitVectors(new V3(0, 1, 0), B.clone().sub(A).normalize());
   return o;
 };
+// Once the graphics chip has a picture, the drawing behind it is dead weight: a third of a gigabyte in all. So it is let go after the upload,
+// and made again by itself if three.js ever asks for it once more, for example after a reset of the graphics chip
+const letGo = (t, again) => {
+  let c = t.image;
+  Object.defineProperty(t.source, 'data', { get: () => c || (c = again()), set: v => (c = v) });
+  t.onUpdate = () => {
+    c.width = c.height = 0;
+    c = null;
+  };
+  return t;
+};
+// o.live: a picture that is drawn on again later
 const tex = (w, h, draw, o = {}) => {
-  const c = document.createElement('canvas');
-  c.width = w;
-  c.height = h;
-  draw(c.getContext('2d'), w, h);
-  const t = new T.CanvasTexture(c);
+  const paint = () => {
+      const c = document.createElement('canvas');
+      c.width = w;
+      c.height = h;
+      draw(c.getContext('2d'), w, h);
+      return c;
+    },
+    t = new T.CanvasTexture(paint());
   t.wrapS = t.wrapT = T.RepeatWrapping;
   t.anisotropy = 8;
   if (!o.data) t.colorSpace = T.SRGBColorSpace;
   if (o.rep) t.repeat.set(...o.rep);
-  return t;
+  return o.live ? t : letGo(t, paint);
 };
 const speck = (x, w, h, cols, n, sz) => {
   for (let i = 0; i < n; i++) {

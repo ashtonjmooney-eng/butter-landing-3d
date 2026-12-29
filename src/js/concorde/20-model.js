@@ -158,12 +158,9 @@ const cFuv = (s, a) => {
   return a > 0 ? [1 - s / CS.L, 1 - (0.5 + t / 2)] : [s / CS.L, 1 - t / 2];
 };
 // ---- paint
-function concTex(li, lo) {
-  const S = CS,
-    key = 'CONC' + li + (lo || qual == 'low' ? 'l' : '');
-  if (texCache[key]) return texCache[key];
+function concArt(li, W) {
+  const S = CS;
   const l = LIV[li],
-    W = lo || qual == 'low' ? 4096 : 8192 > rn.capabilities.maxTextureSize ? 4096 : 8192,
     H = W / 4,
     h2 = H / 2,
     px = W / S.L,
@@ -339,13 +336,7 @@ function concTex(li, lo) {
     x.globalAlpha = 1;
     for (const q of [x, b]) q.restore();
   }
-  const ct = (c, d) => {
-      const t = new T.CanvasTexture(c);
-      t.anisotropy = 16;
-      if (!d) t.colorSpace = T.SRGBColorSpace;
-      return t;
-    },
-    F = 1024,
+  const F = 1024,
     cf = document.createElement('canvas');
   cf.width = F;
   cf.height = F;
@@ -373,9 +364,23 @@ function concTex(li, lo) {
     f.stroke();
     f.restore();
   }
+  return [cm, cb, cf];
+}
+function concTex(li, lo) {
+  const S = CS,
+    key = 'CONC' + li + (lo || qual == 'low' ? 'l' : '');
+  if (texCache[key]) return texCache[key];
+  const W = lo || qual == 'low' ? 4096 : 8192 > rn.capabilities.maxTextureSize ? 4096 : 8192,
+    art = concArt(li, W),
+    ct = (i, d) => {
+      const t = new T.CanvasTexture(art[i]);
+      t.anisotropy = 16;
+      if (!d) t.colorSpace = T.SRGBColorSpace;
+      return letGo(t, () => concArt(li, W)[i]);
+    };
   const fuse = new T.MeshPhysicalMaterial({
-      map: ct(cm),
-      bumpMap: ct(cb, 1),
+      map: ct(0),
+      bumpMap: ct(1, 1),
       bumpScale: 1.4,
       roughness: 0.3,
       metalness: 0.04,
@@ -383,7 +388,7 @@ function concTex(li, lo) {
       clearcoatRoughness: 0.05,
       envMapIntensity: 1.15
     }),
-    fin = new T.MeshPhysicalMaterial({ map: ct(cf), roughness: 0.32, clearcoat: 1, clearcoatRoughness: 0.05, envMapIntensity: 1.15 });
+    fin = new T.MeshPhysicalMaterial({ map: ct(2), roughness: 0.32, clearcoat: 1, clearcoatRoughness: 0.05, envMapIntensity: 1.15 });
   tornSkin(fuse);
   return (texCache[key] = { fuse, fin });
 }

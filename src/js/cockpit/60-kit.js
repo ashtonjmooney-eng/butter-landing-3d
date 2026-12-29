@@ -238,7 +238,8 @@ function Pnl(par, W, H, pos, rot, col, o = {}) {
       const t = new T.CanvasTexture(q);
       if (!d) t.colorSpace = T.SRGBColorSpace;
       t.anisotropy = 16;
-      return t;
+      t.userData.deck = 1;
+      return letGo(t, () => document.createElement('canvas')); // never needed: after a graphics reset the whole deck is built again
     },
     m = new T.MeshStandardMaterial({
       map: ct(c),

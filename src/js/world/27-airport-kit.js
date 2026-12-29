@@ -491,7 +491,7 @@ function sockStep(A, s, t) {
 const signK = { r: ['#b3140f', '#ffffff'], y: ['#f2b705', '#15120a'], b: ['#15120a', '#f2b705'] };
 const signUV = (t, k, w) => {
   const S = memo('sgA', () => {
-    const c = tex(1024, 512, x => x.fillRect(0, 0, 1024, 512));
+    const c = tex(1024, 512, x => x.fillRect(0, 0, 1024, 512), { live: 1 });
     return { t: c, x: 0, y: 0, l: {}, m: Object.assign(new T.MeshStandardMaterial({ map: c, emissive: 0xffffff, emissiveMap: c, emissiveIntensity: 0.18, roughness: 0.6 }), { userData: {} }) };
   });
   if (!S.l[k + t]) {

@@ -3360,17 +3360,32 @@ const rod = (p, a, b, r, m, n = 8) => {
   o.quaternion.setFromUnitVectors(new V3(0, 1, 0), B.clone().sub(A).normalize());
   return o;
 };
+// Once the graphics chip has a picture, the drawing behind it is dead weight: a third of a gigabyte in all. So it is let go after the upload,
+// and made again by itself if three.js ever asks for it once more, for example after a reset of the graphics chip
+const letGo = (t, again) => {
+  let c = t.image;
+  Object.defineProperty(t.source, 'data', { get: () => c || (c = again()), set: v => (c = v) });
+  t.onUpdate = () => {
+    c.width = c.height = 0;
+    c = null;
+  };
+  return t;
+};
+// o.live: a picture that is drawn on again later
 const tex = (w, h, draw, o = {}) => {
-  const c = document.createElement('canvas');
-  c.width = w;
-  c.height = h;
-  draw(c.getContext('2d'), w, h);
-  const t = new T.CanvasTexture(c);
+  const paint = () => {
+      const c = document.createElement('canvas');
+      c.width = w;
+      c.height = h;
+      draw(c.getContext('2d'), w, h);
+      return c;
+    },
+    t = new T.CanvasTexture(paint());
   t.wrapS = t.wrapT = T.RepeatWrapping;
   t.anisotropy = 8;
   if (!o.data) t.colorSpace = T.SRGBColorSpace;
   if (o.rep) t.repeat.set(...o.rep);
-  return t;
+  return o.live ? t : letGo(t, paint);
 };
 const speck = (x, w, h, cols, n, sz) => {
   for (let i = 0; i < n; i++) {
@@ -5923,12 +5938,9 @@ const metal = M(0xc9ced6, { metalness: 1, roughness: 0.24 }),
   rim = M(0xe4e6e8, { metalness: 0.35, roughness: 0.38 });
 const glassM = M(0x0d1622, { metalness: 0.6, roughness: 0.08 });
 const texCache = {};
-function liveryTex(S, li, lo) {
-  if (lo && texCache[S.id + li]) return texCache[S.id + li];
-  const key = S.id + li + (lo || qual == 'low' ? 'l' : '');
-  if (texCache[key]) return texCache[key];
+// the painting of an airliner: colours, relief, shine and the fin
+function liveryArt(S, li, W) {
   const l = LIV[li],
-    W = lo || qual == 'low' ? 2048 : 4096,
     H = W / 2,
     h2 = H / 2,
     arc = (Math.PI * (S.hw + S.hh)) / 2,
@@ -6206,12 +6218,6 @@ function liveryTex(S, li, lo) {
     for (const q of [x, b, o]) q.restore();
   }
   // radome joint, APU
-  const ct = (c, d) => {
-    const t = new T.CanvasTexture(c);
-    t.anisotropy = 12;
-    if (!d) t.colorSpace = T.SRGBColorSpace;
-    return t;
-  };
   // fin: port in the left half, starboard mirrored in the right
   const F = 1024,
     cf = document.createElement('canvas');
@@ -6239,11 +6245,25 @@ function liveryTex(S, li, lo) {
     f.stroke();
     f.restore();
   }
-  const orm = ct(co, 1),
-    mid = l.dark;
+  return [cm, cb, co, cf];
+}
+function liveryTex(S, li, lo) {
+  if (lo && texCache[S.id + li]) return texCache[S.id + li];
+  const key = S.id + li + (lo || qual == 'low' ? 'l' : '');
+  if (texCache[key]) return texCache[key];
+  const W = lo || qual == 'low' ? 2048 : 4096,
+    art = liveryArt(S, li, W),
+    ct = (i, d) => {
+      const t = new T.CanvasTexture(art[i]);
+      t.anisotropy = 12;
+      if (!d) t.colorSpace = T.SRGBColorSpace;
+      return letGo(t, () => liveryArt(S, li, W)[i]);
+    };
+  const orm = ct(2, 1),
+    mid = LIV[li].dark;
   const fuse = new T.MeshPhysicalMaterial({
-    map: ct(cm),
-    bumpMap: ct(cb, 1),
+    map: ct(0),
+    bumpMap: ct(1, 1),
     bumpScale: 1.6,
     roughnessMap: orm,
     metalnessMap: orm,
@@ -6254,7 +6274,7 @@ function liveryTex(S, li, lo) {
     clearcoatRoughness: mid ? 0.035 : 0.055,
     envMapIntensity: 1.15
   });
-  const fin = new T.MeshPhysicalMaterial({ map: ct(cf), roughness: 0.36, clearcoat: 1, clearcoatRoughness: 0.05, envMapIntensity: 1.15 });
+  const fin = new T.MeshPhysicalMaterial({ map: ct(3), roughness: 0.36, clearcoat: 1, clearcoatRoughness: 0.05, envMapIntensity: 1.15 });
   tornSkin(fuse);
   return (texCache[key] = { fuse, fin });
 }
@@ -8598,12 +8618,9 @@ const cFuv = (s, a) => {
   return a > 0 ? [1 - s / CS.L, 1 - (0.5 + t / 2)] : [s / CS.L, 1 - t / 2];
 };
 // ---- paint
-function concTex(li, lo) {
-  const S = CS,
-    key = 'CONC' + li + (lo || qual == 'low' ? 'l' : '');
-  if (texCache[key]) return texCache[key];
+function concArt(li, W) {
+  const S = CS;
   const l = LIV[li],
-    W = lo || qual == 'low' ? 4096 : 8192 > rn.capabilities.maxTextureSize ? 4096 : 8192,
     H = W / 4,
     h2 = H / 2,
     px = W / S.L,
@@ -8779,13 +8796,7 @@ function concTex(li, lo) {
     x.globalAlpha = 1;
     for (const q of [x, b]) q.restore();
   }
-  const ct = (c, d) => {
-      const t = new T.CanvasTexture(c);
-      t.anisotropy = 16;
-      if (!d) t.colorSpace = T.SRGBColorSpace;
-      return t;
-    },
-    F = 1024,
+  const F = 1024,
     cf = document.createElement('canvas');
   cf.width = F;
   cf.height = F;
@@ -8813,9 +8824,23 @@ function concTex(li, lo) {
     f.stroke();
     f.restore();
   }
+  return [cm, cb, cf];
+}
+function concTex(li, lo) {
+  const S = CS,
+    key = 'CONC' + li + (lo || qual == 'low' ? 'l' : '');
+  if (texCache[key]) return texCache[key];
+  const W = lo || qual == 'low' ? 4096 : 8192 > rn.capabilities.maxTextureSize ? 4096 : 8192,
+    art = concArt(li, W),
+    ct = (i, d) => {
+      const t = new T.CanvasTexture(art[i]);
+      t.anisotropy = 16;
+      if (!d) t.colorSpace = T.SRGBColorSpace;
+      return letGo(t, () => concArt(li, W)[i]);
+    };
   const fuse = new T.MeshPhysicalMaterial({
-      map: ct(cm),
-      bumpMap: ct(cb, 1),
+      map: ct(0),
+      bumpMap: ct(1, 1),
       bumpScale: 1.4,
       roughness: 0.3,
       metalness: 0.04,
@@ -8823,7 +8848,7 @@ function concTex(li, lo) {
       clearcoatRoughness: 0.05,
       envMapIntensity: 1.15
     }),
-    fin = new T.MeshPhysicalMaterial({ map: ct(cf), roughness: 0.32, clearcoat: 1, clearcoatRoughness: 0.05, envMapIntensity: 1.15 });
+    fin = new T.MeshPhysicalMaterial({ map: ct(2), roughness: 0.32, clearcoat: 1, clearcoatRoughness: 0.05, envMapIntensity: 1.15 });
   tornSkin(fuse);
   return (texCache[key] = { fuse, fin });
 }
@@ -10867,7 +10892,7 @@ function sockStep(A, s, t) {
 const signK = { r: ['#b3140f', '#ffffff'], y: ['#f2b705', '#15120a'], b: ['#15120a', '#f2b705'] };
 const signUV = (t, k, w) => {
   const S = memo('sgA', () => {
-    const c = tex(1024, 512, x => x.fillRect(0, 0, 1024, 512));
+    const c = tex(1024, 512, x => x.fillRect(0, 0, 1024, 512), { live: 1 });
     return { t: c, x: 0, y: 0, l: {}, m: Object.assign(new T.MeshStandardMaterial({ map: c, emissive: 0xffffff, emissiveMap: c, emissiveIntensity: 0.18, roughness: 0.6 }), { userData: {} }) };
   });
   if (!S.l[k + t]) {
@@ -22295,7 +22320,8 @@ function Pnl(par, W, H, pos, rot, col, o = {}) {
       const t = new T.CanvasTexture(q);
       if (!d) t.colorSpace = T.SRGBColorSpace;
       t.anisotropy = 16;
-      return t;
+      t.userData.deck = 1;
+      return letGo(t, () => document.createElement('canvas')); // never needed: after a graphics reset the whole deck is built again
     },
     m = new T.MeshStandardMaterial({
       map: ct(c),
@@ -23567,6 +23593,18 @@ const lookS = { yaw: 0, p: 0 },
 const dCam = new T.PerspectiveCamera(60, 1, 0.05, 12);
 dCam.rotation.order = 'YXZ';
 let decks = {};
+// a flight deck holds over a quarter of a gigabyte of panel pictures, so only the one of the aircraft in use stays
+function dropDecks(keep) {
+  for (const k in decks)
+    if (k != keep) {
+      decks[k].traverse(o => {
+        if (o.geometry) o.geometry.dispose();
+        for (const m of [].concat(o.material || [])) for (const i in m) if (m[i] && m[i].isTexture && m[i].userData.deck) m[i].dispose();
+      });
+      if (deckSc === decks[k]) deckSc = null;
+      delete decks[k];
+    }
+}
 // charts for the clips and tables
 let chartT_;
 const chartT = () =>
@@ -28057,6 +28095,7 @@ function loadPlane() {
   if (plane) freePlane(plane);
   plane = dryAir(clean(() => buildPlane(+cfg.type, +cfg.liv)));
   LF.add(plane.root);
+  dropDecks((plane.S.conc ? 'conc' : plane.S.id) + qual);
   $('tiltB').hidden = cfg.type == '2';
   $('cabB').hidden = isC();
   document.body.dataset.ac = isC() ? 'conc' : 'jet';
@@ -29622,6 +29661,10 @@ function focus(x, y, z, d, L) {
 }
 focus.T = new T.Matrix4();
 // a graphics reset (driver restart, sleep) wipes cached reflections and shadows: rebuild them
+rn.domElement.addEventListener('webglcontextrestored', () => {
+  decks = {}; // the cockpit is built again at the next look, with its own light
+  dkN = -9;
+});
 rn.domElement.addEventListener('webglcontextrestored', () =>
   setTimeout(() => {
     envHr = -9;

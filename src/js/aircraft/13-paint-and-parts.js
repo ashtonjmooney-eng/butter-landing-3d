@@ -73,12 +73,9 @@ const metal = M(0xc9ced6, { metalness: 1, roughness: 0.24 }),
   rim = M(0xe4e6e8, { metalness: 0.35, roughness: 0.38 });
 const glassM = M(0x0d1622, { metalness: 0.6, roughness: 0.08 });
 const texCache = {};
-function liveryTex(S, li, lo) {
-  if (lo && texCache[S.id + li]) return texCache[S.id + li];
-  const key = S.id + li + (lo || qual == 'low' ? 'l' : '');
-  if (texCache[key]) return texCache[key];
+// the painting of an airliner: colours, relief, shine and the fin
+function liveryArt(S, li, W) {
   const l = LIV[li],
-    W = lo || qual == 'low' ? 2048 : 4096,
     H = W / 2,
     h2 = H / 2,
     arc = (Math.PI * (S.hw + S.hh)) / 2,
@@ -356,12 +353,6 @@ function liveryTex(S, li, lo) {
     for (const q of [x, b, o]) q.restore();
   }
   // radome joint, APU
-  const ct = (c, d) => {
-    const t = new T.CanvasTexture(c);
-    t.anisotropy = 12;
-    if (!d) t.colorSpace = T.SRGBColorSpace;
-    return t;
-  };
   // fin: port in the left half, starboard mirrored in the right
   const F = 1024,
     cf = document.createElement('canvas');
@@ -389,11 +380,25 @@ function liveryTex(S, li, lo) {
     f.stroke();
     f.restore();
   }
-  const orm = ct(co, 1),
-    mid = l.dark;
+  return [cm, cb, co, cf];
+}
+function liveryTex(S, li, lo) {
+  if (lo && texCache[S.id + li]) return texCache[S.id + li];
+  const key = S.id + li + (lo || qual == 'low' ? 'l' : '');
+  if (texCache[key]) return texCache[key];
+  const W = lo || qual == 'low' ? 2048 : 4096,
+    art = liveryArt(S, li, W),
+    ct = (i, d) => {
+      const t = new T.CanvasTexture(art[i]);
+      t.anisotropy = 12;
+      if (!d) t.colorSpace = T.SRGBColorSpace;
+      return letGo(t, () => liveryArt(S, li, W)[i]);
+    };
+  const orm = ct(2, 1),
+    mid = LIV[li].dark;
   const fuse = new T.MeshPhysicalMaterial({
-    map: ct(cm),
-    bumpMap: ct(cb, 1),
+    map: ct(0),
+    bumpMap: ct(1, 1),
     bumpScale: 1.6,
     roughnessMap: orm,
     metalnessMap: orm,
@@ -404,7 +409,7 @@ function liveryTex(S, li, lo) {
     clearcoatRoughness: mid ? 0.035 : 0.055,
     envMapIntensity: 1.15
   });
-  const fin = new T.MeshPhysicalMaterial({ map: ct(cf), roughness: 0.36, clearcoat: 1, clearcoatRoughness: 0.05, envMapIntensity: 1.15 });
+  const fin = new T.MeshPhysicalMaterial({ map: ct(3), roughness: 0.36, clearcoat: 1, clearcoatRoughness: 0.05, envMapIntensity: 1.15 });
   tornSkin(fuse);
   return (texCache[key] = { fuse, fin });
 }

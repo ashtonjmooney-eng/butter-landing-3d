@@ -5,6 +5,18 @@ const lookS = { yaw: 0, p: 0 },
 const dCam = new T.PerspectiveCamera(60, 1, 0.05, 12);
 dCam.rotation.order = 'YXZ';
 let decks = {};
+// a flight deck holds over a quarter of a gigabyte of panel pictures, so only the one of the aircraft in use stays
+function dropDecks(keep) {
+  for (const k in decks)
+    if (k != keep) {
+      decks[k].traverse(o => {
+        if (o.geometry) o.geometry.dispose();
+        for (const m of [].concat(o.material || [])) for (const i in m) if (m[i] && m[i].isTexture && m[i].userData.deck) m[i].dispose();
+      });
+      if (deckSc === decks[k]) deckSc = null;
+      delete decks[k];
+    }
+}
 // charts for the clips and tables
 let chartT_;
 const chartT = () =>
