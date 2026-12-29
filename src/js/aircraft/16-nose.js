@@ -7,6 +7,7 @@ const NOSE = {
   A320: {
     len: 5.2,
     tip: 3.086,
+    radome: [0.84, 0.7], // joint of the nose cone: metres back at the top and at the bottom
     // height of the top line above the tip: radome and forehead, then the windscreen slope, then the crown
     up: s => smax(0.3993 * Math.pow(s / 0.11294, 0.445), smin(1.193 + 1.0747 * (s - 1.289), 2.829 - 0.12 * Math.pow(Math.max(0, 4.706 - s), 2.047), 0.08), 0.05),
     // the forehead alone, as it would run on under the windscreen
@@ -137,7 +138,7 @@ function nosePt(S, s, t) {
       v.copy(p);
       // the two windscreen planes meet in a rounded, not a sharp, line above and below the centre post
       if (!i) v.x = lerp(v.x, Math.sqrt(v.x * v.x + 0.02) - 0.07, smooth(0.03, 0.14, d0[0]));
-      const h = smax(v.sub(f.o).dot(f.n), 0, 0.02);
+      const h = smax(v.sub(f.o).dot(f.n), 0, 0.035);
       cut += h;
       push(f, h);
     });
@@ -162,7 +163,10 @@ const noseN = (S, s, t) => {
   const k = Math.min(0.03, s * 0.5),
     a = nosePt(S, s + k, t).sub(nosePt(S, s - k, t)),
     b = nosePt(S, s, Math.min(Math.PI, t + 0.03)).sub(nosePt(S, s, t - 0.03));
-  return a.cross(b).normalize();
+  const n = a.cross(b).normalize();
+  // straight tube from here on: the same light as on the body behind
+  n.z *= 1 - smooth(S.nose.len - 1.3, S.nose.len, s);
+  return n.normalize();
 };
 // outline moved out by d, with round corners of radius r
 function roundPoly(q, d, r, k) {
@@ -223,7 +227,10 @@ function cutTri(tri, q) {
   }
   return out;
 }
-const PANE_R = 0.055;
+// height in the paint picture. Kept 2 pixels off its edges, or the belly colour bleeds into the crown
+const skinV = (st, t) => 1 - ((st ? 0.5 : 0) + 0.001 + (t / Math.PI) * 0.498);
+const PANE_R = 0.055,
+  PSEAL = 0.014; // width of the black rubber round the glass
 // rows round the section, closer together beside the windows; shared with the body behind so the joint is exact
 const noseRows = lo => {
   const r = [],
@@ -270,10 +277,10 @@ function noseSkin(S, lo, pos, nor, uv, idx) {
           for (let k = 0; k < 3; k++) V[i][j][3 + k] = v[k] / l;
         }
     },
-    holes = nosePanes(S).map(f => ({ f, q: roundPoly(f.q, 0, PANE_R, lo ? 1 : 5) })),
+    holes = nosePanes(S).map(f => ({ f, q: roundPoly(f.q, PSEAL, PANE_R, lo ? 1 : 5) })),
     w = new V3(),
     tris = [];
-  if (!lo) for (let i = 0; i < 2; i++) ease();
+  if (!lo) for (let i = 0; i < 5; i++) ease();
   const emit = (t, h0 = 0) => {
     for (let h = h0; h < holes.length; h++) {
       const { f, q } = holes[h];
@@ -289,6 +296,16 @@ function noseSkin(S, lo, pos, nor, uv, idx) {
       if (p.some(v => Math.abs(v.h) > 0.25)) continue;
       const o = cutTri(p, q);
       if (!o) continue;
+      // corners made by the cut lie on the straight edge of the opening: put them exactly on its plane
+      for (const g of o)
+        for (const v of g)
+          if (!p.includes(v) && !v.on && polyOut(q, v[8], v[9]) < 1e-5) {
+            const h = w.set(v[0], v[1], v[2]).sub(f.o).dot(f.n);
+            v[0] -= f.n.x * h;
+            v[1] -= f.n.y * h;
+            v[2] -= f.n.z * h;
+            v.on = 1;
+          }
       for (const g of o) for (let i = 1; i < g.length - 1; i++) emit([g[0], g[i], g[i + 1]], h + 1);
       return;
     }
@@ -310,7 +327,7 @@ function noseSkin(S, lo, pos, nor, uv, idx) {
         const k = pos.length / 3;
         pos.push(v[0] * m, v[1], S.nz + v[2]);
         nor.push(v[3] * m, v[4], v[5]);
-        uv.push(m > 0 ? 1 - v[6] / S.L : v[6] / S.L, 1 - ((m > 0 ? 0.5 : 0) + v[7] / Math.PI / 2));
+        uv.push(m > 0 ? 1 - v[6] / S.L : v[6] / S.L, skinV(m > 0, v[7]));
         at.set(v, k);
         return k;
       };
@@ -320,7 +337,7 @@ function noseSkin(S, lo, pos, nor, uv, idx) {
 // raised window frames, and flat glass set back in them
 function noseGlass(S, p, lo) {
   const fr = { p: [], i: [] },
-    gl = { p: [], i: [] },
+    gl = { p: [], i: [], n: [], u: [] },
     geo = b => {
       const g = new T.BufferGeometry();
       g.setAttribute('position', new T.Float32BufferAttribute(b.p, 3));
@@ -338,16 +355,14 @@ function noseGlass(S, p, lo) {
           }),
         steps = lo
           ? [
-              [0.036, 0.004],
-              [0, 0.004],
-              [-0.002, -0.02]
+              [PSEAL, 0],
+              [0, -0.004]
             ]
           : [
-              [0.032, -0.004],
-              [0.028, 0.006],
-              [0.005, 0.006],
-              [0, 0.002],
-              [-0.002, -0.02]
+              [PSEAL + 0.002, -0.002],
+              [PSEAL - 0.002, 0.003],
+              [0.003, 0.002],
+              [0, -0.006]
             ];
       for (let k = 0; k < steps.length - 1; k++) {
         const a = loop(...steps[k]),
@@ -360,12 +375,68 @@ function noseGlass(S, p, lo) {
           m > 0 ? fr.i.push(o + i, o + j, o + n + i, o + j, o + n + j, o + n + i) : fr.i.push(o + i, o + n + i, o + j, o + j, o + n + i, o + n + j);
         }
       }
-      const c = loop(0.004, -0.016),
+      const c = loop(0.004, -0.004),
         o = gl.p.length / 3;
-      c.forEach(v => gl.p.push(...v));
-      for (let i = 1; i < c.length - 1; i++) m > 0 ? gl.i.push(o, o + i, o + i + 1) : gl.i.push(o, o + i + 1, o + i);
+      // the glass is a little curved, so the sky runs across it. First the middle, then the edge
+      const put = (v, a, b) => {
+        gl.p.push(...v);
+        const n = f.n.clone().addScaledVector(f.e1, a * 0.22).addScaledVector(f.e2, b * 0.22).normalize();
+        gl.n.push(n.x * m, n.y, n.z);
+        gl.u.push(0.5 + a * 0.7, 0.42 + b * 0.8);
+      };
+      const mid = f.o.clone().addScaledVector(f.n, -0.004);
+      put([mid.x * m, mid.y, S.nz + mid.z], 0, 0);
+      roundPoly(f.q, 0.004, PANE_R, lo ? 1 : 5).forEach(([a, b], i) => put(c[i], a, b));
+      for (let i = 0; i < c.length; i++) {
+        const j = (i + 1) % c.length;
+        m > 0 ? gl.i.push(o, o + 1 + i, o + 1 + j) : gl.i.push(o, o + 1 + j, o + 1 + i);
+      }
     }
   add(p, geo(fr), paneRim);
-  add(p, geo(gl), glassM);
+  const gg = geo(gl);
+  gg.setAttribute('normal', new T.Float32BufferAttribute(gl.n, 3));
+  gg.setAttribute('uv', new T.Float32BufferAttribute(gl.u, 2));
+  add(p, gg, paneGlass);
+  // wipers, parked along the lower edge of the two windscreens
+  if (lo) return;
+  const f = nosePanes(S)[0],
+    e = S.nose.panes[0].slice(0, 2).map(([s, y, x]) => {
+      const v = skin0(S, s, skinT(S, s, y));
+      if (x) v.x = x;
+      return v;
+    }),
+    al = e[1].clone().sub(e[0]).normalize(),
+    dn = al.clone().cross(f.n).normalize();
+  if (dn.y > 0) dn.negate();
+  const at = (a, d, h, m) => {
+    const v = e[0].clone().addScaledVector(al, a).addScaledVector(dn, d).addScaledVector(f.n, h);
+    return [v.x * m, v.y, S.nz + v.z];
+  };
+  for (const m of [1, -1]) {
+    rod(p, at(0.16, 0.034, 0.02, m), at(0.78, 0.034, 0.02, m), 0.007, paneRim, 6);
+    rod(p, at(0.16, 0.034, 0.012, m), at(0.78, 0.034, 0.012, m), 0.005, paneRim, 6);
+    rod(p, at(0.06, 0.085, 0.03, m), at(0.47, 0.036, 0.034, m), 0.009, paneRim, 6);
+    rod(p, at(0.06, 0.085, -0.06, m), at(0.06, 0.085, 0.036, m), 0.018, paneRim, 10);
+  }
 }
-const paneRim = M(0x9aa1a8, { metalness: 0.55, roughness: 0.36 });
+const paneRim = M(0x15171a, { roughness: 0.62 }),
+  // what you see through the glass from outside: the dark top of the panel, the lining, the overhead panel. Blurred, never sharp
+  paneIn = tex(256, 256, (x, w, h) => {
+    const g = x.createLinearGradient(0, 0, 0, h);
+    g.addColorStop(0, '#1d2226');
+    g.addColorStop(0.25, '#4b5257');
+    g.addColorStop(0.55, '#353b40');
+    g.addColorStop(0.72, '#0c0e10');
+    g.addColorStop(1, '#08090a');
+    x.fillStyle = g;
+    x.fillRect(0, 0, w, h);
+    x.filter = 'blur(7px)';
+    x.fillStyle = '#15181b';
+    x.fillRect(w * 0.56, h * 0.3, w * 0.2, h * 0.5);
+    x.beginPath();
+    x.arc(w * 0.66, h * 0.3, w * 0.07, 0, 7);
+    x.fill();
+    x.fillStyle = '#6a7176';
+    x.fillRect(w * 0.12, h * 0.22, w * 0.16, h * 0.16);
+  }),
+  paneGlass = new T.MeshPhysicalMaterial({ map: paneIn, color: 0xb8c0c4, roughness: 0.04, metalness: 0, ior: 1.75, specularColor: 0xffeedd, clearcoat: 0.6, clearcoatRoughness: 0.03, envMapIntensity: 1.15 });

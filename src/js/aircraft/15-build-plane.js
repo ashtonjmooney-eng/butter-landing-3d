@@ -39,7 +39,7 @@ function buildPlane(type, li, lo) {
         for (let j = 0; j <= nt; j++) {
           const t = ts[j];
           pos.push((st ? 1 : -1) * Math.sin(t) * q.hw, q.yc + Math.cos(t) * q.hh, S.nz + s);
-          uv.push(st ? 1 - s / S.L : s / S.L, 1 - (st * 0.5 + (t / Math.PI) * 0.5));
+          uv.push(st ? 1 - s / S.L : s / S.L, skinV(st, t));
         }
     });
     const part = [[], [], []];

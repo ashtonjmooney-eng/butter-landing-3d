@@ -137,20 +137,17 @@ function liveryTex(S, li, lo) {
         q.stroke();
       }
     };
-    const rect = (s, y, w, h) => {
-      const r = [];
-      for (const [a, c] of [
-        [-0.5, -0.38],
-        [-0.5, 0.38],
-        [-0.36, 0.5],
-        [0.36, 0.5],
-        [0.5, 0.38],
-        [0.5, -0.38],
-        [0.36, -0.5],
-        [-0.36, -0.5]
-      ])
-        r.push([X(s + a * w), Y(s + a * w, y + c * h)]);
-      return r;
+    // a rectangle with round corners, r in metres
+    const rect = (s, y, w, h, r = 0.1) => {
+      const o = [],
+        q = Math.min(r, w / 2, h / 2);
+      for (const [a, c, g] of [[1, 1, 0], [-1, 1, 1], [-1, -1, 2], [1, -1, 3]])
+        for (let i = 0; i <= 5; i++) {
+          const e = ((g + i / 5) * Math.PI) / 2,
+            S1 = s + a * (w / 2 - q) + Math.cos(e) * q;
+          o.push([X(S1), Y(S1, y + c * (h / 2 - q) + Math.sin(e) * q)]);
+        }
+      return o;
     };
     // title and registration
     const text = (str, s, y, h, font, col, ls = 0, al = 'left') => {
@@ -191,45 +188,54 @@ function liveryTex(S, li, lo) {
     };
     const lt = l.dark ? '#00000088' : '#1a24304a',
       lt2 = l.dark ? '#ffffff1c' : '#1a243044';
-    const seam = (pts, dbl) => {
-      line(x, lt, 2.6, pts);
-      line(b, '#2c2c2c', 4, pts);
-      line(o, 'rgb(205,170,0)', 9, pts);
-      const hz = Math.abs(pts[0][0] - pts[pts.length - 1][0]) < 2;
-      for (const d of dbl ? [-9, 9] : [8]) {
-        const p = pts.map(q => (hz ? [q[0] + d * K, q[1]] : [q[0], q[1] + d * K]));
-        line(x, lt2, 4.4, p, [0.1, 17]);
-        line(b, '#d6d6d6', 5, p, [0.1, 17]);
-      }
+    // joints between the skin panels. The rivets are flush: from outside only a fine line shows
+    const seam = pts => {
+      line(x, lt, 1.5, pts);
+      line(b, '#5c5c5c', 2.2, pts);
+      line(o, 'rgb(225,150,0)', 5, pts);
     };
+    // slow changes in shine, and the film of dirt that collects low on the body
+    {
+      const n = rng(31 + star);
+      o.save();
+      o.filter = `blur(${40 * K}px)`;
+      for (let i = 0; i < 90; i++) {
+        o.fillStyle = `rgba(255,${n() < 0.5 ? 108 : 150},0,.5)`;
+        o.fillRect(n() * W, star * h2 + n() * h2, (60 + n() * 300) * K, (30 + n() * 90) * K);
+      }
+      o.restore();
+      const g = x.createLinearGradient(0, star * h2 + h2 * 0.7, 0, star * h2 + h2);
+      g.addColorStop(0, 'rgba(70,62,52,0)');
+      g.addColorStop(1, `rgba(70,62,52,${l.dark ? 0.05 : 0.13})`);
+      x.fillStyle = g;
+      x.fillRect(0, star * h2 + h2 * 0.7, W, h2 * 0.3);
+    }
     for (let i = 1; i < 9; i++) {
       const s = S.nl * 0.55 + ((S.L - S.nl * 0.6) * i) / 9;
       seam(
         [
           [X(s), Yt(0)],
           [X(s), Yt(1)]
-        ],
-        1
+        ]
       );
     }
     for (const t of [0.2, 0.36, 0.63, 0.82])
       seam(
         [
-          [X(S.nl * 0.55), Yt(t)],
+          [X(S.nose ? 3.72 : S.nl * 0.55), Yt(t)],
           [X(S.L * 0.97), Yt(t)]
-        ],
-        0
+        ]
       );
     // doors
     for (const [s, w, h] of S.doors) {
       const y = S.winY - (h > 1.3 ? 0.14 : 0) * 1 + (h > 1.3 ? -0.05 : 0.02),
-        p = rect(s, y, w, h);
+        p = rect(s, y, w, h, 0.15);
       o.save();
       o.filter = `blur(${7 * K}px)`;
       poly(o, p, null, 'rgb(120,170,0)', 12);
       o.restore();
-      poly(x, p, null, l.dark ? '#c9a22799' : '#3b4654bb', 4);
-      poly(b, p, null, '#202020', 6);
+      poly(x, p, null, l.dark ? '#c9a22799' : '#5a6470b0', 3);
+      poly(b, p, null, '#303030', 4);
       if (h > 1.3) {
         poly(x, rect(s + w * 0.3 * (star ? -1 : 1) * (star ? -1 : 1), y - 0.25, 0.22, 0.1), '#59636f');
         poly(x, rect(s, S.winY, 0.2, 0.27), '#10161e');
@@ -245,12 +251,12 @@ function liveryTex(S, li, lo) {
     for (let s = S.winS[0]; s < S.winS[1]; s += S.win) {
       const nr = S.doors.find(d => Math.abs(d[0] - s) < d[1] / 2 + 0.22);
       if (nr && nr[2] > 1.3) continue;
-      const w = 0.26,
-        h = 0.37;
-      poly(x, rect(s, S.winY, w + 0.09, h + 0.1), l.dark ? '#2b375a' : '#cfd6de');
-      poly(x, rect(s, S.winY, w, h), '#0c131c');
-      poly(b, rect(s, S.winY, w + 0.06, h + 0.06), '#5a5a5a');
-      poly(o, rect(s, S.winY, w, h), 'rgb(255,30,60)');
+      const w = 0.24,
+        h = 0.35;
+      poly(x, rect(s, S.winY, w + 0.07, h + 0.08, 0.14), l.dark ? '#2b375a' : '#d3d9e0');
+      poly(x, rect(s, S.winY, w, h, 0.11), '#0c131c');
+      poly(b, rect(s, S.winY, w + 0.03, h + 0.03, 0.12), '#5a5a5a');
+      poly(o, rect(s, S.winY, w, h, 0.11), 'rgb(255,30,60)');
     }
     // cockpit glazing: black mask, six panes
     const n = S.nl / 6,
@@ -283,6 +289,32 @@ function liveryTex(S, li, lo) {
     ] : []) {
       poly(x, p, cg, '#000', wide ? 7 : 4);
       poly(b, p, '#707070');
+    }
+    if (S.nose) {
+      // nose cone: its round joint, the lightning strips on it, and a slightly duller white
+      const R = S.nose.radome,
+        at = t => R[0] + (R[1] - R[0]) * t,
+        ring = [];
+      for (let i = 0; i <= 24; i++) ring.push([X(at(i / 24)), Yt(i / 24)]);
+      const cone = [...ring, [X(0), Yt(1)], [X(0), Yt(0)]];
+      poly(x, cone, l.base); // no stripes on the cone: they would run to a spike at the tip
+      poly(x, cone, l.dark ? '#ffffff08' : '#4a40300c');
+      poly(o, cone, 'rgba(255,175,0,.5)');
+      line(x, l.dark ? '#00000099' : '#28303ab0', 1.7, ring);
+      line(b, '#383838', 2.6, ring);
+      for (const t of [0.09, 0.36, 0.64, 0.91])
+        line(x, l.dark ? '#ffffff30' : '#4a525c70', 1.1, [
+          [X(at(t) * 0.3), Yt(t)],
+          [X(at(t) * 0.97), Yt(t)]
+        ]);
+      // frame joint behind the cockpit and the small panel with the pressure ports
+      seam([
+        [X(3.72), Yt(0)],
+        [X(3.72), Yt(1)]
+      ]);
+      const p = rect(2.35, 2.62, 0.34, 0.34, 0.06);
+      poly(x, p, null, lt, 1.6);
+      for (const [i, j] of [[-1, 1], [1, 1], [0, -1]]) poly(x, rect(2.35 + i * 0.06, 2.62 + j * 0.05, 0.035, 0.035, 0.017), '#596069');
     }
     // creases: wing root, belly fairing, tail
     o.save();
