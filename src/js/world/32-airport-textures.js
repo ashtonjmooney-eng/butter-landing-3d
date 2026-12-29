@@ -6,6 +6,14 @@ float gn=mix(1.,mix(.80,1.18,E.r*.5+F.g*.5),nf);`,
 // runway: grooved asphalt, dark tyre rubber, paving lanes and repairs. Taxiways and aprons: concrete slabs with sealed joints and oil
 const rwMat = mulU(new T.MeshStandardMaterial({ color: 0xffffff, roughness: 0.86, ...DEC })),
   twMat = mulU(new T.MeshStandardMaterial({ color: 0xffffff, roughness: 0.88, ...DEC }));
+// soil and dry grass along the edge of the concrete: close to it most of the strip, further out only patches
+const edgeM = [0.36, 0.6].map(th =>
+  mulU(new T.MeshStandardMaterial({ color: 0x6f6644, roughness: 0.95, ...DEC }), wpos, s =>
+    s
+      .replace('#include <common>', '#include <common>\nvarying vec3 vW;\n' + NOI)
+      .replace('#include <map_fragment>', `vec2 ep=vW.xz;if(nn(ep*.55)*.5+nn(ep*2.3+7.)*.5<${th})discard;diffuseColor.rgb*=mix(.7,1.3,nn(ep*1.1+3.))*mix(.8,1.15,nn(ep*7.));`)
+  )
+);
 function pave() {
   mulG(rwMat, wpos, s =>
     s

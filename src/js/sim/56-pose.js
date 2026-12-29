@@ -47,5 +47,6 @@ function posePlane(P, s, cruise) {
   }
   const t = (s.t || 0) % 1.2;
   P.strobes.forEach(([o, k]) => (o.visible = !s.crashed && (k == 'b' ? t < 0.12 : (t > 0.55 && t < 0.6) || (t > 0.68 && t < 0.73))));
+  showTorn(P, s);
   if (P.C) poseConc(P, s, cruise);
 }

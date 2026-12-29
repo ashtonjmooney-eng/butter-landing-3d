@@ -13,6 +13,8 @@ Concorde liveries need `sst: 1`; their paint is drawn in `concTex()` in `concord
 
 1. A new object in `SPEC` (`aircraft/10-specs.js`) with the same keys as the others, and handling in `HV`. The index in `SPEC` is `cfg.type`. Concorde is index 3 (added by `SPEC.push(CS)`), and code tests `cfg.type == '3'` and `plane.type`, so add new ones after it.
 2. `buildPlane()` builds from the numbers. A very different shape needs its own builder, as `buildConc()` is.
+   - Nose: an entry in `NOSE` (`aircraft/16-nose.js`), measured from a side and front drawing: outline above and below the tip, width, window corners, where the mesh must be dense. Without one the old round nose with painted windows is used.
+   - Engines: an entry in `ENG` (`aircraft/18-engines.js`): number of blades, their width and sweep, one long duct or a bare hot end.
 3. The menu entry in `ui/80-interface.js`, a cockpit in `jetDeck()`, and a parked version in `parkKinds`.
 4. Add it to `tests/smoke.mjs`.
 
@@ -32,8 +34,13 @@ Concorde liveries need `sst: 1`; their paint is drawn in `concTex()` in `concord
 1. A site in `SITES` (`world/40-sites-and-coasts.js`): code, name, runway length, world position `x z`, turn `ro`, height `y`, runway numbers.
 2. A height function in `siteH`, a builder in `buildMap`, options in `apOpt`. Copy the island (`world/41-...`) as the model.
 3. The runway sits at local `z=-1500` toward `-z` at `y=0`. Keep `maxH()` clear so nothing stands in the approach.
+   - Buildings come from `world/27-airport-kit.js`: `atcTower`, `hangar`, `fireHouse`, `cargoShed`, `fuelFarm`, `deckPark`, `radarMast`, `windSock`, `taxiSign`. Gates come from `world/28-gate.js`: `gtBlock(..., look)` for a terminal with stands (looks 0-3), `standCopy()` for single stands. Give each airport its own look.
 4. A menu card in `src/index.html` with a real picture of the place taken in the game, saved in `src/assets/maps/`.
 5. Add it at the end of `SITES`: `g.fr` depends on the order. Then extend `tests/trips.mjs`.
+
+## Keep a version of the game
+
+Before a big release: add a line to `src/versions/list.json` (id, commit that is online now, date, name, text), raise `VER` in `ui/78-versions.js` and `version` in `package.json`, run `npm run versions`, build, then `npm run test:versions`.
 
 ## Add a setting
 

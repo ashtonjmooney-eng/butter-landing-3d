@@ -25,8 +25,14 @@
 20. A passenger cabin in every aircraft (camera "Cabin"): the real seat rows (3-3, 2-4-2, 3-3-3) in the airline's colours, with seat screens and a moving map. Display options > Cabin seat puts you at the window, behind the wing.
 21. Concorde's landing gear made bigger than the real one, as the owner asked: wheels about 25 %, legs about 35 % thicker (`tr`, `nr`, `fat` in `concorde/20-model.js`).
 22. New gates at Harbour City, Maple Suburbs and Southern Bay (`world/28-gate.js`): a glass departure hall, passenger bridges, marked stands, ground vehicles and staff.
-
-The owner stopped the rest of the remodelling on 29 December 2026: other airport work (hangars, tower, own terminal shapes, Santa Vela and LAX gates), engines, and the A330 and 777. Do not start it again without being asked.
+23. A crash shows the cabin inside the broken body (`aircraft/17-wreck-inside.js`), and the camera glides to the crash view, it never jumps.
+24. In the hangar the old aircraft drives out through the door before the new one drops in.
+25. Wet ground is much duller; only runways mirror (`core/01-shader-hooks.js`).
+26. A small "Versions" button in the menu opens nine versions of the game, old and new, all inside the one file.
+27. A faster game with fewer hitches: see "Speed" in `ARCHITECTURE.md`.
+28. New airports: terminals, towers, hangars, fire stations, cargo sheds, fuel depots, radar and signs, each place with its own style, and the new gates at Santa Vela and LAX too (`world/27-airport-kit.js`, `world/28-gate.js`).
+29. Maps: new clouds, farmland, concrete edges with worn soil, terraces with vines on Santa Vela, garden trees in Maple Suburbs, detailed industrial sheds at Harbour City.
+30. New noses with real windows for the A330 and 777, new engines for the three jets (`aircraft/18-engines.js`), new wheels, legs and brakes for all four aircraft.
 
 Real airline liveries (Qantas, Lufthansa, Midwest) were requested once and not made, because those are protected designs. The game uses invented airlines.
 

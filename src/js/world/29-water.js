@@ -462,7 +462,7 @@ function waterStep(s, T1) {
   d.w = s ? s.wRa : 0;
   WU.drift.value.set(d.x * d.z * T1, d.y * d.z * T1, T1, 0);
   seaWind(d.z, d.x, d.y, !freeOn && simMap == 'bay' ? 2.6 : 5.4);
-  if (ocean.visible || wets.length) seaDraw(T1);
+  if (waterSee()) seaDraw(T1);
   WU.sunC.value.copy(sun.color).multiplyScalar(Math.max(0, sun.intensity * (1 - U.uNight.value)));
   WU.amb.value.copy(hemi.color).multiplyScalar(hemi.intensity * 0.3183);
   WU.ovc.value.set(WV.ov, WV.dk, WV.fl, 0);

@@ -45,7 +45,8 @@ await open(async T => {
 | touchdown | pass: trucks and tail stay still until the player lowers the nose |
 | weather (29 December) | pass: the wheel, a landing in each of 8 weathers, crab 0 to 27 degrees, replay, Concorde in rain, free flight in rain |
 | wings (29 December) | pass: scrape, bent and burning, torn off, on 4 aircraft; a building tears a wing off |
-| menu (29 December) | pass: title film, the drop on 4 aircraft, liveries, modes, setup, back |
+| menu (29 December) | pass: title film, the old aircraft drives out and the new one drops in, 4 aircraft, liveries, modes, setup, back |
+| versions (29 December) | pass: 8 old versions start, fly and return. `node tests/versions.mjs 0/2` and `1/2` run half each |
 | trips | pass: all 4 flights arrive, 152 to 225 ft/min |
 
 ## The Mac app

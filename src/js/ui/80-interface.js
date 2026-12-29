@@ -257,6 +257,7 @@ function fly() {
     paused = false;
     reset();
     ui();
+    warm();
   });
 }
 function toTitle() {

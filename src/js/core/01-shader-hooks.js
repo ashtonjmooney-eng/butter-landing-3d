@@ -44,14 +44,14 @@
  float pt=.5+.25*sin(wq.x+1.7*sin(wq.y*.7))+.25*sin(wq.y*1.3+1.9*sin(wq.x*.6));
  float sk=uWx.x*up*mix(mix(.8,1.,pt),.16*pt,rw),wk=uWx.y*up;
  diffuseColor.rgb=mix(diffuseColor.rgb*(1.-.34*wk),vec3(.76,.81,.88),sk);
- roughnessFactor=mix(mix(roughnessFactor,mix(.5,.16,pt*rw),wk*mix(.45,.9,rw)),.85,sk);
- wetK=wk*(1.-sk)*smoothstep(.93,.99,up)*mix(.12+.5*smoothstep(.45,.8,pt),.75+.25*pt,rw);}
+ roughnessFactor=mix(mix(roughnessFactor,mix(.66,.16,pt*rw),wk*mix(.3,.9,rw)),.85,sk);
+ wetK=wk*(1.-sk)*smoothstep(.93,.99,up)*(.75+.25*pt)*rw;}
 #endif
 ` + C.lights_physical_fragment;
-  // puddles and wet runways mirror the lights and the scenery
+  // only wet runways mirror the lights and the scenery. Grass, roads, aprons and roofs just get darker, with a faint sheen
   C.opaque_fragment += `
 #if defined(USE_FOG)&&defined(WETK)
- if(wetK>.01&&uMir1.x>.5){float wd=length(vFogRay),wc=max(-vFogRay.y/wd,0.);vec2 wo=(fract(sin((cameraPosition.xz+vFogRay.xz-uWx.zw)*mat2(12.98,78.23,39.34,11.13))*43758.5)-.5)*.006/(1.+wd*.03);
+ if(wetK>.02&&uMir1.x>.5){float wd=length(vFogRay),wc=max(-vFogRay.y/wd,0.);vec2 wo=(fract(sin((cameraPosition.xz+vFogRay.xz-uWx.zw)*mat2(12.98,78.23,39.34,11.13))*43758.5)-.5)*.006/(1.+wd*.03);
  float wf=(.03+.97*pow(1.-wc,5.))*wetK;gl_FragColor.rgb=mix(gl_FragColor.rgb,(mirrorAt(vFogRay,wo,1.2)+mirrorAt(vFogRay,wo.yx+vec2(0.,-.012),2.2)+mirrorAt(vFogRay,-wo+vec2(0.,.012),2.2))*.333,wf);}
 #endif
 `;

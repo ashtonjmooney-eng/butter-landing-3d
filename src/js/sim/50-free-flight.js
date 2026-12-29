@@ -570,6 +570,7 @@ function hitGround(t) {
 function freeCam(c, s, v, dt) {
   if (!freeOn) return c;
   const y = s.crashed ? (s.cy === undefined ? crashYaw : s.cy) : s.yaw;
+  if (v == 'Crash' && !['Crash', 'Chase', 'Side'].includes(camS.vk)) chaseYaw = null;
   if (v == 'Chase' || v == 'Side' || (s.crashed && v != 'Runway')) {
     chaseYaw = chaseYaw === null ? y : chaseYaw + wrapA(y - chaseYaw) * (v == 'Side' ? 1 : 1 - Math.exp(-dt * 3.2));
     _fq.setFromAxisAngle(_b.set(0, 1, 0), chaseYaw);
@@ -721,7 +722,7 @@ function showMap(k) {
   ocean.visible = ownLand(k);
   ocean.position.y = ownLand(k) ? seaL(k) : SEA;
   const L = sLen(k);
-  if ((simMap != k && (ownLand(k) || ownLand(simMap))) || L != len) {
+  if (simMap != k || L != len) {
     simMap = k;
     len = L;
     buildAirport(L);

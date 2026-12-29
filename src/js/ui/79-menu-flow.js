@@ -105,7 +105,7 @@ function hangSave(k) {
 document.querySelectorAll('.hgC').forEach(
   b =>
     (b.onclick = () => {
-      if (cfg.type == b.dataset.t || shed.ph == 'out') return;
+      if (cfg.type == b.dataset.t) return;
       audio();
       cfg.type = b.dataset.t;
       hangSave('type');

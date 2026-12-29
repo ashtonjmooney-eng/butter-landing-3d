@@ -448,6 +448,7 @@ const RUB = [0.012, 0.012, 0.013],
 function wipeDamage() {
   clearFelled();
   dents = [];
+  rips = [];
   junk = [];
   marks = [];
   for (const k in dentN) delete dentN[k];

@@ -309,30 +309,24 @@ function buildIsland() {
   P(128, -2750, 0.35, 1290, Yl, -40);
   const park = [],
     px = 226;
-  const red = M(0xb23a28, { roughness: 0.6 }),
-    tz = [
-      [-2560, 250],
-      [-2960, 170]
-    ];
-  for (const [z, l] of tz) {
-    add(C, Box(38, 9.5, l), wallW, 266, 4.75, z);
-    add(C, Box(38.4, 3.2, l - 6), glassM, 266, 5.6, z);
-    for (let q = -l / 2 + 4; q < l / 2; q += 8) add(C, Box(39, 9.5, 0.6), wallW, 266, 4.75, z + q);
-    const e = add(C, gableG.clone(), red, 266, 9.5, z, 0, Math.PI / 2);
-    e.scale.set(l + 6, 6.5, 46);
-    add(C, Box(44, 0.6, l + 4), wallW, 266, 9.5, z);
+  const near = [];
+  for (const [z, l] of [
+    [-2560, 250],
+    [-2960, 170]
+  ]) {
+    const o = kitAt(C, 266, z, Math.PI),
+      f = kitAt(C, 266, z, Math.PI);
+    o.scale.x = f.scale.x = 0.86;
+    gtTerminal(o, f, l, r, 3);
+    gtShade(o, 1.3);
+    gtShade(f, 0.75);
+    bake(f);
+    f.userData.keep = 1;
+    near.push(f);
     for (let q = -l / 2 + 20; q < l / 2; q += 40) L.push([244, 9, z + q, '#ffe2b0', 6]);
   }
-  {
-    const x = 262,
-      z = -2790;
-    add(C, Cyl(3, 4, 27, 16), wallW, x, 13.5, z);
-    add(C, Cyl(6.4, 4, 4, 16), wallW, x, 28, z);
-    add(C, Cyl(7, 6, 4.4, 16), M(0x2b4a5c, { metalness: 0.6, roughness: 0.12 }), x, 32, z);
-    add(C, cone(8, 3, 16), red, x, 35.7, z);
-    add(C, Cyl(0.1, 0.16, 8, 6), redM, x, 41, z);
-    L.push([x, 45, z, '#ff3322', 5]);
-  }
+  atcTower(C, 264, -2786, 28, 3, L, Math.PI);
+  fireHouse(C, 252, -2262, Math.PI, r);
   [
     [0, -2660],
     [1, -2600],
@@ -342,27 +336,11 @@ function buildIsland() {
     [0, -2955],
     [4, -3035]
   ].forEach(([k, z]) => {
-    const S = SPEC[parkKinds[k][0]],
-      jx = px + S.nz,
-      dr = S.doors[parkKinds[k][0] == 2 ? 0 : 1],
-      hy = S.winY - 0.35,
-      dx = jx - S.nz - dr[0],
-      dz = z + S.hw + 1.3;
-    park.push({ k, x: jx, z, ry: -Math.PI / 2 });
-    P(jx, z, 64, 0.3, Yl, -40);
-    beam(C, [248, hy, z + 17], [dx, hy, dz + 1.2], 3, wallW, 2.7);
-    add(C, Box(3.4, 3, 2.6), greyM, dx, hy, dz + 0.4);
-    add(C, Cyl(0.4, 0.5, hy, 8), greyM, (248 + dx) / 2, hy / 2 - 0.6, (z + 17 + dz) / 2);
-    for (const e of [-1, 1]) add(C, Box(0.25, 0.25, 0.6), yelM, jx, 0.13, z + e * S.track);
-    for (let q = 0; q < 2; q++) add(C, Box(4, 1.5, 2), [yelM, wallW, redM][(r() * 3) | 0], jx + 8 + r() * 12, 1, z - 14 - r() * 6, 0, r() * 3);
+    park.push({ k, x: px + SPEC[parkKinds[k][0]].nz, z, ry: -Math.PI / 2 });
+    standCopy(C, px + 50.5, z - 8, Math.PI, k, 0, near);
   });
-  for (let i = 0; i < 2; i++) {
-    const z = -3180 - i * 90,
-      g = new T.CylinderGeometry(24, 24, 64, 24, 1, false, 0, Math.PI),
-      h = add(C, g, M(0xb23a28, { roughness: 0.55 }), 268, 0, z, 0, Math.PI / 2, Math.PI / 2);
-    h.scale.x = 0.62;
-    add(C, Box(0.6, 13, 40), M(0x2c3540), 235.6, 6.5, z);
-  }
+  for (const i of [0, 1]) hangar(C, 268, -3170 - i * 84, Math.PI, 2, i ? 'VELA AIR SERVICE' : 'ISLA TECHNICS', L, !i);
+  park.push({ k: 0, x: 276, z: -3170, ry: -Math.PI / 2 });
   P(292, -2300, 34, 280, 0x4c4f52, -57);
   const cars = [];
   for (let i = 0; i < 150; i++) {
@@ -376,9 +354,44 @@ function buildIsland() {
     add(C, Box(4, 0.5, 0.8), G(0xffe2b0), 239, 20, z);
     L.push([239, 19.6, z, '#ffd9a0', 7]);
   }
+  // terraces: dry stone walls that follow the slope, with rows of vines or banana plants between them
+  {
+    const wl = [],
+      vn = [];
+    for (let i = 0, n = 0; i < 2400 && n < 150; i++) {
+      const x = -130 - r() * 1000,
+        z = -300 - r() * 4900;
+      if (isl.inl(x, z) < 70 || spots.some(s => Math.hypot(s[0] - x, s[1] - z) < s[2] + 34)) continue;
+      const gx = hAt(x + 6, z) - hAt(x - 6, z),
+        gz = hAt(x, z + 6) - hAt(x, z - 6),
+        gl = Math.hypot(gx, gz);
+      if (gl < 1.6 || gl > 9) continue;
+      n++;
+      const ux = gx / gl,
+        uz = gz / gl,
+        ry = Math.atan2(-ux, -uz),
+        L0 = 18 + r() * 16,
+        vine = r() < 0.6;
+      for (let k = -2; k <= 2; k++)
+        for (const e of [-0.5, 0, 0.5]) {
+          const px_ = x + ux * k * 8.5 - uz * e * L0 * 0.98,
+            pz_ = z + uz * k * 8.5 + ux * e * L0 * 0.98,
+            y = hAt(px_, pz_);
+          wl.push([px_, y, pz_, ry, [L0 / 2 + 0.4, 2.1, 0.7], [0x7d7469, 0x8b8073, 0x6f675d][(r() * 3) | 0]]);
+          for (const o of [2.4, 4.6]) {
+            const X = px_ + ux * o,
+              Z = pz_ + uz * o;
+            vn.push([X, hAt(X, Z) + (vine ? 0.5 : 0.9), Z, ry, [L0 / 2, vine ? 1.1 : 2, vine ? 0.8 : 1.7], vine ? [0x5a7a2e, 0x4d6e2a][(r() * 2) | 0] : [0x5f9438, 0x6fa040][(r() * 2) | 0]]);
+          }
+        }
+    }
+    const wm = memo('dryW', () => new T.MeshStandardMaterial({ color: 0xffffff, roughness: 0.95 }));
+    instChunks(C, Box(1, 1, 1), wm, wl, 900, false);
+    instChunks(C, memo('vineG', () => { const g = new T.IcosahedronGeometry(0.62, 1).scale(0.86, 0.9, 0.9), h = g.attributes.position; for (let i = 0; i < h.count; i++) h.setX(i, clamp(h.getX(i) * 1.9, -0.5, 0.5)); g.computeVertexNormals(); return g; }), wm, vn, 900, false);
+  }
   // greenery: banana terraces, pines higher up, palms by the terminal
-  for (let i = 0, n = 0; i < 40000 && n < (qual == 'low' ? 2000 : 5200); i++) {
-    const nr = r() < 0.78,
+  for (let i = 0, n = 0; i < 40000 && n < (qual == 'low' ? 2000 : 6800); i++) {
+    const nr = r() < 0.84,
       x = -60 - (nr ? r() * 1150 : Math.pow(r(), 1.3) * 4300),
       z = nr ? -300 - r() * 5200 : 900 - r() * 8000,
       e = isl.inl(x, z);
@@ -405,6 +418,7 @@ function buildIsland() {
     L.filter(q => q[1] > -900)
   );
   C.userData.park = park;
+  C.userData.near = near;
   const tr = new Traffic(C, [], 0, r);
   C.userData.noTr = tr;
   return C;

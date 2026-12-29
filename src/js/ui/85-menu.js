@@ -111,6 +111,7 @@ async function flyFree() {
   reset();
   document.body.dataset.world = 'free';
   ui();
+  warm();
   L.classList.remove('on');
 }
 $('next').onclick = () => {

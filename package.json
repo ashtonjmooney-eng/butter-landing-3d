@@ -1,6 +1,6 @@
 {
   "name": "butter-landing-3d",
-  "version": "2.0.0",
+  "version": "3.0.0",
   "private": true,
   "type": "module",
   "description": "Airliner landing and flight game that builds to one self-contained HTML file",
@@ -18,6 +18,8 @@
     "app": "node tools/mac-app.mjs",
     "test:app": "node tests/app.mjs",
     "map": "node tools/code-map.mjs",
+    "versions": "node tools/versions.mjs",
+    "test:versions": "node build.mjs && node tests/versions.mjs",
     "share": "node build.mjs && node tools/share.mjs",
     "shots": "node build.mjs && node tests/shots.mjs"
   },

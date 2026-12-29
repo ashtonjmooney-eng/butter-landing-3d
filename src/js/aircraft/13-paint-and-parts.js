@@ -222,7 +222,7 @@ function liveryTex(S, li, lo) {
     for (const t of [0.2, 0.36, 0.63, 0.82])
       seam(
         [
-          [X(S.nose ? 3.72 : S.nl * 0.55), Yt(t)],
+          [X(S.nose ? S.nose.joint : S.nl * 0.55), Yt(t)],
           [X(S.L * 0.97), Yt(t)]
         ]
       );
@@ -309,12 +309,13 @@ function liveryTex(S, li, lo) {
         ]);
       // frame joint behind the cockpit and the small panel with the pressure ports
       seam([
-        [X(3.72), Yt(0)],
-        [X(3.72), Yt(1)]
+        [X(S.nose.joint), Yt(0)],
+        [X(S.nose.joint), Yt(1)]
       ]);
-      const p = rect(2.35, 2.62, 0.34, 0.34, 0.06);
+      const [ps, py] = S.nose.port,
+        p = rect(ps, py, 0.34, 0.34, 0.06);
       poly(x, p, null, lt, 1.6);
-      for (const [i, j] of [[-1, 1], [1, 1], [0, -1]]) poly(x, rect(2.35 + i * 0.06, 2.62 + j * 0.05, 0.035, 0.035, 0.017), '#596069');
+      for (const [i, j] of [[-1, 1], [1, 1], [0, -1]]) poly(x, rect(ps + i * 0.06, py + j * 0.05, 0.035, 0.035, 0.017), '#596069');
     }
     // creases: wing root, belly fairing, tail
     o.save();
@@ -404,6 +405,7 @@ function liveryTex(S, li, lo) {
     envMapIntensity: 1.15
   });
   const fin = new T.MeshPhysicalMaterial({ map: ct(cf), roughness: 0.36, clearcoat: 1, clearcoatRoughness: 0.05, envMapIntensity: 1.15 });
+  tornSkin(fuse);
   return (texCache[key] = { fuse, fin });
 }
 const wingTex = (() => {
@@ -563,30 +565,35 @@ const boltRing = (p, r, z, n, s, m = metal) => {
   }
 };
 const tyreG = (r, w) => {
-  const p = [
-    [r * 0.52, -w * 0.46],
-    [r * 0.8, -w * 0.5],
-    [r * 0.95, -w * 0.42],
-    [r, -w * 0.26]
-  ];
-  for (const g of [-0.18, -0.06, 0.06, 0.18]) p.push([r, (g - 0.03) * w], [r * 0.978, (g - 0.022) * w], [r * 0.978, (g + 0.022) * w], [r, (g + 0.03) * w]);
-  p.push([r, w * 0.26], [r * 0.95, w * 0.42], [r * 0.8, w * 0.5], [r * 0.52, w * 0.46]);
-  const g = Lathe(p, 32);
+  // round shoulders, a rib near the tread that throws water aside, four grooves
+  const h = [[0.52, 0.4], [0.6, 0.465], [0.7, 0.497], [0.79, 0.5], [0.86, 0.482], [0.875, 0.488], [0.89, 0.472], [0.94, 0.42], [0.975, 0.35], [0.994, 0.27]],
+    p = h.map(q => [q[0] * r, -q[1] * w]);
+  for (const g of [-0.18, -0.06, 0.06, 0.18]) p.push([r, (g - 0.026) * w], [r * 0.976, (g - 0.019) * w], [r * 0.976, (g + 0.019) * w], [r, (g + 0.026) * w]);
+  for (const q of h.slice().reverse()) p.push([q[0] * r, q[1] * w]);
+  const g = Lathe(p, 40);
   g.rotateZ(Math.PI / 2);
   return g;
 };
+// forged wheel: flange, deep dish, a step for the bolts, hub
 const rimG = (r, w, s) => {
   const g = Lathe(
     [
       [r * 0.54, -w * 0.46],
-      [r * 0.54, w * 0.4],
-      [r * 0.5, w * 0.47],
-      [r * 0.46, w * 0.34],
-      [r * 0.3, w * 0.22],
-      [r * 0.16, w * 0.3],
-      [0, w * 0.32]
+      [r * 0.53, w * 0.36],
+      [r * 0.565, w * 0.43],
+      [r * 0.56, w * 0.455],
+      [r * 0.53, w * 0.45],
+      [r * 0.505, w * 0.38],
+      [r * 0.49, w * 0.25],
+      [r * 0.45, w * 0.2],
+      [r * 0.36, w * 0.19],
+      [r * 0.27, w * 0.21],
+      [r * 0.215, w * 0.27],
+      [r * 0.2, w * 0.36],
+      [r * 0.17, w * 0.39],
+      [0, w * 0.4]
     ],
-    24
+    36
   );
   g.rotateZ((-Math.PI / 2) * s);
   return g;
@@ -604,12 +611,39 @@ function wheel(p, x, z, r, w, out, list, vis) {
   add(h, rimG(r, w, out), rim);
   add(h, Cyl(r * 0.42, r * 0.42, w * 0.5, 16), darkMetal, -out * w * 0.3, 0, 0, 0, 0, Math.PI / 2);
   for (let i = 0; i < 9; i++) {
-    const a = (i / 9) * 6.283;
-    add(h, Cyl(0.022, 0.022, 0.03, 6), metal, out * w * 0.3, Math.cos(a) * r * 0.33, Math.sin(a) * r * 0.33, 0, 0, Math.PI / 2);
+    // openings that let the brakes cool
+    const a = (i / 9) * 6.283,
+      o = add(h, Cyl(r * 0.056, r * 0.056, 0.012, 14), dark, out * w * 0.196, Math.cos(a) * r * 0.375, Math.sin(a) * r * 0.375, 0, 0, Math.PI / 2);
+    o.scale.z = 1.35;
+    o.rotation.set(-a, 0, Math.PI / 2, 'XYZ');
+  }
+  for (let i = 0; i < 18; i++) {
+    const a = ((i + 0.5) / 18) * 6.283;
+    add(h, Cyl(r * 0.018, r * 0.018, 0.035, 6), metal, out * w * 0.225, Math.cos(a) * r * 0.463, Math.sin(a) * r * 0.463, 0, 0, Math.PI / 2);
+  }
+  for (let i = 0; i < 6; i++) {
+    const a = (i / 6) * 6.283;
+    add(h, Cyl(r * 0.014, r * 0.014, 0.02, 6), metal, out * w * 0.4, Math.cos(a) * r * 0.14, Math.sin(a) * r * 0.14, 0, 0, Math.PI / 2);
   }
   bake(h);
   list.push(h);
   return g;
+}
+// pressed beam: a web with a flange on each side
+function ibeam(p, a, b, w, m, d) {
+  beam(p, a, b, w * 0.34, m, d);
+  const v = new V3(...b).sub(new V3(...a)).normalize(),
+    c = new V3(0, 0, 1).cross(v).normalize().multiplyScalar(w * 0.42);
+  for (const s of [-1, 1]) beam(p, [a[0] + c.x * s, a[1] + c.y * s, a[2]], [b[0] + c.x * s, b[1] + c.y * s, b[2]], w * 0.18, m, d * 1.25);
+}
+// one half of a torque link: two arms that run from a wide hinge to a narrow one
+function scissor(p, a, b, wa, wb, t, m) {
+  for (const s of [-1, 1]) rod(p, [a[0] + s * wa, a[1], a[2]], [b[0] + s * wb, b[1], b[2]], t, m, 10);
+  rod(p, [a[0] - wa * 1.25, a[1], a[2]], [a[0] + wa * 1.25, a[1], a[2]], t * 1.35, metal, 12);
+  rod(p, [b[0] - wb * 1.9, b[1], b[2]], [b[0] + wb * 1.9, b[1], b[2]], t * 1.25, metal, 12);
+  const u = [0, 1, 2].map(i => lerp(a[i], b[i], 0.42)),
+    q = lerp(wa, wb, 0.42);
+  rod(p, [u[0] - q, u[1], u[2]], [u[0] + q, u[1], u[2]], t * 0.8, m, 8);
 }
 function mainGear(S, sd, wheels) {
   const g = new T.Group(),
@@ -631,18 +665,32 @@ function mainGear(S, sd, wheels) {
   mv.add(tk);
   const L = (S.ax - 1) * S.pitch;
   if (S.ax > 1) {
-    add(tk, Box(0.26 * f, 0.3 * f, L + 0.5), strut);
-    for (const e of [-1, 1]) add(tk, Cyl(0.17 * f, 0.17 * f, 0.34 * f, 12), strut, 0, 0, (e * L) / 2, 0, 0, Math.PI / 2);
-    add(tk, Cyl(0.2 * f, 0.2 * f, 0.42 * f, 14), strut, 0, 0.05, 0, 0, 0, Math.PI / 2);
+    const h = L / 2,
+      o = add(tk, Lathe([[0, -h - 0.27], [0.07, -h - 0.265], [0.105, -h - 0.23], [0.12, -h - 0.17], [0.155, -h - 0.12], [0.155, -h + 0.12], [0.125, -h + 0.2], [0.13, -h * 0.4 - 0.05], [0.165, -0.16], [0.165, 0.16], [0.13, h * 0.4 + 0.05], [0.125, h - 0.2], [0.155, h - 0.12], [0.155, h + 0.12], [0.12, h + 0.17], [0.105, h + 0.23], [0.07, h + 0.265], [0, h + 0.27]].map(q => [q[0] * f, q[1]]), 22).rotateX(Math.PI / 2), strut);
+    o.scale.y = 1.12;
+    for (const e of [-1, 1]) {
+      add(tk, Cyl(0.17 * f, 0.17 * f, 0.36 * f, 18), strut, 0, 0, e * h, 0, 0, Math.PI / 2);
+      add(tk, Cyl(0.05 * f, 0.02 * f, 0.07 * f, 12), metal, 0, -0.2 * f, e * h); // jacking point
+      // rods that carry the pull of the brakes, and their hoses
+      for (const s of [-1, 1]) {
+        rod(tk, [s * 0.2 * f, -0.14 * f, e * h], [s * 0.15 * f, -0.17 * f, e * 0.1], 0.022 * f, metal, 8);
+        rod(tk, [s * 0.1 * f, 0.17 * f, e * (h - 0.05)], [s * 0.07 * f, 0.19 * f, e * 0.12], 0.013 * f, hose, 6);
+        rod(tk, [s * 0.1 * f, 0.17 * f, e * (h - 0.05)], [s * (S.sp / 2 - S.tw * 0.8), r * 0.22, e * h], 0.013 * f, hose, 6);
+      }
+    }
+    add(tk, Cyl(0.21 * f, 0.21 * f, 0.4 * f, 22), strut, 0, 0.05, 0, 0, 0, Math.PI / 2);
+    for (const s of [-1, 1]) add(tk, Cyl(0.11 * f, 0.13 * f, 0.05 * f, 18), metal, s * 0.215 * f, 0.05, 0, 0, 0, (-s * Math.PI) / 2);
   } else add(tk, Cyl(0.14, 0.14, 0.34, 14), strut, 0, 0, 0, 0, 0, Math.PI / 2);
   for (let i = 0; i < S.ax; i++) {
     const z = i * S.pitch - L / 2;
     add(tk, Cyl(0.075 * kf, 0.075 * kf, S.sp, 12), strut, 0, 0, z, 0, 0, Math.PI / 2);
     for (const s of [-1, 1]) {
-      add(tk, Cyl(r * 0.36, r * 0.36, 0.16, 16), darkMetal, s * (S.sp / 2 - S.tw * 0.62), 0, z, 0, 0, Math.PI / 2);
-      for (let j = 0; j < 5; j++) {
-        const a = j * 1.25;
-        add(tk, Cyl(0.028, 0.028, 0.1, 6), metal, s * (S.sp / 2 - S.tw * 0.82), Math.cos(a) * r * 0.25, z + Math.sin(a) * r * 0.25, 0, 0, Math.PI / 2);
+      const bx = q => s * (S.sp / 2 - S.tw * q);
+      for (let j = 0; j < 4; j++) add(tk, Cyl(r * (j % 2 ? 0.385 : 0.41), r * (j % 2 ? 0.385 : 0.41), S.tw * 0.07, 24), j % 2 ? dark : darkMetal, bx(0.5 + j * 0.075), 0, z, 0, 0, Math.PI / 2);
+      add(tk, Cyl(r * 0.34, r * 0.37, S.tw * 0.1, 24), metal, bx(0.8), 0, z, 0, 0, (s * Math.PI) / 2);
+      for (let j = 0; j < 7; j++) {
+        const a = j * 0.8976;
+        add(tk, Cyl(r * 0.05, r * 0.05, S.tw * 0.16, 10), metal, bx(0.87), Math.cos(a) * r * 0.26, z + Math.sin(a) * r * 0.26, 0, 0, Math.PI / 2);
       }
       wheel(tk, (s * S.sp) / 2, z, r, S.tw, s, wheels);
     }
@@ -654,25 +702,31 @@ function mainGear(S, sd, wheels) {
   lk.position.set(x, r + 0.02, -0.1 * k);
   lk.userData.keep = 1;
   mv.add(lk);
-  add(lk, Box(0.2 * k, 0.05 * k, 0.34 * k), strut, 0, 0.12 * k, -0.17 * k, 0.55);
+  scissor(lk, [0, 0.03 * k, 0], [0, 0.21 * k, -0.31 * k], 0.11 * kf, 0.035 * kf, 0.028 * kf, strut);
   bake(lk);
   bake(mv);
-  rod(g, at(0, y1, 0), at(0, hip, 0), 0.125 * kf, strut, 18);
-  for (const c of [y1, y1 + (hip - y1) * 0.27, y1 + (hip - y1) * 0.52, y1 + (hip - y1) * 0.8]) add(g, Cyl(0.15 * kf, 0.15 * kf, 0.05 * kf, 18), metal, x, c, 0);
+  {
+    // the cylinder: a forged tube with a gland at the bottom and thick collars where the stays pull on it
+    const H = hip - y1,
+      o = add(g, Lathe([[0.09, 0], [0.142, 0.002], [0.155, 0.02], [0.155, 0.085], [0.14, 0.1], [0.12, 0.13], [0.12, H * 0.2], [0.134, H * 0.24], [0.134, H * 0.33], [0.118, H * 0.37], [0.12, H * 0.5], [0.15, H * 0.62], [0.155, H * 0.7], [0.135, H * 0.8], [0.15, H * 0.92], [0.15, H]].map(q => [q[0] * kf, q[1]]), 26), strut, x, y1, 0);
+    o.userData.leg = 1;
+  }
+  for (const c of [0.27, 0.52]) add(g, Cyl(0.139 * kf, 0.139 * kf, 0.04 * kf, 24), metal, x, y1 + (hip - y1) * c, 0);
   for (let i = 0; i < 6; i++) {
     const a = (i / 6) * 6.283;
     add(g, Cyl(0.016 * k, 0.016 * k, 0.04, 6), metal, x + Math.cos(a) * 0.155 * kf, y1 + 0.04, Math.sin(a) * 0.155 * kf);
   }
   const y = q => (hip * q) / 2.85;
-  beam(g, at(0, y(1.95), -0.05), at(0, y(2.8), -0.75 * k), 0.13 * kf, strut);
+  ibeam(g, at(0, y(1.95), -0.05), at(0, y(2.8), -0.75 * k), 0.13 * kf, strut, 0.11 * kf);
+  rod(g, at(0.13 * kf, y(1.93), -0.05), at(-0.13 * kf, y(1.93), -0.05), 0.06 * kf, metal, 14);
   const ss = new T.Group();
   ss.userData.keep = 1;
   // folding side stay runs inboard, with a knee, lock links and spring
   const s0 = at(0.13 * k, y(1.45), 0),
     kn = at(0.86 * k, y(2.2), 0),
     s1 = at(1.25 * k, y(2.72), 0);
-  beam(ss, s0, kn, 0.09 * kf, strut, 0.15 * kf);
-  beam(ss, kn, s1, 0.09 * kf, strut, 0.15 * kf);
+  ibeam(ss, s0, kn, 0.13 * kf, strut, 0.13 * kf);
+  ibeam(ss, kn, s1, 0.13 * kf, strut, 0.13 * kf);
   for (const p of [s0, kn, s1]) add(ss, Cyl(0.085 * kf, 0.085 * kf, 0.2 * kf, 14), metal, ...p, Math.PI / 2);
   rod(ss, kn, at(0.42 * k, y(2.42), 0.02), 0.024 * kf, metal);
   rod(ss, at(0.42 * k, y(2.42), 0.02), at(0.1 * k, y(2.55), 0.02), 0.024 * kf, metal);
@@ -681,7 +735,8 @@ function mainGear(S, sd, wheels) {
   rod(ss, at(0.75 * k, y(2.7), 0.05), at(1.15 * k, y(2.7), 0.05), 0.035 * kf, chrome);
   bake(ss);
   for (const o of [-0.05, 0, 0.05]) rod(g, at(o * k, y1 + 0.1, 0.14 * kf), at(o * k, hip * 0.95, 0.14 * kf), 0.013 * k, hose, 6);
-  for (const o of [0.1, -0.1]) rod(g, at(o * k, y1 - 0.02, -0.12 * k), at(o * 0.4 * k, y1 - 0.28 * k, -0.38 * k), 0.03 * kf, strut);
+  scissor(g, at(0, y1 + 0.03, -0.14 * kf), at(0, y1 - 0.24 * k, -0.4 * k), 0.11 * kf, 0.035 * kf, 0.03 * kf, strut);
+  add(g, Box(0.17 * k, 0.13 * k, 0.07 * k), M(0xb8bdc2, { roughness: 0.5 }), x, y1 + 0.5 * k, 0.17 * kf); // junction box for the hoses
   // leg fairing door, fixed outboard of the leg
   const sh = new T.Shape();
   [
@@ -692,7 +747,7 @@ function mainGear(S, sd, wheels) {
     [-0.27, 1.2],
     [0.19, 1.2]
   ].forEach((q, i) => sh[i ? 'lineTo' : 'moveTo'](-q[0] * k, y(q[1])));
-  const dg = new T.ExtrudeGeometry(sh, { depth: 0.04, bevelEnabled: false });
+  const dg = new T.ExtrudeGeometry(sh, { depth: 0.022, bevelThickness: 0.014, bevelSize: 0.014, bevelSegments: 2 });
   dg.rotateY(Math.PI / 2);
   add(g, dg, paint(0xc3c9d0), x + sd * 0.25 * k - 0.02, 0, 0);
   for (const q of [1.35, 1.9, 2.5]) rod(g, at(-0.12 * k, y(q), 0.02), at(-0.25 * k, y(q), 0.02), 0.025 * k, metal);
@@ -716,23 +771,38 @@ function noseGear(S, wheels, li) {
     w.position.y = r;
   }
   bake(mv);
-  rod(g, [0, r + 0.42 * k, z], [0, S.nhip, z + 0.1], 0.1 * kf, strut, 16);
-  for (const q of [0.45, 0.65, 0.85]) add(g, Cyl(0.13 * kf, 0.13 * kf, 0.05, 16), metal, 0, S.nhip * q, z + 0.05);
-  rod(g, [0, S.nhip * 0.62, z], [0, S.nhip * 0.95, z - 0.62 * k], 0.05 * kf, strut);
-  for (const s of [-1, 1]) rod(g, [s * 0.12 * k, S.nhip * 0.6, z], [s * 0.22 * k, S.nhip * 0.97, z - 0.5 * k], 0.03 * kf, strut);
-  add(g, Cyl(0.06 * kf, 0.06 * kf, 0.6 * k, 12), metal, 0, S.nhip * 0.5, z, 0, 0, Math.PI / 2);
-  for (const s of [-1, 1]) {
-    beam(g, [0, S.nhip * 0.45, z + 0.1 * k], [0, S.nhip * 0.34, z + 0.3 * k], 0.05 * kf, strut, 0.12 * kf);
-    beam(g, [0, S.nhip * 0.34, z + 0.3 * k], [0, r + 0.05, z + 0.08 * k], 0.05 * kf, strut, 0.12 * kf);
+  const lean = q => z + 0.1 * clamp((q - r - 0.42 * k) / (S.nhip - r - 0.42 * k)),
+    N = (a, b, c = 0) => [a, S.nhip * b, lean(S.nhip * b) + c];
+  {
+    const y0 = r + 0.42 * k,
+      H = S.nhip - y0,
+      o = add(g, Lathe([[0.07, 0], [0.118, 0.002], [0.128, 0.018], [0.128, 0.06], [0.104, 0.09], [0.098, H * 0.24], [0.135, H * 0.29], [0.135, H * 0.42], [0.1, H * 0.47], [0.105, H * 0.8], [0.13, H * 0.86], [0.13, H]].map(q => [q[0] * kf, q[1]]), 24), strut, 0, y0, z);
+    o.rotation.x = Math.atan2(0.1, H);
   }
+  // steering cylinders on the collar, and the towing eye under them
+  for (const s of [-1, 1]) {
+    rod(g, N(s * 0.17 * kf, 0.61, -0.1 * k), N(s * 0.17 * kf, 0.61, 0.17 * k), 0.042 * kf, metal, 14);
+    rod(g, N(s * 0.17 * kf, 0.61, 0.17 * k), N(s * 0.1 * kf, 0.61, 0.25 * k), 0.018 * kf, chrome, 8);
+    rod(g, N(s * 0.15 * k, 0.6), N(s * 0.24 * k, 0.97, -0.5 * k), 0.032 * kf, strut, 10);
+    rod(g, N(s * 0.05 * kf, 0.5, 0.11 * kf), N(s * 0.06 * kf, 0.93, 0.1 * kf), 0.012 * k, hose, 6);
+  }
+  rod(g, N(-0.24 * k, 0.965, -0.5 * k), N(0.24 * k, 0.965, -0.5 * k), 0.035 * kf, metal, 12);
+  rod(g, N(0, 0.62), N(0, 0.95, -0.62 * k), 0.046 * kf, strut, 12);
+  rod(g, N(-0.24 * k, 0.61), N(0.24 * k, 0.61), 0.045 * kf, metal, 14);
+  scissor(g, [0, S.nhip * 0.47, lean(S.nhip * 0.47) + 0.1 * kf], [0, S.nhip * 0.34, z + 0.31 * k], 0.085 * kf, 0.03 * kf, 0.024 * kf, strut);
+  scissor(g, [0, r + 0.07, z + 0.07 * k], [0, S.nhip * 0.33, z + 0.31 * k], 0.085 * kf, 0.03 * kf, 0.024 * kf, strut);
+  // taxi and take-off lights: bowl, bright ring, lens
   for (const [a, b, c] of [
-    [-0.13, 0.66, 0.085],
-    [0.13, 0.66, 0.085],
-    [-0.2, 0.56, 0.06],
-    [0.2, 0.56, 0.06]
+    [-0.15, 0.7, 0.085],
+    [0.15, 0.7, 0.085],
+    [-0.23, 0.57, 0.06],
+    [0.23, 0.57, 0.06]
   ]) {
-    add(g, Cyl(c * k, c * k * 0.8, 0.08, 16), strut, a * k, S.nhip * b, z - 0.13 * k, Math.PI / 2);
-    add(g, Cyl(c * k * 0.85, c * k * 0.85, 0.02, 16), G(0xfff3d6), a * k, S.nhip * b, z - 0.18 * k, Math.PI / 2);
+    const y = S.nhip * b,
+      zz = z - 0.12 * k;
+    add(g, Lathe([[0.02, 0.07], [0.055, 0.06], [0.088, 0.02], [0.1, -0.01], [0.106, -0.028], [0.1, -0.034], [0.09, -0.026]].map(q => [(q[0] / 0.1) * c * k, q[1] * 1.3]), 20).rotateX(Math.PI / 2), strut, a * k, y, zz);
+    add(g, Cyl(c * k * 0.9, c * k * 0.9, 0.01, 20), G(0xfff3d6), a * k, y, zz - 0.034, Math.PI / 2);
+    rod(g, [a * k, y, zz + 0.04], [0, y, z + 0.04], 0.018 * k, strut, 8);
   }
   const lab = tex(128, 64, x => {
     x.fillStyle = LIV[li].base;
@@ -745,143 +815,6 @@ function noseGear(S, wheels, li) {
   add(g, Box(0.57 * k, 0.34 * k, 0.03), new T.MeshStandardMaterial({ map: lab, roughness: 0.4 }), 0, S.nhip * 0.86, z + 0.2 * k);
   bake(g);
   g.userData = { mv, keep: 1 };
-  return g;
-}
-function engine(S, sd, li, fans, revs) {
-  const l = LIV[li],
-    e = S.eng,
-    g = new T.Group(),
-    q = new T.Group();
-  q.position.set(e.x * sd, e.y, e.z);
-  g.add(q);
-  q.userData.keep = 1;
-  const R = e.r,
-    Ln = e.l,
-    rx = p => {
-      p.rotateX(Math.PI / 2);
-      return p;
-    },
-    col = (sd > 0 && l.eng2) || l.eng;
-  const cm = paint(col),
-    rm = paint(l.ring);
-  const la = (pts, m, n = 40, uv = [6, 1.5]) => {
-    const o = Lathe(pts, n),
-      u = o.attributes.uv;
-    for (let i = 0; i < u.count; i++) u.setXY(i, u.getX(i) * uv[0], u.getY(i) * uv[1]);
-    return add(q, rx(o), m);
-  };
-  la(
-    [
-      [R * 0.86, 0.1],
-      [R * 0.9, -0.02],
-      [R * 0.955, 0.06],
-      [R * 0.985, 0.22]
-    ],
-    lipM
-  );
-  la(
-    [
-      [R * 0.8, Ln * 0.3],
-      [R * 0.8, Ln * 0.16],
-      [R * 0.83, 0.3],
-      [R * 0.86, 0.1]
-    ],
-    M(0x9aa3ad, { metalness: 0.6, roughness: 0.4 })
-  );
-  la(
-    [
-      [R * 0.985, 0.22],
-      [R * 1.02, Ln * 0.18],
-      [R * 1.02, Ln * 0.42],
-      [R * 0.985, Ln * 0.56]
-    ],
-    cm,
-    40,
-    [6, 2]
-  );
-  const rv = new T.Group();
-  rv.userData.keep = 1;
-  q.add(rv);
-  const o = Lathe(
-    [
-      [R * 0.985, Ln * 0.56],
-      [R * 0.93, Ln * 0.76],
-      [R * 0.83, Ln * 0.95],
-      [R * 0.8, Ln * 0.95],
-      [R * 0.86, Ln * 0.76],
-      [R * 0.9, Ln * 0.57]
-    ],
-    40
-  );
-  add(rv, rx(o), cm);
-  const o2 = Lathe(
-    [
-      [R * 0.938, Ln * 0.745],
-      [R * 0.915, Ln * 0.8]
-    ].map(a => [a[0] + 0.012, a[1]]),
-    40
-  );
-  add(rv, rx(o2), rm);
-  boltRing(rv, R * 0.99, Ln * 0.585, 28, 0.022);
-  bake(rv);
-  revs.push([rv, Ln * 0.13]);
-  la(
-    [
-      [R * 0.93, Ln * 0.5],
-      [R * 0.9, Ln * 0.72]
-    ],
-    dark,
-    40
-  );
-  la(
-    [
-      [R * 0.6, Ln * 0.6],
-      [R * 0.56, Ln * 0.98],
-      [R * 0.43, Ln * 1.17],
-      [R * 0.41, Ln * 1.17],
-      [R * 0.4, Ln * 0.95]
-    ],
-    metal,
-    32
-  );
-  la(
-    [
-      [R * 0.34, Ln * 0.95],
-      [R * 0.3, Ln * 1.12],
-      [R * 0.12, Ln * 1.32],
-      [0, Ln * 1.36]
-    ],
-    darkMetal,
-    24
-  );
-  add(q, Cyl(R * 0.8, R * 0.8, 0.05, 32), dark, 0, 0, Ln * 0.3, Math.PI / 2);
-  add(q, Cyl(R * 0.84, R * 0.84, 0.04, 32), dark, 0, 0, Ln * 0.75, Math.PI / 2);
-  boltRing(q, R * 0.992, 0.24, 36, 0.018);
-  boltRing(q, R * 1.024, Ln * 0.43, 32, 0.02);
-  boltRing(q, R * 1.02, Ln * 0.2, 32, 0.016);
-  for (const s of [-1, 1]) {
-    add(q, Box(0.05, 0.06, Ln * 0.32), metal, s * 0.12, -R * 1.015, Ln * 0.35);
-    const st = add(q, Box(0.05, R * 0.22, Ln * 0.17), cm, s * R * 0.8, R * 0.72, Ln * 0.2);
-    st.rotation.z = -s * 0.85;
-  }
-  const fan = new T.Group();
-  fan.position.z = Ln * 0.2;
-  q.add(fan);
-  fan.userData.keep = 1;
-  for (let i = 0; i < 20; i++) {
-    const a = (i / 20) * 6.283,
-      b = add(fan, Box(R * 0.2, R * 0.6, 0.03), M(0x50575f, { metalness: 0.8, roughness: 0.3 }), -Math.sin(a) * R * 0.5, Math.cos(a) * R * 0.5, 0);
-    b.rotation.set(0, 0.7, a, 'ZYX');
-  }
-  add(fan, Cyl(0, R * 0.24, R * 0.42, 24), M(0x23272c, { metalness: 0.4, roughness: 0.35 }), 0, 0, -R * 0.18, -Math.PI / 2);
-  for (let i = 0; i < 9; i++) {
-    const a = i * 0.42,
-      rr = R * (0.03 + i * 0.022);
-    add(fan, Ball(R * 0.022, 6), M(0xf3f3f3), Math.cos(a) * rr, Math.sin(a) * rr, -R * 0.39 + rr * 0.88 + 0.0 * i);
-  }
-  bake(fan);
-  fans.push(fan);
-  bake(q);
   return g;
 }
 const PARTS = ['mid', 'fwd', 'aft', 'wingL', 'wingR', 'tipL', 'tipR', 'engL', 'engR', 'fin', 'tailL', 'tailR', 'gearL', 'gearR', 'gearN'];

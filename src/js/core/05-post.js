@@ -151,10 +151,27 @@ function setQuality(q) {
 }
 let deckSc = null,
   deckCam = null;
+// Where everything is, worked out once for each frame. three.js would do it again for every drawing of the scene (mirror, main picture).
+// Hidden groups are skipped: only the group itself is kept up to date, because the distance checks look at it
+sc.matrixWorldAutoUpdate = false;
+function placeAll(o, force) {
+  if (o.matrixAutoUpdate) o.updateMatrix();
+  if (o.matrixWorldNeedsUpdate || force) {
+    if (o.parent) o.matrixWorld.multiplyMatrices(o.parent.matrixWorld, o.matrix);
+    else o.matrixWorld.copy(o.matrix);
+    o.matrixWorldNeedsUpdate = false;
+    force = true;
+  }
+  if (!o.visible) return;
+  const c = o.children;
+  for (let i = 0; i < c.length; i++) placeAll(c[i], force);
+}
 function draw() {
   resize();
   rn.info.reset();
+  drawN++;
   seaFollow();
+  placeAll(sc, false);
   drawMirror();
   rn.setRenderTarget(rt);
   rn.clear();
@@ -217,30 +234,34 @@ function draw() {
 }
 // adaptive resolution
 // Works on 60-frame averages. If a lower resolution does not help (a 30 Hz screen, a browser limit), it goes back and stays there.
-const ad = { n: 0, s: 0, from: 0, ms: 0, cap: 0, ok: 0 };
-let fa = 16;
+// Sharpness follows the speed of the computer. It looks at the middle one of 45 frames, so a single slow frame changes nothing.
+// A step that does not make the game faster is taken back: then the graphics chip was not what held it up
+const ad = { l: [], from: 0, ms: 0, cap: 0, ok: 0 };
 function adapt(ms, ok) {
   if (!ok || ms > 250) {
-    ad.n = ad.s = 0;
+    ad.l.length = 0;
     return;
   }
-  ad.s += ms;
-  if (++ad.n < 60) return;
-  const a = (fa = ad.s / ad.n),
-    mx = Math.min(devicePixelRatio || 1, Q[qual].pr);
-  ad.n = ad.s = 0;
+  ad.l.push(ms);
+  if (ad.l.length < 45) return;
+  ad.l.sort((a, b) => a - b);
+  // the middle, but frames that come late again and again (every third one) count too
+  const a = (fa = Math.max(ad.l[22], (ad.l[22] + ad.l[32]) / 2)),
+    mx = Math.min(devicePixelRatio || 1, Q[qual].pr),
+    lo = a > 24 ? 0.65 : Math.min(0.85, mx);
+  ad.l.length = 0;
   if (ad.from) {
-    if (a > ad.ms * 0.93) {
+    if (a > ad.ms * 0.95) {
       ratio = ad.from;
       ad.cap = a;
     }
     ad.from = 0;
     if (ad.cap) return;
   }
-  if (a > 24 && ratio > 0.65 && !(ad.cap && a < ad.cap * 1.25)) {
+  if (a > 19 && ratio > lo + 0.01 && !(ad.cap && a < ad.cap * 1.25)) {
     ad.from = ratio;
     ad.ms = a;
-    ratio = Math.max(0.65, ratio - 0.2);
+    ratio = Math.max(lo, ratio - (a > 30 ? 0.3 : a > 24 ? 0.2 : 0.12));
     ad.ok = 0;
   } else if (a < 14 && ratio < mx) {
     if (++ad.ok > 3) {

@@ -9,6 +9,7 @@
 | `/*{{css}}*/` | `src/styles/*.css` in number order |
 | `/*{{three}}*/` | `vendor/three.r160.min.js` (global `THREE`) |
 | `/*{{voices}}*/` | `src/assets/voices/<voice>/<clip>.mp3` as `window.VOICE_CLIPS` |
+| `/*{{archive}}*/` | `src/versions/archive.b64`: the older versions of the game (their list goes in with the voices) |
 | `/*{{js}}*/` | `src/js/**/*.js` in number order, joined into **one** strict-mode script |
 | `{{img:maps/x.jpg}}` | `src/assets/maps/x.jpg` (menu card pictures) |
 
@@ -34,13 +35,13 @@ The build parses each script on its own (so a syntax error names its file and li
 | Folder | Numbers | What is in it |
 |---|---|---|
 | `core` | 00-07 | helpers, shader hooks and fog, renderer and lights, material and geometry tools, sky, post effects and quality levels, time of day, the mirror for water and wet ground |
-| `aircraft` | 10-15 | `SPEC` sizes, 15 airliner liveries, paint and shared parts, retracting gear, `buildPlane()` |
+| `aircraft` | 10-18 | `SPEC` sizes, 15 airliner liveries, paint and shared parts, wheels and legs, retracting gear, `buildPlane()`, the measured noses, the cabin seen inside a wreck, the engines |
 | `concorde` | 20-22 | model and liveries, atmosphere, engines, flight and autopilot, sound and sonic boom |
-| `world` | 28-47 | ground and building materials, terrain, airports, parked jets, road generator, landmarks, the two original areas, the wider world, the island and the bay, how weather looks. `43-ground.js` is the look of all ground (turf, woods, rock, snow, concrete, runway), `45-trees.js` the trees (leaves near, a picture of the same tree far away, switched by `treeStep()`), `46-facades.js` the building walls and shops, `47-lax.js` Los Angeles. An airport with its own coast (`ownLand(k)`) has its sea at `seaL(k)` |
+| `world` | 27-47 | the airport kit (tower, hangars, sheds, signs), the gates, ground and building materials, terrain, airports, parked jets, road generator, landmarks, the two original areas, the wider world, the island and the bay, how weather looks. `43-ground.js` is the look of all ground (turf, woods, rock, snow, concrete, runway), `45-trees.js` the trees (leaves near, a picture of the same tree far away, switched by `treeStep()`), `46-facades.js` the building walls and shops, `47-lax.js` Los Angeles. An airport with its own coast (`ownLand(k)`) has its sea at `seaL(k)` |
 | `sim` | 50-59 | free flight, state and settings, damage, the step function, crash bodies, replay, posing, particles, cameras, wind and weather |
 | `cockpit` | 60-66 | panel drawing kit, live displays, Airbus and Boeing decks, Concorde deck, Concorde cabin, linings and seats, passenger cabins of the jets |
 | `audio` | 70 | engine, wind, tyre and warning sounds made in Web Audio, plus the voice clips |
-| `ui` | 79-89 | menu stages (home, hangar, modes, setup), settings, keys, flap panel, maps, Liquid Glass lensing, title film, the Tab wheel, the hangar |
+| `ui` | 78-89 | the Versions window, menu stages (home, hangar, modes, setup), settings, keys, flap panel, maps, Liquid Glass lensing, title film, the Tab wheel, the hangar |
 | `main` | 90 | `frame()` and `tick()` |
 
 Older section comments inside a file (`// ---- wings`) are the quickest way to jump around.
@@ -78,6 +79,13 @@ Distant towns and airports are switched by `siteLod()`. Above the clouds Concord
 
 ## Rendering notes
 
+- **Speed.** What keeps it fast, and what to respect:
+  - `placeAll()` (`core/05-post.js`) works out all positions once per frame and skips hidden groups. `sc.matrixWorldAutoUpdate` is off, so code that moves something and reads its world position in the same frame must call `updateWorldMatrix()` itself.
+  - `mirReuse()` keeps the mirror picture for a second frame when the camera is high enough, and `mirSee()` skips it where no water or wet runway is in view.
+  - `bake()` removes the meshes it merged and the empty groups.
+  - `warm()` (`main/90-loop.js`) draws the cockpit, the cabin and the wreck once behind the loading screen. The first look at them used to stop the game for up to a third of a second. Add new things that appear in mid-flight there.
+  - `adapt()` lowers the sharpness in small steps when frames are slow, and takes a step back if it did not help.
+- **Versions** (`ui/78-versions.js`): `npm run versions` packs the builds named in `src/versions/list.json` (by commit) into `archive.b64`; lines that versions share are stored once. The window opens an old version in a frame of its own, with a button to come back. Pictures and voices that an old version shares with the current one are not stored twice, so the build stops if one of them has gone: run `npm run versions` again.
 - Quality levels are in `Q` (`core/05-post.js`): low, medium, high. Low also halves cockpit panel resolution.
 - `shareU()` adds the shared uniforms and fog to a material's shader. New shader materials that should fog need it.
 - **Mirror** (`core/07-reflections.js`): the scenery is drawn once more from below the water plane into `mirRT`. Water and wet ground read it with `mirrorAt()` in the shader. `noMir(mesh)` keeps a mesh out of it: do that for flat ground, water, rain and tiny details. There is one mirror height at a time (`mirY()`). Off in low quality, where water reflects only the sky.

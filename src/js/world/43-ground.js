@@ -147,6 +147,14 @@ vec3 hillC=mix(mix(mead,wood,wd),rock,rk);
 float mn=min(vColor.r,min(vColor.g,vColor.b)),sn=smoothstep(.60,.80,mn)*step(90.,H)*(1.-smoothstep(.33,.47,sl+(nC.r-.5)*.2));
 hillC=mix(hillC,vec3(.80,.84,.91)*mix(.86,1.05,nC.r),sn);
 vec3 au=mix(turf,hillC,hl);
+// farmland on gentle ground away from the runway: fields of uneven size with crop rows, tractor lines and dark hedges between them
+float fa=smoothstep(430.,480.,abs(gp.x))*(1.-smoothstep(.035,.075,sl))*(1.-smoothstep(70.,130.,H))*smoothstep(.36,.44,nA.g*.6+nB.g*.4)*(1.-wd*hl)*(1.-dry)*(1.-sn);
+if(fa>.01&&vB<.99){vec2 fq=mat2(.966,.259,-.259,.966)*gp+(nA.ba-.5)*46.;float fj=floor(fq.y/165.),h1=fract(sin(fj*91.7+3.)*437.5),fw=130.+110.*h1,fi=floor((fq.x+h1*400.)/fw);
+vec2 fu=vec2(fract((fq.x+h1*400.)/fw)*fw,fract(fq.y/165.)*165.);float h2=fract(sin(dot(vec2(fi,fj),vec2(127.1,311.7)))*4375.5),h3=fract(h2*57.31),ed=min(min(fu.x,fw-fu.x),min(fu.y,165.-fu.y));
+vec3 cr=h2<.2?vec3(.27,.205,.070):h2<.38?vec3(.062,.120,.026):h2<.54?vec3(.105,.150,.036):h2<.66?vec3(.125,.085,.050):h2<.8?vec3(.19,.17,.055):mead*1.15;
+float al=h3<.5?fu.x:fu.y,rn=1.-smoothstep(60.,420.,dv);cr*=1.+.16*rn*sin(al*2.1)+.0;cr*=1.-.22*smoothstep(1.1,.3,abs(fract(al/24.)*24.-12.))*(1.-smoothstep(500.,1800.,dv));cr*=mix(.78,1.2,nC.r)*mix(.92,1.08,nD.r);
+float hg=smoothstep(4.2,2.2,ed+(nD.g-.5)*4.)*smoothstep(.3,.42,nC.b+h3*.3);cr=mix(cr,vec3(.020,.042,.012)*mix(.7,1.5,nD.r),hg);
+au=mix(au,cr,fa);}
 // given colours: soil, sand, cliffs, gardens
 vec3 vc=vColor.rgb;float gr=smoothstep(.0,.035,vc.g-max(vc.r,vc.b)),vl=max(dot(vc,vec3(.3,.6,.1)),.004);
 vec3 vs=vc*mix(.62,1.38,nD.r*.45+nC.r*.55)*mix(1.,lu,.35*(1.-smoothstep(60.,700.,dv)));

@@ -18,35 +18,35 @@ Renderer
 
 `rn` `sc` `cam` `world` `LF` `hemi` `sun` `sunFar` `_q` `_a` `_b` `_c` `placeSun()`
 
-## `src/js/core/03-geometry.js` (279 lines)
+## `src/js/core/03-geometry.js` (299 lines)
 
 Materials and geometry helpers
 
-`mcache` `M` `glowMat` `glows` `G` `add` `gc` `memo` `Box` `Cyl` `Ball` `Ico` `Lathe` `beam` `rod` `tex` `speck` `LODMIN` `bakeAir` `bakeHook` `clean` `bakeAir` `bakeMats` `DEC` `decalVC` `bake()` `decalMats` `lawnC` `lawn` `decal()` `drect` `instanced()` `instChunks()` `haloMat` `halos()`
+`mcache` `M` `glowMat` `glows` `G` `add` `gc` `memo` `Box` `Cyl` `Ball` `Ico` `Lathe` `beam` `rod` `tex` `speck` `LODMIN` `bakeAir` `bakeHook` `clean` `bakeAir` `bakeMats` `DEC` `decalVC` `bake()` `decalMats` `lawnC` `lawn` `decal()` `edgeOn` `drect` `instanced()` `instChunks()` `haloMat` `halos()`
 
-## `src/js/core/04-sky.js` (74 lines)
+## `src/js/core/04-sky.js` (79 lines)
 
 Sky
 
 `skyMat` `dome` `envSc` `envDome` `envGround` `ENVP` `envBand` `envKey` `envPlace()` `pm` `envRT` `envHr`
 
-## `src/js/core/05-post.js` (251 lines)
+## `src/js/core/05-post.js` (272 lines)
 
 Post
 
-`Q` `qual` `ratio` `rt` `bl` `tMin` `fsq` `fsS` `fsC` `VS` `pp` `brightM` `downM` `upM` `finalM` `aoM` `aoB` `aoRT` `drawAO()` `pass` `resize()` `setQuality()` `deckSc` `deckCam` `draw()` `ad` `fa` `adapt()`
+`Q` `qual` `ratio` `rt` `bl` `tMin` `fsq` `fsS` `fsC` `VS` `pp` `brightM` `downM` `upM` `finalM` `aoM` `aoB` `aoRT` `drawAO()` `pass` `resize()` `setQuality()` `deckSc` `deckCam` `placeAll()` `draw()` `ad` `adapt()`
 
-## `src/js/core/06-time-of-day.js` (63 lines)
+## `src/js/core/06-time-of-day.js` (66 lines)
 
 Time of day
 
 `day` `dusk` `night` `sunDir` `nightCbs` `curHr` `setTime()` `envBake()`
 
-## `src/js/core/07-reflections.js` (97 lines)
+## `src/js/core/07-reflections.js` (128 lines)
 
 Mirror: the scenery is drawn once more, upside down, for water and wet ground
 
-`NOMIR` `mirC` `mirQ` `_mp` `_mv` `_mf` `_mm` `mirNone` `mirRT` `mirOn` `wets` `noMir` `mirY()` `mirSee()` `drawMirror()`
+`NOMIR` `mirC` `mirQ` `_mp` `_mv` `_mf` `_mm` `mirNone` `mirRT` `mirOn` `wets` `noMir` `mirY()` `mirSee()` `runwayNear` `waterSee()` `mirL` `drawN` `mirReuse()` `drawMirror()`
 
 ## `src/js/aircraft/10-specs.js` (191 lines)
 
@@ -66,11 +66,11 @@ Ten more airlines, all invented for this game
 
 `el` `poly_` `grd` `sweep` `belly_`
 
-## `src/js/aircraft/13-paint-and-parts.js` (919 lines)
+## `src/js/aircraft/13-paint-and-parts.js` (852 lines)
 
 Surface detail tile used on wings, belly and nacelles: panel lines and fasteners
 
-`panelTex` `paintC` `paint` `metal` `lipM` `chrome` `strut` `tyre` `dark` `darkMetal` `hose` `rim` `glassM` `texCache` `liveryTex()` `wingTex` `wingMat` `CX` `naca` `foil()` `secAt` `boltRing` `tyreG` `rimG` `wheel()` `mainGear()` `noseGear()` `engine()` `PARTS` `PARENT` `STR`
+`panelTex` `paintC` `paint` `metal` `lipM` `chrome` `strut` `tyre` `dark` `darkMetal` `hose` `rim` `glassM` `texCache` `liveryTex()` `wingTex` `wingMat` `CX` `naca` `foil()` `secAt` `boltRing` `tyreG` `rimG` `wheel()` `ibeam()` `scissor()` `mainGear()` `noseGear()` `PARTS` `PARENT` `STR`
 
 ## `src/js/aircraft/14-landing-gear.js` (291 lines)
 
@@ -78,17 +78,29 @@ Retractable landing gear: skin panels fold open, the legs swing out and lock, an
 
 `bayMat` `doorIn` `skinPatch()` `gearDoors()` `stayLinks()` `_gA` `_gB` `_gC` `hinge` `setGear()`
 
-## `src/js/aircraft/15-build-plane.js` (417 lines)
+## `src/js/aircraft/15-build-plane.js` (420 lines)
 
 `buildPlane()`
 
-## `src/js/aircraft/16-nose.js` (442 lines)
+## `src/js/aircraft/16-nose.js` (522 lines)
 
 Jet noses: one shape per type, with real window openings
 
 `smax` `smin` `NOSE` `noseSect()` `skinT` `skinLow` `skin0` `nosePanes()` `polyOut` `nosePt()` `noseN` `roundPoly()` `cutTri()` `skinV` `PANE_R` `PSEAL` `noseRows` `noseSkin()` `noseGlass()` `paneRim` `paneIn` `paneGlass`
 
-## `src/js/concorde/20-model.js` (1363 lines)
+## `src/js/aircraft/17-wreck-inside.js` (279 lines)
+
+What is inside the body when it breaks open: seats, floor, bins, frames and insulation behind a torn skin
+
+`tornSkin` `wreckInside()` `rips` `ripOpen()` `_w1` `_w2` `gapOf` `showTorn()`
+
+## `src/js/aircraft/18-engines.js` (195 lines)
+
+The jets' engines: nacelle with a rolled lip, twisted fan blades, spinner, vanes, exhaust
+
+`ENG` `fanBlades()` `engine()`
+
+## `src/js/concorde/20-model.js` (1365 lines)
 
 Concorde. Metres, z=0 at the main gear, nose toward -z. Figures from the production aircraft: 61.66 m long, 25.6 m span, 12.2 m tall
 
@@ -106,11 +118,17 @@ Sound: four jets with their own spool, the crackle of the jet blast, reheat thun
 
 `cSnd` `concSnd()` `boom()`
 
-## `src/js/world/28-gate.js` (848 lines)
+## `src/js/world/27-airport-kit.js` (536 lines)
+
+Airport buildings: control towers, hangars, fire station, cargo shed, fuel tanks, car park, radar, wind sock, signs
+
+`kitAt` `kitWin` `kitDoor` `kitAC` `kitShutter` `atcTower()` `atcCab()` `hangar()` `fireTruck()` `fireHouse()` `cargoShed()` `fuelFarm()` `deckPark()` `radarMast()` `windSock()` `sockStep()` `signK` `signUV` `taxiSign()`
+
+## `src/js/world/28-gate.js` (1000 lines)
 
 Airport gates: the terminal front, the passenger bridge, the markings on the stand and the vehicles round the aircraft
 
-`gtM` `gtSide` `gtWheel` `wheels4` `gtRail` `gtMan()` `gtCone` `gtBags` `GSE` `gse` `gtTunnel()` `gtBridge()` `gtSigns` `gtSign()` `gtTerminal()` `gtMarks()` `gtPM` `gtPaint()` `gtStand()` `gtBlock()`
+`gtM` `gtSide` `gtWheel` `wheels4` `gtRail` `gtMan()` `gtCone` `gtBags` `GSE` `gse` `gtTunnel()` `gtBridge()` `gtSigns` `gtSign()` `gtPlant` `gtEnds` `gtRoofs` `gtTerminal()` `gtMarks()` `gtPM` `gtPaint()` `gtStand()` `gtBlock()` `gtShade` `standT` `standCopy()`
 
 ## `src/js/world/29-water.js` (478 lines)
 
@@ -130,11 +148,11 @@ Terrain
 
 `valleyH` `cityH` `terrain()`
 
-## `src/js/world/32-airport-textures.js` (56 lines)
+## `src/js/world/32-airport-textures.js` (64 lines)
 
 Airport (rebuilt when the runway length changes)
 
-`PAVE` `rwMat` `twMat` `pave()` `simMap` `airport` `papi` `PA` `textM`
+`PAVE` `rwMat` `twMat` `edgeM` `pave()` `simMap` `airport` `papi` `PA` `textM`
 
 ## `src/js/world/33-parked-jets.js` (162 lines)
 
@@ -142,7 +160,7 @@ Parked airliners: the same models the player flies, merged and instanced, with a
 
 `HV` `parkKinds` `parkG` `parkM` `parkL` `parkKey` `parkPaint` `parkStill` `coarse()` `parkMerge()` `setParked()` `parkF` `parkS` `parkPM` `parkV` `parkStep()`
 
-## `src/js/world/34-make-airport.js` (183 lines)
+## `src/js/world/34-make-airport.js` (192 lines)
 
 `makeAirport()` `buildAirport()`
 
@@ -158,13 +176,13 @@ Landmarks
 
 `anims` `LM`
 
-## `src/js/world/37-harbour-city.js` (636 lines)
+## `src/js/world/37-harbour-city.js` (657 lines)
 
 Harbour City
 
 `urban()` `roadPaint()` `mkBoats()` `buildCity()`
 
-## `src/js/world/38-maple-suburbs.js` (251 lines)
+## `src/js/world/38-maple-suburbs.js` (254 lines)
 
 Maple valley
 
@@ -182,19 +200,19 @@ The wider world: five airports on their own land, with sea between them
 
 `SEA` `SITES` `SKEY` `sLen` `ownLand` `seaL` `noB` `isl` `islandH` `box2` `bayD` `bayStrip` `bayH` `coast` `cityF` `valleyF` `laxE` `laxH` `siteH` `plate()` `lines` `coastCol` `ocean` `roadMats` `drape()` `gableG` `hipG` `winLit` `whiteM` `newHouses` `house()` `placeHouses()`
 
-## `src/js/world/41-santa-vela-island.js` (413 lines)
+## `src/js/world/41-santa-vela-island.js` (427 lines)
 
 Santa Vela: the cliffside island
 
 `buildIsland()` `cone4` `G2h`
 
-## `src/js/world/42-southern-bay.js` (299 lines)
+## `src/js/world/42-southern-bay.js` (303 lines)
 
 Southern Bay: twin runways reaching into the harbour
 
 `buildBay()` `coastPlate()` `buildMap` `apOpt` `siteAirport()`
 
-## `src/js/world/43-ground.js` (207 lines)
+## `src/js/world/43-ground.js` (215 lines)
 
 The look of the ground: soft noise, tree tops, rock, and the terrain, paving and wall shaders
 
@@ -218,7 +236,7 @@ Building walls: eight kinds of facade, 8 by 8 windows each, with depth, glass th
 
 `facade` `FAC` `shopM` `shops()`
 
-## `src/js/world/47-lax.js` (844 lines)
+## `src/js/world/47-lax.js` (830 lines)
 
 Los Angeles: four runways between the city and the ocean, laid out like the real airport
 
@@ -230,7 +248,7 @@ Wing strikes: a wing tip or engine that meets the ground, a hill or a building
 
 `WPARTS` `_wgQ` `_wgV` `_wgM` `bendTip()` `wingAt` `wingStep()` `wingHit()` `wingSparks()` `wingBurn()` `wingTorn()` `wingBuilding()` `blast()`
 
-## `src/js/sim/50-free-flight.js` (731 lines)
+## `src/js/sim/50-free-flight.js` (732 lines)
 
 Free flight: one world, any airport to any airport
 
@@ -242,7 +260,7 @@ Flight, rollout, crash and replay. State is plain numbers so it can be recorded
 
 `RAT` `LIM` `g` `plane` `mode` `paused` `my` `mx` `ready` `len` `view` `keys` `input` `cfg` `rec` `events` `puffs` `crash` `simT` `recT` `rp` `newG` `FIELDS` `STEPF` `reset()` `gearTip` `ev` `low()` `puff` `partG` `R1`
 
-## `src/js/sim/52-damage.js` (742 lines)
+## `src/js/sim/52-damage.js` (743 lines)
 
 Damage you can see: torn tyres, venting struts, scraped and crumpled skin, loose debris, marks on the ground
 
@@ -254,7 +272,7 @@ Pitch is a rotation with inertia (rate g.q). In the air the flight controls stee
 
 `step()` `snap()`
 
-## `src/js/sim/54-crash.js` (317 lines)
+## `src/js/sim/54-crash.js` (322 lines)
 
 Crash: rigid bodies joined by breakable joints; whatever is hit hardest lets go first
 
@@ -266,7 +284,7 @@ Replay
 
 `FRI` `YWI` `sample()` `startReplay()` `stopReplay()`
 
-## `src/js/sim/56-pose.js` (51 lines)
+## `src/js/sim/56-pose.js` (52 lines)
 
 Posing planes from a state
 
@@ -278,7 +296,7 @@ Particles, a pure function of time so they rewind
 
 `MAXP` `pg` `pP` `pC` `pS` `pMat` `pts` `KIND` `particles()`
 
-## `src/js/sim/58-cameras.js` (152 lines)
+## `src/js/sim/58-cameras.js` (158 lines)
 
 Cameras
 
@@ -338,13 +356,19 @@ Sound
 
 `gwG` `hsG` `scG` `sdG` `au` `vol` `eng` `lp` `whine` `wg` `bus` `noiseB` `rg` `rf` `bg_` `duck` `lastSay` `VC` `CLIPS` `VOICES` `audio()` `shot()` `beep` `say()` `onEvent()` `sound()`
 
+## `src/js/ui/78-versions.js` (101 lines)
+
+Older versions of the game: packed in the page itself, so they work without internet
+
+`VER` `VERS` `oldV` `verZ` `verKey` `verHtml()` `verAdd` `verBtn` `verList()` `verOpen()` `verShut` `verBusy` `verGo()`
+
 ## `src/js/ui/79-menu-flow.js` (182 lines)
 
 The way through the menu: home, hangar, modes, setup. body[data-st] says which screen shows
 
 `stBusy` `STAGES` `planeName` `stageSet()` `stageGo()` `menuSound` `hangUI()` `hangSave()`
 
-## `src/js/ui/80-interface.js` (549 lines)
+## `src/js/ui/80-interface.js` (550 lines)
 
 Interface
 
@@ -374,7 +398,7 @@ World map: used by the menu, the corner map and the large map. North (heading 36
 
 `WM` `worldImg()` `drawMap()` `mapT` `trail` `mapBig` `setBig` `mapBig` `navTo()` `freeHud()`
 
-## `src/js/ui/85-menu.js` (128 lines)
+## `src/js/ui/85-menu.js` (129 lines)
 
 Menu: landing sim or free flight
 
@@ -398,14 +422,14 @@ The Tab wheel: weather, crosswind, time of day, camera. The flight stands still 
 
 `wheelOn` `whPg` `whAt` `whOf` `WI` `whGust` `whKt` `TOD` `whTod` `WHP` `WHT` `RO` `RI` `whL` `whArc` `whDraw()` `whMark()` `whPanel()` `whOpen()` `whPick()` `whBack` `wheelShow()` `whEase()` `wheelKey()` `whSlice` `whOwn` `whDir` `windChip()`
 
-## `src/js/ui/89-hangar.js` (742 lines)
+## `src/js/ui/89-hangar.js` (924 lines)
 
 The hangar in the menu: a big shed with a roof hatch. The chosen aircraft drops in on its real springs
 
-`HGR` `shed` `shedOn` `shGlow` `shedFloor()` `shWall` `shedProps()` `buildShed()` `shedS0` `lowOf` `shedBuild()` `shedDrop()` `shedFall()` `shedPaint()` `shedRepaint` `shedMove()` `shedDust()` `shedShow()` `shedHide()` `shedStep()`
+`HGR` `shed` `shedOn` `shGlow` `shedFloor()` `shWall` `shedProps()` `shedYard()` `buildShed()` `shedS0` `lowOf` `shedBuild()` `shedDrop()` `shedBye()` `shedFall()` `shedPaint()` `shedRepaint` `shedMove()` `shedDust()` `shedShow()` `shedHide()` `shedStep()`
 
-## `src/js/main/90-loop.js` (216 lines)
+## `src/js/main/90-loop.js` (248 lines)
 
 Main loop
 
-`last` `slow` `frame()` `tick()` `hudT` `hud()`
+`last` `slow` `frame()` `warmed` `warm()` `tick()` `hudT` `hud()`

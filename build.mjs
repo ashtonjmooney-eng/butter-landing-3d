@@ -45,13 +45,18 @@ export function build() {
     const [voice, clip] = f.split(/[\\/]/).slice(-2);
     (voices[voice] ??= {})[clip.replace('.mp3', '').replaceAll('_', ' ')] = b64(f);
   }
+  // older versions of the game (tools/versions.mjs). They borrow photos and voices from this build
+  const list = JSON.parse(read('src/versions/list.json')).map(({ id, date, name, text }) => ({ id, date, name, text }));
   const html = read('src/index.html')
     .replace('/*{{css}}*/', () => css)
     .replace('/*{{three}}*/', () => read('vendor/three.r160.min.js'))
-    .replace('/*{{voices}}*/', () => 'window.VOICE_CLIPS=' + JSON.stringify(voices))
+    .replace('/*{{voices}}*/', () => 'window.VOICE_CLIPS=' + JSON.stringify(voices) + ';window.VERSIONS=' + JSON.stringify(list))
+    .replace('/*{{archive}}*/', () => read('src/versions/archive.b64'))
     .replace('/*{{js}}*/', () => js)
     .replace(/\{\{img:([^}]+)\}\}/g, (_, p) => 'data:image/jpeg;base64,' + b64('src/assets/' + p));
   if (/\/\*\{\{|\{\{img:/.test(html)) throw new Error('a placeholder in src/index.html was not filled');
+  const has = new Set((html.match(/[A-Za-z0-9+/=]{1500,}/g) || []).map(s => s.length + s.slice(0, 24) + s.slice(-24)));
+  if (JSON.parse(read('src/versions/needs.json')).some(k => !has.has(k))) throw new Error('a photo or voice that an older version needs has changed: run npm run versions, then build again');
   mkdirSync(dirname(OUT), { recursive: true });
   writeFileSync(OUT, html);
   console.log(`built dist/${basename(OUT)}  ${(html.length / 1e6).toFixed(2)} MB from ${files.length} scripts`);

@@ -113,6 +113,8 @@ function detach(n) {
   if (names.length == b.names.length) return;
   crash.broke[n] = simT;
   crash.last = simT;
+  const nb_ = Object.keys(crash.broke).length;
+  if (nb_ == 3 || nb_ == 6) ripOpen();
   const com = new V3();
   names.forEach(m => com.add(plane.com[m]));
   com.multiplyScalar(1 / names.length);
@@ -152,6 +154,9 @@ function detach(n) {
     // the fuel goes up where the wing was, then again where the wing comes down; the wreck swings and drops to that side
     blast(wp.x, wp.y, wp.z, b.v.x, b.v.z, 1);
     nb.boom = simT;
+    // the blast weakens the body on both sides of the wing
+    crash.dmg.aft += 0.75;
+    crash.dmg.fwd += 0.6;
     b.w.y -= sd * 0.35;
     b.w.z -= sd * 0.5;
   }

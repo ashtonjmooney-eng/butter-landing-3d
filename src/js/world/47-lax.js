@@ -137,6 +137,7 @@ function buildLax() {
     L = [],
     segs = [],
     park = [],
+    near = [],
     palms = [],
     trees = [],
     cars = [],
@@ -184,7 +185,7 @@ function buildLax() {
         hb.push([X, h[4] / 2, Z, 0, [h[2], h[4], h[3]], h[6] ? 0xd8d2c6 : [0xe8dfcf, 0xd9c7aa, 0xf0eae0, 0xc9b79c, 0xbfc6c4, 0xe2cdb4][(r() * 6) | 0]]);
         h[6] ? hf.push([X, h[4] + 0.3, Z, 0, [h[2] + 0.8, 0.7, h[3] + 0.8], h[5]]) : hh.push([X, h[4], Z, 0, [h[2] * 1.12, 1.9, h[3] * 1.1], h[5]]);
       }
-      for (let q = 0; q < 14; q++) (r() < 0.55 ? palms : trees).push([x + 14 + r() * 370, 0, z + ((r() * 4) | 0) * 100 + (r() < 0.5 ? 7.5 : -7.5), r() * 6, 0.7 + r() * 0.5, r() < 0.5 ? 0x7d8a45 : 0x66763a]);
+      for (let q = 0; q < (LOWT ? 14 : 24); q++) (r() < 0.45 ? palms : trees).push([x + 14 + r() * 370, 0, z + ((r() * 4) | 0) * 100 + (r() < 0.5 ? 7.5 : -7.5), r() * 6, 0.7 + r() * 0.5, r() < 0.5 ? 0x7d8a45 : 0x66763a]);
     }
   quads.forEach((Q1, v) => {
     const p = [],
@@ -353,42 +354,12 @@ function buildLax() {
       list = big ? wide : narrow,
       k = list[(r() * list.length) | 0],
       Sx = SPEC[parkKinds[k][0]],
-      jx = 21 - Sx.nz,
-      jz = -8,
-      dr = Sx.doors[big ? 1 : 0],
-      hy = full ? Sx.winY - 0.35 : 4.6,
-      dx = full ? jx + Sx.nz + dr[0] : 24,
-      dz = full ? jz + Sx.hw + 1.3 : 6;
-    add(o, Box(9, 3, 3.4), wallW, 4.5, 5.2, 2);
-    add(o, Cyl(2.5, 2.5, 5, 12), wallW, 11, 4.6, 2);
-    add(o, Cyl(0.5, 0.5, 4, 8), greyM, 11, 2, 2);
-    beam(o, [11, 4.8, 2], [dx, hy, dz + 1.2], 3, wallW, 2.7);
-    beam(o, [11, 5.1, 2], [dx, hy + 0.35, dz + 1.2], 3.06, glassM, 0.9);
-    add(o, Box(3.4, 3, 2.6), greyM, dx, hy, dz + 0.4);
-    const mx = lerp(11, dx, 0.75),
-      mz = lerp(2, dz + 1.2, 0.75);
-    add(o, Box(1, hy - 1, 1), greyM, mx, hy / 2 - 0.4, mz);
-    add(o, Box(3, 1, 1.2), dark, mx, 0.5, mz);
-    drect(o, 45, jz, 62, 0.4, Yl, -39);
-    drect(o, 21, jz, 0.4, 7, 0xd8403a, -39);
+      jx = 21 - Sx.nz;
+    standCopy(o, -29.5, 0, 0, k, !full, near);
     if (full) {
       o.updateMatrix();
-      const v = new V3(jx, 0, jz).applyMatrix4(o.matrix);
+      const v = new V3(jx, 0, -8).applyMatrix4(o.matrix);
       park.push({ k, x: v.x, z: v.z, ry: Math.PI / 2 + t });
-      // ground crew: tug, belt loader, baggage carts, a fuel truck
-      add(o, Box(4.6, 1.5, 2.4), wallW, 14, 1, jz);
-      add(o, Box(1.8, 0.8, 2), glassM, 13.6, 2, jz);
-      const sx = 30 + r() * 6;
-      add(o, Box(1.6, 0.9, 5), yelM, sx, 0.8, jz - 7);
-      beam(o, [sx, 1.4, jz - 10], [sx, 2.6, jz - 4], 0.9, dark, 0.25);
-      for (let i = 0; i < 4; i++) {
-        add(o, Box(1.5, 0.3, 2.6), greyM, sx + 5, 0.6, jz - 14 + i * 3.1);
-        add(o, Box(1.3, 0.9, 2.2), [redM, wallW, M(0x2a5b96), yelM][(r() * 4) | 0], sx + 5, 1.2, jz - 14 + i * 3.1);
-      }
-      if (r() < 0.6) {
-        add(o, Box(9, 2.2, 2.5), wallW, sx + 12, 2, jz - 13);
-        add(o, Box(2.2, 2.4, 2.5), [redM, yelM, M(0x2f7f4f)][(r() * 3) | 0], sx + 18, 1.7, jz - 13);
-      }
     }
   };
   const mast = (x, a) => {
@@ -526,8 +497,7 @@ function buildLax() {
   }
   {
     const x = 957,
-      z = LAZ(1470),
-      cab = M(0x2b4a5c, { metalness: 0.6, roughness: 0.12 });
+      z = LAZ(1470);
     add(C, Box(26, 12, 26), wallW, x, 6, z);
     add(C, Cyl(4.6, 6.4, 62, 20), wallW, x, 31, z);
     for (let y = 16; y < 60; y += 9) add(C, Cyl(5.9 - y * 0.022, 6 - y * 0.022, 1, 20), greyM, x, y, z);
@@ -550,10 +520,9 @@ function buildLax() {
     }
     add(C, Cyl(9, 7, 5, 24), wallW, x, 65, z);
     add(C, Cyl(9.6, 9.6, 1, 24), roofW, x, 68, z);
-    add(C, Cyl(9.6, 8.2, 5.4, 12), cab, x, 71.5, z);
-    add(C, Cyl(11, 11, 0.8, 24), roofW, x, 74.6, z);
-    add(C, Cyl(5, 9, 3, 24), roofW, x, 76.4, z);
-    add(C, Cyl(0.12, 0.2, 9, 6), redM, x, 82, z);
+    const o = kitAt(C, x, z);
+    o.scale.setScalar(1.45);
+    atcCab(o, 47.4, wallW, roofW);
     L.push([x, 87, z, '#ff3322', 6]);
   }
   // the people mover on its white bridge
@@ -612,12 +581,28 @@ function buildLax() {
     [1180, 3330, 130, 150, 27, 0x8a8f94, M(0x4d5054)]
   ]) {
     box(x, a, w, d, h, c, rf);
-    for (let q = -d / 2 + 14; q < d / 2; q += 26) add(C, Box(0.6, h - 7, 24), M(0x5d6a76), x - w / 2 - 0.2, (h - 7) / 2, LAZ(a) + q);
+    {
+      // sliding doors in leaves of 12 m with two rows of windows, a rail above and yellow and black at the foot
+      const f = kitAt(C, x - w / 2, LAZ(a), Math.PI),
+        m = gtM(),
+        H = h - 7,
+        n = Math.floor((d - 10) / 12.4);
+      for (let i = 0; i < n; i++) {
+        const q = (i - (n - 1) / 2) * 12.4,
+          X = 0.4 + (i % 2) * 0.5;
+        add(f, Box(0.2, H, 12.7), m.off, X, H / 2, q);
+        for (let j = 0; j <= 6; j++) add(f, Box(0.12, H, 0.14), m.alu, X + 0.14, H / 2, q - 6.2 + j * 2.07);
+        for (const y of [4, H - 4]) add(f, Box(0.08, 2.4, 12), m.van, X + 0.12, y, q);
+        for (let j = 0; j < 12; j++) add(f, Box(0.06, 0.7, 1), j % 2 ? m.black : m.yel, X + 0.15, 0.6, q - 5.7 + j * 1.04);
+      }
+      add(f, Box(2.4, 1.3, d - 4), m.frame, 0.9, H + 0.5, 0);
+      for (let q = -d / 2 + 15; q < d / 2; q += 30) L.push([x - w / 2 - 2, H + 1, LAZ(a) + q, '#ffe2b0', 5]);
+    }
     for (let q = -d / 2 + 20; q < d / 2; q += 34) add(C, Box(w, 2, 3), glassM, x, h + 1.2, LAZ(a) + q);
   }
   for (let i = 0; i < 6; i++) {
-    box(760, -240 + i * 235, 74, 200, 13, [0xd2cfc6, 0xb9c1c6, 0xe0ddd4][i % 3]);
-    for (let q = -90; q <= 90; q += 15) add(C, Box(0.3, 5, 9), M(0x7c8790), 722.8, 2.5, LAZ(-240 + i * 235) + q);
+    box(780, -240 + i * 235, 36, 200, 11.5, [0xd2cfc6, 0xb9c1c6, 0xe0ddd4][i % 3]);
+    cargoShed(C, 723, LAZ(-240 + i * 235), Math.PI, 200, r, ['PACIFIC CARGO', 'WEST COAST FREIGHT', 'ANGEL CITY CARGO'][i % 3]);
     for (let q = 0; q < 9; q++) add(C, Box(2.6, 2.8, 12), [wallW, redM, M(0x2a5b96), yelM][(r() * 4) | 0], 806, 1.9, LAZ(-320 + i * 235 + q * 18));
     if (i % 2) park.push({ k: wide[i % wide.length], x: 660, z: LAZ(-240 + i * 235), ry: -Math.PI / 2 });
   }
@@ -826,6 +811,7 @@ function buildLax() {
     }
   });
   C.userData.park = park;
+  C.userData.near = near;
   C.userData.rw = RW;
   return C;
 }

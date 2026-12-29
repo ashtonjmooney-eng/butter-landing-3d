@@ -166,7 +166,28 @@ function urban(C, { reg, core, ex, r, L, segs, trA, mh = maxH }) {
         s.lineTo(w / n, 0);
         add(g, new T.ExtrudeGeometry(s, { depth: d, bevelEnabled: false }), roofL, -w / 2 + (i * w) / n, H, -d / 2);
       }
-      for (let i = 0; i < w / 8; i++) add(g, Box(4, 3.6, 0.2), M(0xd8dcdf), -w / 2 + 5 + i * 8, 1.9, d / 2 + 0.05);
+      // roller doors under a canopy, a coloured band, windows in the saw teeth, vents, pipes, a truck at the door
+      const gm = gtM(),
+        bc = M([0x2f5d86, 0xa8432e, 0x3f7257, 0xc58a2c, 0x5b6067][(r() * 5) | 0], { roughness: 0.5 });
+      for (let i = 0; i < w / 8 - 0.6; i++) {
+        const X = -w / 2 + 5 + i * 8;
+        add(g, Box(4.4, 4, 0.16), gm.frame, X, 2, d / 2 + 0.04);
+        add(g, Box(4, 3.6, 0.2), r() < 0.25 ? gm.black : gm.alu, X, 1.8, d / 2 + 0.06);
+        if (r() < 0.16) {
+          add(g, Box(2.5, 2.7, 7.4), [gm.white, bc, gm.off][(r() * 3) | 0], X, 2.2, d / 2 + 4.6);
+          add(g, Box(2.4, 2.3, 2.1), [gm.white, gm.red, gm.blue][(r() * 3) | 0], X, 1.7, d / 2 + 9.6);
+          add(g, Box(2.42, 0.8, 1), gm.van, X, 2.2, d / 2 + 10.2);
+          for (const q of [2.4, 6.6, 9.6]) add(g, Box(2.5, 0.9, 1), gm.rub, X, 0.45, d / 2 + q);
+        }
+      }
+      add(g, Box(w * 0.96, 0.2, 2.2), gm.steel, 0, 4.5, d / 2 + 1.1);
+      add(g, Box(w + 0.15, 1.3, d + 0.15), bc, 0, H - 0.75, 0);
+      add(g, Box(w + 0.2, 0.7, d + 0.2), gm.wall2, 0, 0.35, 0);
+      for (let i = 0; i < n; i++) {
+        add(g, Box(0.12, 1.7, d * 0.92), gm.van, -w / 2 + (i * w) / n - 0.03, H + 1.35, 0);
+        for (let q = 0; q < d / 16; q++) add(g, Cyl(0.55, 0.45, 0.9, 10), gm.alu, -w / 2 + ((i + 0.45) * w) / n, H + 1.9, -d / 2 + 6 + q * 16);
+      }
+      for (const s of [-1, 1]) for (let q = -d / 2 + 6; q < d / 2; q += 14) add(g, Box(0.16, H, 0.16), gm.alu, s * (w / 2 + 0.1), H / 2, q);
       return;
     }
     let top = H,

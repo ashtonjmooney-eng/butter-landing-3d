@@ -72,9 +72,13 @@ function cameraStep(s, P, v, dt, rt_) {
     camS.cx = camS.cx === undefined ? s.x : lerp(camS.cx, s.x, 1 - Math.exp(-dt * 3));
     camS.cy = camS.cy === undefined ? Math.max(partG, s.h) : lerp(camS.cy, Math.max(partG, s.h), 1 - Math.exp(-dt * 3));
     c = camFor(v, { ...s, x: camS.cx, h: camS.cy, p: 0, roll: 0, yaw: 0 }, P);
-    c.pos.y += 4;
-    c.pos.x += 5;
-    c.q = lookQ(c.pos, new V3(camS.cx, camS.cy + 2.5, -7), new V3(0, 1, 0));
+    // while the wreck slides, the camera drifts round to its right side and closer, so the broken body can be seen
+    const t = smooth(0.2, 1, clamp(((s.t || 0) - g.crT) / 9)),
+      a = 1.12 * t,
+      R = c.pos.z * lerp(1, 0.8, t);
+    c.pos.set(camS.cx + 5 * (1 - t) + Math.sin(a) * R, camS.cy + lerp(c.pos.y + 4 - camS.cy, P.S.hh * 2 + 5, t), Math.cos(a) * R);
+    v = 'Crash';
+    c.q = lookQ(c.pos, new V3(camS.cx, camS.cy + 2.5, lerp(-7, P.S.nz * 0.25, t)), new V3(0, 1, 0));
   } else {
     camS.cx = camS.cy = undefined;
     c = camFor(v, s, P);
@@ -84,16 +88,18 @@ function cameraStep(s, P, v, dt, rt_) {
     c.pos.y = Math.max(c.pos.y, gndL(c.pos.x, s.d - c.pos.z, s.fr) + 0.4);
   }
   const rel = new V3(s.x, 0, 0);
+  // a crash never cuts: from every view, inside or outside, the camera is drawn out in one slow, soft move
+  const cr = v == 'Crash';
   if (camS.vk === null) {
     camS.vk = v;
     camS.t = 1;
   } else if (camS.vk !== v) {
-    const cut = v == 'Cockpit' || v == 'Cabin' || ((camS.vk == 'Cockpit' || camS.vk == 'Cabin') && !s.crashed) || calm();
+    const cut = !cr && (v == 'Cockpit' || v == 'Cabin' || camS.vk == 'Cockpit' || camS.vk == 'Cabin' || calm());
     camS.from = { pos: camS.pos.clone().sub(rel), q: camS.q.clone(), fov: camS.fov };
-    camS.arc = s.crashed ? 1 : 0.35;
+    camS.arc = !cr ? 0.35 : camS.vk == 'Chase' ? 0 : camS.vk == 'Cockpit' || camS.vk == 'Cabin' ? 0.8 : 0.5;
+    camS.dur = cr ? (camS.vk == 'Chase' ? 2.2 : 3) : 0.65;
     camS.vk = v;
     camS.t = cut ? 1 : 0;
-    camS.dur = s.crashed ? 1.05 : 0.65;
   }
   if (camS.t < 1) {
     camS.t = Math.min(1, camS.t + rt_ / camS.dur);
@@ -113,7 +119,7 @@ function cameraStep(s, P, v, dt, rt_) {
   camS.fov = c.fov;
   cam.position.copy(c.pos);
   cam.quaternion.copy(c.q);
-  const sh = calm() ? 0 : (((s.tr * s.tr + Math.min(0.3, (s.wBu || 0) * 0.026) * clamp(s.v / 40)) * cfg.shake) / 100) * (v == 'Chase' || v == 'Side' || v == 'Runway' ? 1 : 0.42),
+  const sh = calm() ? 0 : (((s.tr * s.tr + Math.min(0.3, (s.wBu || 0) * 0.026) * clamp(s.v / 40)) * cfg.shake) / 100) * (cr || v == 'Chase' || v == 'Side' || v == 'Runway' ? 1 : 0.42),
     t = ((s.t || 0) + (s.wBu ? wxClk : 0)) * 15,
     N = i => (noiseN(t + i * 31, i * 7.7) - 0.5) * 2;
   if (sh > 0.0005) {

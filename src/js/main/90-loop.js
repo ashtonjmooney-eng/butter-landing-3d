@@ -8,7 +8,34 @@ function frame(now) {
   last = now;
   adapt(real, mode != 'replay' && !(mode == 'fly' && g && g.phase == 'air' && g.last < 120));
 }
+// Draws every view once while the loading words are still on screen. Otherwise the first look into the cockpit, the first
+// look into the cabin and the first crash each stop the game for a moment, because their shaders and pictures are not ready
+let warmed = null;
+function warm() {
+  if (!plane || !g || warmed === plane) return;
+  warmed = plane;
+  const v = view;
+  for (const q of qual == 'low' ? ['Cockpit'] : ['Cockpit', 'Cabin']) {
+    view = q;
+    tick(0, performance.now());
+  }
+  view = v;
+  tick(0, performance.now());
+  const l = (plane.inside || []).map(o => [o, o.visible]);
+  for (const [o] of l) {
+    o.visible = true;
+    o.traverse(m => ((m.userData.fc = m.frustumCulled), (m.frustumCulled = false)));
+  }
+  draw();
+  for (const [o, on] of l) {
+    o.visible = on;
+    o.traverse(m => (m.frustumCulled = m.userData.fc));
+  }
+  camS.vk = null;
+  last = performance.now();
+}
 function tick(rdt, now) {
+  if (oldV) return; // an older version is on screen
   let s = null,
     on = false,
     T0 = 0;
@@ -152,7 +179,12 @@ function tick(rdt, now) {
   const at = mode == 'title' ? demo.t : mode == 'replay' ? rp.t + 40 : simT + 40;
   for (const a of anims) if (a.map.visible || (a.map.parent && a.map.parent.visible && a.map.visible)) a.f(at);
   if (airport && airport.userData.dish) airport.userData.dish.rotation.y = at * 1.6;
-  if (freeOn) for (const k of SKEY) if (siteA[k].userData.dish) siteA[k].userData.dish.rotation.y = at * 1.6;
+  sockStep(airport, mode == 'title' ? null : s, at);
+  if (freeOn)
+    for (const k of SKEY) {
+      if (siteA[k].userData.dish) siteA[k].userData.dish.rotation.y = at * 1.6;
+      if (siteA[k].visible) sockStep(siteA[k], s, at);
+    }
   if (mode != 'title') sound(s, on);
   else if (vol) menuSound();
   if (toastT && mode == 'fly' && ready && performance.now() - toastT > 6500) {

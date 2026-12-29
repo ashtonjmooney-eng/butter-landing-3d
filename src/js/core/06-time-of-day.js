@@ -50,7 +50,10 @@ function envBake() {
     fl = skyMat.uniforms.fl.value;
   if (!envGround.userData.c) envPlace(envKey);
   const lm = lerp(0.03, 0.95, k) * (1 - 0.55 * WV.ov) * (1 - 0.5 * WV.dk);
-  envGround.material.color.copy(envGround.userData.c).multiplyScalar(lm * 1.25);
+  // under an aircraft there is mostly concrete and asphalt: grass alone made every belly olive green
+  const gc = envGround.material.color.copy(envGround.userData.c),
+    gy = gc.r * 0.3 + gc.g * 0.59 + gc.b * 0.11;
+  gc.lerp(WV.tc.setRGB(gy * 1.12, gy * 1.1, gy * 1.06), 0.72).multiplyScalar(lm * 1.25);
   envBand.material.color.copy(U.uSkyLow.value).lerp(WV.tc.setRGB(1, 1, 1), 0.55).multiplyScalar(lm);
   skyMat.uniforms.disc.value = skyMat.uniforms.fl.value = 0;
   const o = envRT;

@@ -313,6 +313,123 @@ function shedProps(G) {
     add(G, Cyl(0.09, 0.13, 0.13, 14), wht, x, 0.47, z);
   }
 }
+// what lies outside the doors: apron, taxi line, grass and the skyline of the airfield
+function shedYard(z0) {
+  const Y = new T.Group();
+  Y.userData.keep = 1;
+  const pl = (w, d, m, x, y, z) => {
+      const o = add(Y, new T.PlaneGeometry(w, d).rotateX(-Math.PI / 2), m, x, y, z);
+      o.castShadow = false;
+      return noMir(o);
+    },
+    ap = tex(1024, 1024, (x, w, h) => {
+      const r = rng(4),
+        k = w / 40; // one tile is 40 m
+      for (let i = 0; i < 8; i++)
+        for (let j = 0; j < 8; j++) {
+          const v = 146 + r() * 20;
+          x.fillStyle = `rgb(${v},${v - 1},${v - 6})`;
+          x.fillRect(i * 5 * k, j * 5 * k, 5 * k, 5 * k);
+        }
+      for (let i = 0; i < 260; i++) {
+        const a = r() * w,
+          b = r() * h,
+          q = 8 + r() * 60,
+          g = x.createRadialGradient(a, b, 0, a, b, q);
+        g.addColorStop(0, r() < 0.4 ? 'rgba(60,58,54,.12)' : 'rgba(190,188,180,.1)');
+        g.addColorStop(1, 'rgba(120,118,112,0)');
+        x.fillStyle = g;
+        x.fillRect(a - q, b - q, q * 2, q * 2);
+      }
+      x.fillStyle = 'rgba(46,46,44,.7)';
+      for (let i = 0; i < 8; i++) (x.fillRect(i * 5 * k - 1, 0, 2, h), x.fillRect(0, i * 5 * k - 1, w, 2));
+    }),
+    am = new T.MeshStandardMaterial({ map: ap, roughness: 0.9 });
+  ap.repeat.set(9, 5);
+  pl(360, 200, am, 0, -0.03, z0 - 100);
+  pl(1500, 900, M(0x5d7a3a, { roughness: 1 }), 0, -0.12, z0 - 440);
+  const ye = M(0xf2c230, { roughness: 0.7 }),
+    bk = M(0x22262a, { roughness: 0.8 });
+  pl(0.5, 190, bk, 0, -0.012, z0 - 96);
+  pl(0.2, 190, ye, 0, 0, z0 - 96);
+  for (const s of [-1, 1]) {
+    pl(0.2, 190, ye, s * 47, -0.012, z0 - 96);
+    for (let i = 0; i < 9; i++) add(Y, Ball(0.16, 8), G(0x4a8cff), s * 60, 0.25, z0 - 12 - i * 22);
+  }
+  // skyline on a wide curved screen: hills, trees, hangars, the tower
+  const sk = tex(4096, 512, (x, w, h) => {
+      const r = rng(31),
+        hill = (y0, a, c, n) => {
+          x.fillStyle = c;
+          x.beginPath();
+          x.moveTo(0, h);
+          for (let i = 0; i <= 256; i++) x.lineTo((i / 256) * w, h - y0 - a * (noiseN(i * n, y0) * 0.75 + noiseN(i * n * 3.1, y0 + 4) * 0.25));
+          x.lineTo(w, h);
+          x.fill();
+        };
+      x.clearRect(0, 0, w, h);
+      hill(70, 150, '#a9bccb', 0.05);
+      hill(56, 96, '#8aa3a6', 0.085);
+      hill(46, 48, '#6d8a72', 0.16);
+      const bx = (X, W2, H2, c, roof) => {
+        x.fillStyle = c;
+        x.fillRect(X, h - 40 - H2, W2, H2);
+        const g = x.createLinearGradient(0, h - 40 - H2, 0, h - 40);
+        g.addColorStop(0, 'rgba(255,255,255,.16)');
+        g.addColorStop(1, 'rgba(20,30,40,.22)');
+        x.fillStyle = g;
+        x.fillRect(X, h - 40 - H2, W2, H2);
+        x.fillStyle = roof;
+        x.fillRect(X - 3, h - 44 - H2, W2 + 6, 7);
+      };
+      for (let i = 0; i < 9; i++) {
+        const X = 160 + i * 450 + r() * 120,
+          W2 = 150 + r() * 130,
+          H2 = 48 + r() * 34;
+        bx(X, W2, H2, ['#c3c9cc', '#aeb8bf', '#d2cfc6', '#93a5b0'][i % 4], '#6c7880');
+        x.fillStyle = 'rgba(52,66,78,.75)';
+        for (let k = 0; k < 5; k++) x.fillRect(X + 10 + (k * (W2 - 20)) / 5, h - 40 - H2 * 0.72, (W2 - 20) / 5 - 6, H2 * 0.72);
+      }
+      // the tower
+      const tx = 2360;
+      x.fillStyle = '#d9dcda';
+      x.fillRect(tx - 13, h - 250, 26, 212);
+      x.fillStyle = 'rgba(30,40,50,.18)';
+      x.fillRect(tx + 2, h - 250, 11, 212);
+      x.fillStyle = '#e6e8e6';
+      x.fillRect(tx - 36, h - 262, 72, 16);
+      x.fillStyle = '#3f5666';
+      x.beginPath();
+      x.moveTo(tx - 30, h - 262);
+      x.lineTo(tx - 40, h - 296);
+      x.lineTo(tx + 40, h - 296);
+      x.lineTo(tx + 30, h - 262);
+      x.fill();
+      x.fillStyle = '#e6e8e6';
+      x.fillRect(tx - 43, h - 306, 86, 11);
+      x.fillRect(tx - 2, h - 346, 4, 42);
+      for (let i = 0; i < 1500; i++) {
+        const X = r() * w,
+          s = 9 + r() * 20;
+        x.fillStyle = `hsl(${88 + r() * 34},${22 + r() * 16}%,${20 + r() * 17}%)`;
+        x.beginPath();
+        x.ellipse(X, h - 34 - s * 0.55, s, s * (0.75 + r() * 0.4), 0, 0, 7);
+        x.fill();
+      }
+      x.fillStyle = '#5d7a3a';
+      x.fillRect(0, h - 36, w, 36);
+    }),
+    c = new T.Mesh(
+      new T.CylinderGeometry(420, 420, 92, 48, 1, true, Math.PI - 1.25, 2.5),
+      new T.MeshBasicMaterial({ map: sk, transparent: true, side: T.BackSide, fog: false, depthWrite: false })
+    );
+  c.position.set(0, 39, z0 + 20);
+  c.renderOrder = -1;
+  Y.add(c);
+  // the front of the building above and beside the doors, as seen from outside
+  Y.visible = false;
+  return Y;
+}
 function buildShed() {
   const G = new T.Group(),
     { W, z0, z1, H, hx, hz0, hz1 } = HGR,
@@ -401,19 +518,32 @@ function buildShed() {
       nc(add(G, Box(5.6, 0.2, 0.5), dk, x, H + 1.45, z));
       nc(add(G, Box(5.4, 0.06, 0.38), lamp, x, H + 1.33, z));
     }
-  // the great doors: eight leaves with a band of windows, on rails
+  // the great doors: eight leaves with a band of windows, each on its own rail. They slide behind each other to both sides
+  const lv = [];
   for (let i = 0; i < 8; i++) {
     const w = (2 * W) / 8,
+      k = i < 4 ? i : 7 - i,
       x = -W + w * (i + 0.5),
-      z = z0 + 0.35 + (i & 1) * 0.5;
-    add(G, Box(w + 0.3, H, 0.28), M(i & 1 ? 0xb9c1c6 : 0xc6cdd1, { roughness: 0.55, metalness: 0.2 }), x, H / 2, z);
+      z = z0 + 0.3 + k * 0.5,
+      q = new T.Group();
+    add(q, Box(w + 0.3, H, 0.24), M(i & 1 ? 0xb9c1c6 : 0xc6cdd1, { roughness: 0.55, metalness: 0.2 }), x, H / 2, z);
     for (let k = 0; k < 4; k++)
-      for (let j = 0; j < 3; j++) nc(add(G, Box(3.2, 3.1, 0.06), daylight, x - 5.6 + k * 3.75, 8.2 + j * 5.2, z + 0.16));
-    for (let j = 0; j < 9; j++) nc(add(G, Box(w, 0.16, 0.2), dk, x, 1 + j * 3, z + 0.2));
-    for (const s of [-1, 1]) nc(add(G, Box(0.35, H, 0.4), dk, x + (s * w) / 2, H / 2, z + 0.1));
-    if (i == 1) add(G, Box(1.3, 2.3, 0.1), M(0x2f7d4f, { roughness: 0.5 }), x, 1.15, z + 0.24);
+      for (let j = 0; j < 3; j++) {
+        nc(add(q, Box(3.2, 3.1, 0.06), daylight, x - 5.6 + k * 3.75, 8.2 + j * 5.2, z + 0.12));
+        nc(add(q, Box(3.2, 3.1, 0.06), M(0x2e3c47, { roughness: 0.15, metalness: 0.5 }), x - 5.6 + k * 3.75, 8.2 + j * 5.2, z - 0.12));
+      }
+    for (let j = 0; j < 9; j++) nc(add(q, Box(w, 0.16, 0.12), dk, x, 1 + j * 3, z + 0.16));
+    for (const s of [-1, 1]) nc(add(q, Box(0.35, H, 0.3), dk, x + (s * w) / 2, H / 2, z + 0.06));
+    if (i == 1) add(q, Box(1.3, 2.3, 0.08), M(0x2f7d4f, { roughness: 0.5 }), x, 1.15, z + 0.18);
+    clean(() => bake(q));
+    q.userData.keep = 1;
+    q.userData.to = (i < 4 ? -k : k) * w;
+    G.add(q);
+    lv.push(q);
+    if (i < 4) add(G, Box(2 * W, 0.03, 0.08), dk, 0, 0.02, z);
   }
-  for (const q of [0.35, 0.85]) add(G, Box(2 * W, 0.05, 0.1), dk, 0, 0.03, z0 + q);
+  const yard = shedYard(z0);
+  G.add(yard);
   // offices on two floors at the back, with a stair and lit windows
   {
     const pan = M(0xd8dcdc, { roughness: 0.7 }),
@@ -485,7 +615,7 @@ function buildShed() {
   eS.traverse(o => o.geometry && (o.geometry.dispose(), o.material.dispose()));
   G.visible = false;
   world.add(G);
-  return { G, pL, pR, env, P: null, hid: [], hatch: 0, want: 0, ph: 'rest', pt: 0, az: -0.62, el: 0.13, dist: 1, spin: 1, drag: null, shake: 0, puffAt: 0 };
+  return { G, pL, pR, lv, yard, door: 0, O: null, env, P: null, hid: [], hatch: 0, want: 0, ph: 'rest', pt: 0, az: -0.62, el: 0.13, dist: 1, spin: 1, drag: null, shake: 0, puffAt: 0 };
 }
 const shedS0 = () => ({
   x: 0, h: 0, d: 0, p: 0, yaw: 0, roll: 0, v: 0, vs: 0, tl: 0, ext: 0, next: 0, rev: 0, sp: 0, spin: 0, down: 1, crashed: 0, gr: 1, fl: 0, fx: 0.012, ab: 0,
@@ -506,18 +636,38 @@ function shedBuild() {
   D.key = cfg.type + '_' + cfg.liv;
   D.G.add(D.P.root);
 }
-// a new aircraft: the old one is pulled out through the roof first, then the new one falls in
+// a new aircraft: the doors slide open, the old one drives out on its own engines, and the new one falls in through the roof behind it
 function shedDrop() {
   const D = shed;
-  D.want = 1;
-  D.pt = 0;
-  D.ph = D.P ? 'out' : 'drop';
-  if (D.ph == 'drop') shedFall();
-  else shot('bandpass', 260, 0.8, 0.5, 1.1, { to: 900 });
+  if (D.P && D.ph == 'rest') {
+    shedBye();
+    D.O = { P: D.P, s: D.s, v: 0, z: 0, t: 0 };
+    D.P = null;
+    D.ph = 'out';
+    D.pt = 0;
+    shedBuild(); // built now, while nothing moves yet, and kept out of sight until it falls
+    D.P.root.visible = false;
+    D.s = shedS0();
+    D.s.h = 60;
+    shot('bandpass', 170, 0.7, 0.5, 4.2, { to: 620 });
+    shot('lowpass', 70, 0.8, 1.1, 1.3, { to: 120 });
+  } else if (D.ph == 'out' && D.O) {
+    // the player changed their mind before it fell
+    shedBuild();
+    D.P.root.visible = false;
+  } else if (D.P && D.ph == 'drop') shedRepaint();
+  else shedFall();
+}
+// the aircraft that left is out of sight: put it away
+function shedBye() {
+  const D = shed;
+  if (D.O) freePlane(D.O.P);
+  D.O = null;
 }
 function shedFall() {
   const D = shed;
-  shedBuild();
+  if (!D.P || D.key != cfg.type + '_' + cfg.liv) shedBuild();
+  D.P.root.visible = true;
   const s = (D.s = shedS0()),
     S = D.P.S;
   D.ph = 'drop';
@@ -559,17 +709,32 @@ function shedMove(dt) {
   D.pt += dt;
   D.hatch += clamp(D.want - D.hatch, -dt * 0.62, dt * 1.7);
   D.shake = Math.max(0, D.shake - dt * 1.5);
+  const O = D.O;
+  D.door = clamp(D.door + (O && O.z < 150 ? dt * 0.85 : -dt * 0.5));
+  if (O) {
+    // brakes off, a little squat on the tail, and away through the doors
+    const q = O.s,
+      a = 9.5 * smooth(0.45, 1.5, O.t);
+    O.t += dt;
+    O.v = Math.min(42, O.v + a * dt);
+    O.z += O.v * dt;
+    q.t += dt;
+    q.d = O.z;
+    q.v = O.v;
+    q.spin += (O.v * dt) / O.P.S.tr;
+    q.p += (0.012 * clamp(a / 9) - q.p) * Math.min(1, dt * 2.2);
+    q.ext += (-0.1 * Math.sin(O.t * 2.4) * Math.exp(-O.t * 0.5) - q.ext) * Math.min(1, dt * 4);
+    q.next = clamp(Math.sin(q.p) / ((O.P.S.ext * 0.6) / -O.P.S.nzG), -0.5, 1);
+    q.h = -lowOf(O.P, q, 'm');
+    if (O.z > 230) shedBye();
+  }
   if (!S) return;
   s.t += dt;
   if (D.ph == 'out') {
-    // straight up and out
-    s.vy = Math.min(75, (s.vy || 0) + 95 * Math.max(0, D.pt - 0.22) * dt * 6);
-    s.on = 0;
-    s.ext += (1 - s.ext) * Math.min(1, dt * 7);
-    s.next += (1 - s.next) * Math.min(1, dt * 7);
-    s.p += (0.06 - s.p) * Math.min(1, dt * 3);
-    s.h += s.vy * dt;
-    if (s.h > 52) shedFall();
+    // the hatch opens early enough; the new one falls when the tail of the old one is clear
+    const o = D.O;
+    D.want = !o || o.z > 16 ? 1 : 0;
+    if (!o || o.z > S.L * 0.42 + 14) shedFall();
     return;
   }
   if (!s.on) {
@@ -665,6 +830,8 @@ function shedHide() {
   D.G.visible = false;
   D.hid.forEach(o => (o.visible = true));
   D.hid = [];
+  shedBye();
+  D.door = 0;
   if (D.P) {
     freePlane(D.P);
     D.P = null;
@@ -682,6 +849,10 @@ function shedStep(dt) {
   const s = D.s || shedS0();
   D.pL.position.x = -HGR.hx * smooth(0, 1, D.hatch);
   D.pR.position.x = HGR.hx * smooth(0, 1, D.hatch);
+  const dr = smooth(0, 1, D.door);
+  for (const q of D.lv) q.position.x = q.userData.to * dr;
+  D.yard.visible = dr > 0.001;
+  if (D.O) posePlane(D.O.P, D.O.s);
   if (D.P) {
     posePlane(D.P, s);
     if (s.sq > 0.004) {
@@ -700,17 +871,27 @@ function shedStep(dt) {
     vw = w - ox,
     vh = h - oy;
   if (!D.drag && D.spin) D.az += dt * 0.045 * D.spin;
+  if (D.O && D.ph == 'out' && !D.drag) {
+    // step aside for the wings, and look after the aircraft that leaves
+    const q = Math.sin(D.az) < 0 ? -2.3 : 2.3;
+    D.av = lerp(D.av || 0, clamp(wrapA(q - D.az) * 1.5, -0.85, 0.85), 1 - Math.exp(-dt * 2.6));
+  } else D.av = lerp(D.av || 0, 0, 1 - Math.exp(-dt * 2.6));
+  if (!D.drag) D.az += D.av * dt;
   cam.fov = 38;
   cam.aspect = w / h;
   const half = Math.tan((cam.fov * Math.PI) / 360),
     span = Z.wing[Z.wing.length - 1][0] * 2,
     need = Math.max((Math.abs(Math.cos(D.az)) * span + Math.abs(Math.sin(D.az)) * Z.L) * 0.5 / (half * (vw / h)), (Z.L * 0.2) / (half * (vh / h))),
-    R = clamp(need * 1.08 * D.dist, Z.L * 0.42, 92),
+    R1w = clamp(need * 1.08 * D.dist, Z.L * 0.42, 92),
+    kf = D.fr ? 1 - Math.exp(-dt * 2.6) : 1, // a bigger or smaller aircraft: the camera glides, it never jumps
+    R = (D.fr = lerp(D.fr || R1w, R1w, D.drag ? 1 : kf)),
     a = D.az,
     e = D.el,
-    t = new V3(0, Z.yc * 0.95 + clamp(s.h, 0, 30) * 0.5, Z.nz + Z.L * 0.49),
+    tw = D.ph == 'out' && D.O ? new V3(0, D.O.P.S.yc, D.O.P.S.nz + D.O.P.S.L * 0.49 - Math.min(26, D.O.z * 0.5)) : new V3(0, Z.yc * 0.95 + clamp(s.h, 0, 30) * 0.5, Z.nz + Z.L * 0.49),
+    t = (D.tg = (D.tg || tw.clone()).lerp(tw, D.fr && dt ? 1 - Math.exp(-dt * 3.4) : 1)).clone(),
     c = cam.position.set(Math.sin(a) * Math.cos(e) * R, Math.sin(e) * R + 1, -Math.cos(a) * Math.cos(e) * R).add(t);
-  c.y = Math.max(1.3, c.y - clamp(s.h, 0, 30) * 0.42);
+  D.dy = lerp(D.dy || 0, D.ph == 'out' ? 0 : clamp(s.h, 0, 30) * 0.42, 1 - Math.exp(-dt * 4));
+  c.y = Math.max(1.3, c.y - D.dy);
   // stay inside the walls: come closer along the line of sight and widen the view instead
   const m = 2.2,
     d0 = c.distanceTo(t),
@@ -737,6 +918,7 @@ function shedStep(dt) {
   cam.updateProjectionMatrix();
   cam.updateMatrixWorld();
   sun.intensity = 2.5 + 0.9 * D.hatch;
+  hemi.intensity = 0.34 + 0.2 * dr;
   focus(0, Z.yc + clamp(s.h, 0, 40) * 0.5, 0, 0, Z.L * 1.12);
   spot.intensity = 0;
 }

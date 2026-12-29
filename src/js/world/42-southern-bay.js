@@ -277,7 +277,7 @@ function coastPlate(k) {
 }
 const buildMap = { city: () => buildCity(), valley: () => buildValley(), island: () => buildIsland(), bay: () => buildBay(), lax: () => buildLax() };
 // airports: the shared kit, with options per place
-const apOpt = { city: {}, valley: {}, island: { bare: 1, notw: 1, noal: 1 }, bay: { in: 1560, sea: 1 }, lax: { bare: 1, notw: 1 } };
+const apOpt = { city: {}, valley: { look: 1 }, island: { bare: 1, notw: 1, noal: 1 }, bay: { in: 1560, sea: 1, look: 2 }, lax: { bare: 1, notw: 1 } };
 function siteAirport(k, L) {
   const s = SITES[k],
     A = makeAirport(L, { ...apOpt[k], rw: s.rw });
@@ -293,7 +293,11 @@ function siteAirport(k, L) {
   if (k == 'lax') {
     laxRunways(A);
     A.userData.park = maps.lax.userData.park.slice();
+    A.userData.near = maps.lax.userData.near;
   }
-  if (k == 'island') A.userData.park = (maps.island.userData.park || []).slice();
+  if (k == 'island') {
+    A.userData.park = maps.island.userData.park.slice();
+    A.userData.near = maps.island.userData.near;
+  }
   return A;
 }

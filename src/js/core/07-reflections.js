@@ -28,8 +28,14 @@ function mirY() {
 }
 function mirSee() {
   if (shedOn) return 1;
-  if (U.uWx.value.y > 0.05) return 1;
+  if (U.uWx.value.y > 0.05 && runwayNear()) return 1;
   if (isOg()) return 0; // OG Water has no mirror
+  return waterSee();
+}
+// only the wet runway mirrors: far from one the second drawing is not needed
+const runwayNear = () => mode != 'title' && g && !shedOn && g.h < 400 && g.d > -1400 && g.d < 1500 + len + 900 && Math.abs(g.x) < 900;
+// is any water in the picture?
+function waterSee() {
   if (ocean.visible) return 1;
   _mf.setFromProjectionMatrix(_mm.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse));
   for (const o of wets) {
@@ -38,6 +44,21 @@ function mirSee() {
     if (!p && _mf.intersectsObject(o)) return 1;
   }
   return 0;
+}
+// The mirror is a second drawing of the whole scenery. Seen from some height nobody can tell a picture that is one frame old,
+// as long as it scrolls with the world. So it is drawn on every other frame then, and on every frame close to wet ground or water
+const mirL = { n: -9, p: new V3(), q: new T.Quaternion(), w: new V3(), M: new T.Matrix4(), t: new T.Matrix4(), y: 0, f: 0 };
+let drawN = 0;
+function mirReuse(y) {
+  const h = mode == 'title' ? cam.position.y - y : !g ? 0 : freeOn ? g.agl || g.h : g.h,
+    w = world.position;
+  if (shedOn || !mirRT || mirL.y != y || mirL.f != cam.fov || h < (U.uWx.value.y > 0.05 ? 30 : ocean.visible ? 70 : -1)) return 0;
+  // when the wide shadow map is due, the mirror waits one more frame, so the two never fall on the same frame
+  if (drawN - mirL.n > (sunFar.castShadow && sunFar.shadow.needsUpdate ? 2 : 1)) return 0;
+  if (cam.position.distanceTo(mirL.p) > 2.5 || Math.abs(cam.quaternion.dot(mirL.q)) < 0.99996 || w.distanceTo(mirL.w) > 60) return 0;
+  U.uMirM.value.copy(mirL.M).multiply(mirL.t.makeTranslation(mirL.w.x - w.x, mirL.w.y - w.y, mirL.w.z - w.z));
+  U.uMir.value = mirRT.texture;
+  return 1;
 }
 function drawMirror() {
   const k = mirQ[qual];
@@ -49,6 +70,7 @@ function drawMirror() {
     U.uMir.value = mirNone;
     return;
   }
+  if (mirReuse(y)) return;
   const W = Math.max(2, Math.round(rt.width * k)),
     H = Math.max(2, Math.round(rt.height * k));
   if (!mirRT || mirRT.width != W || mirRT.height != H) {
@@ -86,12 +108,21 @@ function drawMirror() {
   U.uMir.value = mirNone;
   h.value = H;
   dome.position.copy(mirC.position);
+  dome.updateMatrixWorld();
   rn.shadowMap.autoUpdate = false;
   rn.setRenderTarget(mirRT);
   rn.clear();
   rn.render(sc, mirC);
   rn.shadowMap.autoUpdate = true;
   dome.position.copy(d);
+  dome.updateMatrixWorld();
   h.value = h0;
   U.uMir.value = mirRT.texture;
+  mirL.n = drawN;
+  mirL.p.copy(cam.position);
+  mirL.q.copy(cam.quaternion);
+  mirL.w.copy(world.position);
+  mirL.M.copy(U.uMirM.value);
+  mirL.y = y;
+  mirL.f = cam.fov;
 }

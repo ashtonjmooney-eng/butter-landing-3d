@@ -1,0 +1,105 @@
+/* ---- the Versions button on the first screen, and its list */
+#verB {
+  position: absolute;
+  left: calc(20px + var(--sal, 0px));
+  bottom: calc(20px + var(--sab));
+  min-height: 44px;
+  padding: 0 18px;
+  border-radius: 99px;
+  font-size: 15px;
+  font-weight: 650;
+  animation: rise 1.1s 0.3s cubic-bezier(0.2, 0.9, 0.25, 1) both;
+}
+#verB small {
+  margin-left: 7px;
+  opacity: 0.72;
+  font-weight: 500;
+}
+[data-mode="title"]:not([data-st="home"]) #verB {
+  display: none;
+}
+#verF {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  width: 100%;
+  height: 100%;
+  border: 0;
+  background: #0b1626;
+}
+#verP {
+  position: fixed;
+  z-index: 50;
+}
+#verL {
+  display: grid;
+  gap: 8px;
+  max-height: min(56vh, 520px);
+  overflow: auto;
+  scrollbar-width: none;
+  margin: 14px 0 6px;
+}
+.verR {
+  display: grid;
+  grid-template-columns: 44px 1fr auto;
+  align-items: center;
+  gap: 12px;
+  min-height: 56px;
+  padding: 9px 14px;
+  border: 1px solid #ffffff24;
+  border-radius: 18px;
+  background: #ffffff14;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.verR:hover {
+  background: #ffffff26;
+}
+.verR[aria-pressed="true"] {
+  border-color: #ffd36b;
+  background: #ffbf3d2e;
+}
+.verR b {
+  font-size: 18px;
+  font-variant-numeric: tabular-nums;
+}
+.verR strong,
+.verR small {
+  display: block;
+}
+.verR small {
+  margin-top: 2px;
+  opacity: 0.74;
+  font-size: 13px;
+}
+.verR em {
+  font-style: normal;
+  font-size: 13px;
+  opacity: 0.74;
+  white-space: nowrap;
+}
+#verM {
+  min-height: 20px;
+  margin: 4px 2px 8px;
+  font-size: 14px;
+}
+/* a phone on its side: the list gives way, the button to close it stays in view */
+@media (max-height: 520px) {
+  #verP .box {
+    padding-top: 14px;
+    padding-bottom: 14px;
+  }
+  #verP h2 {
+    font-size: 20px;
+    margin: 0;
+  }
+  #verL {
+    max-height: calc(100vh - 176px);
+    margin: 8px 0 4px;
+  }
+  #verM:empty {
+    display: none;
+  }
+}

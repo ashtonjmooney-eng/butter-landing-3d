@@ -384,6 +384,7 @@ function concTex(li, lo) {
       envMapIntensity: 1.15
     }),
     fin = new T.MeshPhysicalMaterial({ map: ct(cf), roughness: 0.32, clearcoat: 1, clearcoatRoughness: 0.05, envMapIntensity: 1.15 });
+  tornSkin(fuse);
   return (texCache[key] = { fuse, fin });
 }
 // ---- wing: thin ogival delta with a cut for the elevons, painted white with fine panel lines
@@ -1173,6 +1174,7 @@ function buildConc(li, lo) {
   }
   P.gearN.add(noseGear(S, wheels, li));
   const doors = gearDoors(S, P, mt, l, lo);
+  const inside = lo ? null : wreckInside(S, P, l);
   for (const n of PARTS) bake(P[n]);
   bake(nI);
   bake(shell);
@@ -1279,7 +1281,7 @@ function buildConc(li, lo) {
     com[n] = c.multiplyScalar(1 / pts[n].length);
   }
   com.mid.set(0, S.yc - 0.8, -1);
-  return { S, type: 3, li, root, P, doors, scar: null, wheels, fans, revs, spoil, flaps, strobes, pts, com, C };
+  return { S, type: 3, li, root, P, inside, torn: inside && mt.fuse.userData.torn, doors, scar: null, wheels, fans, revs, spoil, flaps, strobes, pts, com, C };
 }
 // every moving part from the state
 const _cq = new T.Quaternion();

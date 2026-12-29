@@ -1,0 +1,10 @@
+[
+  { "id": "2.0", "commit": "2f3b750", "date": "26 Dec 2026", "name": "The first version", "text": "Four aircraft, landings and free flight" },
+  { "id": "2.1", "commit": "9143b5f", "date": "29 Dec 2026", "name": "Weather wheel", "text": "Tab wheel, all the weather, real crosswind" },
+  { "id": "2.2", "commit": "2edc6e5", "date": "29 Dec 2026", "name": "Detailed maps", "text": "Ground, woods, buildings and reflections" },
+  { "id": "2.3", "commit": "5ce3fc1", "date": "29 Dec 2026", "name": "3D water", "text": "Waves that follow the wind, Los Angeles" },
+  { "id": "2.4", "commit": "0419e1b", "date": "29 Dec 2026", "name": "New cockpits", "text": "New flight decks, steadier touchdown" },
+  { "id": "2.5", "commit": "eaf3d72", "date": "29 Dec 2026", "name": "Wing strikes", "text": "New A320 nose, wings that scrape and tear off" },
+  { "id": "2.6", "commit": "33001cc", "date": "29 Dec 2026", "name": "Hangar menu", "text": "Title film, hangar and mode cards" },
+  { "id": "2.7", "commit": "52f7b03", "date": "29 Dec 2026", "name": "Cabins and gates", "text": "Passenger cabins, airport gates, bigger Concorde gear" }
+]

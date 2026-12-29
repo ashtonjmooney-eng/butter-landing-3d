@@ -37,7 +37,86 @@ const NOSE = {
         [3.2, 4.865],
         [2.93, 4.865]
       ]
-    ]
+    ],
+    zone: [0.7, 4.4], // where the windows shape the skin
+    cuts: [1.1, 2.45, 3.6], // rows of the mesh are closest between the first two
+    joint: 3.72, // frame behind the cockpit
+    pitot: [1.62, 3.42, 1.78, 2.86],
+    port: [2.35, 2.62]
+  },
+  // round and full, with the A320's flight deck set into a much bigger body
+  A330: {
+    len: 8.2,
+    tip: 4.1,
+    radome: [1.2, 1.02],
+    up: s => smax(1.056 * Math.pow(s, 0.47), smin(1.49 + 1.0 * (s - 2.05), 3.77 - 0.0435 * Math.pow(Math.max(0, 8.2 - s), 2.1), 0.1), 0.06),
+    low: s => 1.056 * Math.pow(s, 0.47) - 0.07 * smooth(1.2, 1.95, s),
+    down: s => 1.87 * Math.pow(1 - Math.pow(Math.max(0, 1 - s / 8), 3.57), 0.46),
+    wide: s => 2.82 * Math.pow(1 - Math.pow(Math.max(0, 1 - s / 6.9), 1.7), 0.6 - 0.07 * Math.exp(-s / 0.7)),
+    pinch: s => 0.2 * Math.exp(-(((s - 2.85) / 0.8) ** 2)) + 0.11 * Math.exp(-(((s - 4.4) / 0.95) ** 2)),
+    panes: [
+      [
+        [2.07, 5.6, 0.05],
+        [2.62, 5.55],
+        [3.14, 6.23],
+        [2.66, 6.2, 0.05]
+      ],
+      [
+        [2.76, 5.55],
+        [3.7, 5.55],
+        [3.72, 6.24],
+        [3.26, 6.24]
+      ],
+      [
+        [3.84, 5.55],
+        [4.38, 5.55],
+        [4.38, 6.02],
+        [4.18, 6.24],
+        [3.86, 6.24]
+      ]
+    ],
+    zone: [1.3, 5.6],
+    cuts: [1.85, 3.4, 4.65],
+    joint: 5.1,
+    pitot: [2.5, 4.6, 2.75, 3.95],
+    port: [3.4, 3.55]
+  },
+  // the 777: a longer, more pointed nose, taller windows that dip toward the sides
+  B777: {
+    len: 9.1,
+    tip: 4.9,
+    radome: [1.35, 1.15],
+    up: s => smax(1.084 * Math.pow(s, 0.47), smin(1.63 + 0.92 * (s - 2.35), 3.95 - 0.0368 * Math.pow(Math.max(0, 9 - s), 2.1), 0.1), 0.06),
+    low: s => 1.084 * Math.pow(s, 0.47) - 0.07 * smooth(1.4, 2.25, s),
+    down: s => 2.25 * Math.pow(1 - Math.pow(Math.max(0, 1 - s / 8.9), 3.4), 0.47),
+    wide: s => 3.1 * Math.pow(1 - Math.pow(Math.max(0, 1 - s / 7.8), 1.75), 0.6 - 0.06 * Math.exp(-s / 0.8)),
+    pinch: s => 0.18 * Math.exp(-(((s - 3.3) / 0.9) ** 2)) + 0.1 * Math.exp(-(((s - 5) / 1.05) ** 2)),
+    panes: [
+      [
+        [2.37, 6.54, 0.05],
+        [3.0, 6.42],
+        [3.6, 7.2],
+        [3.06, 7.17, 0.05]
+      ],
+      [
+        [3.15, 6.42],
+        [4.12, 6.46],
+        [4.12, 7.22],
+        [3.74, 7.22]
+      ],
+      [
+        [4.26, 6.47],
+        [4.94, 6.52],
+        [4.76, 7.1],
+        [4.6, 7.2],
+        [4.26, 7.21]
+      ]
+    ],
+    zone: [1.5, 6.2],
+    cuts: [2.1, 3.85, 5.2],
+    joint: 5.7,
+    pitot: [2.9, 5.5, 3.2, 4.8],
+    port: [3.9, 4.3]
   }
 };
 for (const S of SPEC) S.nose = NOSE[S.id];
@@ -112,7 +191,7 @@ function nosePt(S, s, t) {
     a = Math.abs(t),
     q = sect(S, s),
     p = skin0(S, s, a, q);
-  if (N && s > 0.7 && s < 4.4 && a < 1.9) {
+  if (N && s > N.zone[0] && s < N.zone[1] && a < 1.9) {
     const v = new V3(),
       F = nosePanes(S),
       d0 = F.map(f => {
@@ -246,11 +325,12 @@ function noseSkin(S, lo, pos, nor, uv, idx) {
     ts = noseRows(lo),
     ss = [],
     n = ts.length,
-    seg = lo ? [6, 8, 5, 4] : [14, 42, 18, 8];
-  for (let i = 0; i < seg[0]; i++) ss.push(1.1 * (i / seg[0]) ** 2);
-  for (let i = 0; i < seg[1]; i++) ss.push(1.1 + (1.35 * i) / seg[1]);
-  for (let i = 0; i < seg[2]; i++) ss.push(2.45 + (1.15 * i) / seg[2]);
-  for (let i = 0; i <= seg[3]; i++) ss.push(3.6 + ((N.len - 3.6) * i) / seg[3]);
+    seg = lo ? [6, 8, 5, 4] : S.id == 'A320' ? [14, 42, 18, 8] : [16, 46, 24, 14];
+  const [c0, c1, c2] = N.cuts;
+  for (let i = 0; i < seg[0]; i++) ss.push(c0 * (i / seg[0]) ** 2);
+  for (let i = 0; i < seg[1]; i++) ss.push(lerp(c0, c1, i / seg[1]));
+  for (let i = 0; i < seg[2]; i++) ss.push(lerp(c1, c2, i / seg[2]));
+  for (let i = 0; i <= seg[3]; i++) ss.push(lerp(c2, N.len, i / seg[3]));
   const V = ss.map(s =>
       ts.map(t => {
         const p = nosePt(S, s, t),
@@ -264,7 +344,7 @@ function noseSkin(S, lo, pos, nor, uv, idx) {
       const o = V.map(r => r.map(v => v.slice(3, 6)));
       for (let i = 1; i < ss.length - 1; i++)
         for (let j = 0; j < n - 1; j++) {
-          if (ss[i] < 0.9 || ss[i] > 4.4 || ts[j] > 1.9) continue;
+          if (ss[i] < N.cuts[0] - 0.2 || ss[i] > N.zone[1] || ts[j] > 1.9) continue;
           const v = [0, 0, 0];
           for (const [a, b, w] of [[0, 0, 4], [1, 0, 2], [-1, 0, 2], [0, 1, 2], [0, -1, 2], [1, 1, 1], [1, -1, 1], [-1, 1, 1], [-1, -1, 1]]) {
             const q = o[i + a][Math.abs(j + b)],
@@ -284,7 +364,7 @@ function noseSkin(S, lo, pos, nor, uv, idx) {
   const emit = (t, h0 = 0) => {
     for (let h = h0; h < holes.length; h++) {
       const { f, q } = holes[h];
-      if (t[0][6] < 1 || t[0][6] > 3.7 || t[0][7] > 1.7) break;
+      if (t[0][6] < N.cuts[0] - 0.1 || t[0][6] > N.cuts[2] + 0.1 || t[0][7] > 1.7) break;
       const p = t.map(v => {
         w.set(v[0], v[1], v[2]).sub(f.o);
         const c = v.slice();

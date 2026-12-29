@@ -136,6 +136,9 @@ function buildValley() {
         for (let i = 0; i < n; i++) pu('win', cx - w / 2 + ((i + 0.5) * w) / n, 1.8, hz + e * (d / 2 + 0.08), [1.3, 1.2, 0.14]);
         if (r() < 0.6) pu('chim', cx - w * 0.28, h + 2.4, hz, [0.9, 3, 0.9]);
         if (r() < 0.2) pu('pool', cx, 0.12, hz + e * (d / 2 + 5.5), [7, 0.12, 3.6]);
+        // gardens: a tree or two behind the house, sometimes one in front
+        for (let i = 0; i < 2; i++) if (r() < 0.62) A.push([cx + (r() - 0.5) * w * 1.3, 0, hz + e * (d / 2 + 4.5 + r() * 5), r() * 6, 0.42 + r() * 0.5, leafs[(r() * 5) | 0]]);
+        if (r() < 0.3) A.push([cx + (cx > gx ? 1 : -1) * w * 0.45, 0, z + e * (6.5 + r() * 2), r() * 6, 0.35 + r() * 0.25, leafs[(r() * 5) | 0]]);
         if (r() < 0.4) pu('hedge', cx, 0.6, z + e * 6, [w * 0.5, 1.1, 0.9], 0x3f6b30);
         if (r() < 0.5) L.push([dx, 2.7, f - e * 0.5, '#ffd08a', 2.2]);
       }

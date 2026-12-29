@@ -19,17 +19,22 @@ await open(async T => {
   for (const [t, n] of [['2', 'A320'], ['0', 'A330'], ['1', '777'], ['3', 'Concorde']]) {
     await T.ev(t => { if (cfg.type != t) document.querySelector(`.hgC[data-t="${t}"]`).click(); }, t);
     const r = await T.ev(() => {
-      let top = 0, low = 9, high = -9, hit = 0, hatch = 0, nose = 0;
+      let top = 0, low = 9, high = -9, hit = 0, hatch = 0, nose = 0, away = 0, door = 0, jump = 0, prv = cam.position.clone();
       for (let i = 0; i < 60 * 14; i++) {
         const was = shed.s.on;
         tick(1 / 60, performance.now());
         top = Math.max(top, shed.s.h);
         hatch = Math.max(hatch, shed.hatch);
+        if (shed.O) away = Math.max(away, Math.abs(shed.O.z));
+        door = Math.max(door, shed.door);
+        jump = Math.max(jump, cam.position.distanceTo(prv));
+        prv.copy(cam.position);
         if (!was && shed.s.on && shed.ph == 'rest') hit = 1;
         if (hit) { low = Math.min(low, shed.s.ext); if (shed.pt > 0.3) high = Math.max(high, shed.s.ext); nose = Math.max(nose, shed.s.next); }
       }
-      return { type: shed.P.type, top: +top.toFixed(1), low: +low.toFixed(2), high: +high.toFixed(2), end: +shed.s.ext.toFixed(3), h: +shed.s.h.toFixed(3), hatch: +hatch.toFixed(2), shut: +shed.hatch.toFixed(2), p: +shed.s.p.toFixed(4) };
+      return { type: shed.P.type, top: +top.toFixed(1), low: +low.toFixed(2), high: +high.toFixed(2), end: +shed.s.ext.toFixed(3), h: +shed.s.h.toFixed(3), hatch: +hatch.toFixed(2), shut: +shed.hatch.toFixed(2), p: +shed.s.p.toFixed(4), away: +away.toFixed(0), door: +door.toFixed(2), doorEnd: +shed.door.toFixed(2), gone: !shed.O, jump: +jump.toFixed(2) };
     });
+    if (n != 'A320') check(r.away > 60 && r.door > 0.9 && r.doorEnd < 0.05 && r.gone && r.jump < 2, `the old aircraft drives out first (${r.away} m), the door opens and closes, and the camera never jumps (${r.jump} m a frame)`);
     check(r.type == t && r.top > 25 && r.low < -0.3 && r.high > 0.05 && Math.abs(r.end) < 0.02 && Math.abs(r.h) < 0.05 && Math.abs(r.p) < 0.003 && r.hatch > 0.9 && r.shut < 0.05, `${n} drops through the hatch, sinks and springs on its legs, settles (${JSON.stringify(r)})`);
   }
   const before = await T.ev(() => cfg.liv);

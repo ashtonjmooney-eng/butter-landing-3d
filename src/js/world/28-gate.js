@@ -501,7 +501,187 @@ function gtSign(s, bg, fg, w, h) {
   return o;
 }
 // ---- the building: service level, glass departure hall with a room behind it, and a wide roof edge
-function gtTerminal(o, f, L, r) {
+// ---- three roofs, so that no two airports share a terminal
+const gtPlant = (o, m, y, z) => {
+  add(o, Box(5, 1.9, 8), m.alu, -9, y + 0.7, z);
+  for (let i = 0; i < 2; i++) {
+    add(o, Cyl(1.05, 1.05, 0.35, 18), m.steel, -9, y + 1.75, z - 2 + i * 4);
+    add(o, Cyl(0.9, 0.9, 0.05, 18), m.black, -9, y + 1.95, z - 2 + i * 4);
+  }
+  for (let i = 0; i < 7; i++) add(o, Box(0.06, 1.2, 0.7), m.frame, -6.48, y + 0.8, z - 3 + i);
+  beam(o, [-9, y + 0.5, z + 4], [-9, y + 0.4, z + 12], 1.1, m.alu, 0.7);
+};
+const gtEnds = (o, L, m, y0, y1) => {
+  for (const s of [-1, 1]) {
+    add(o, Box(29, y1 - y0, 0.12), m.pane, 7.5, (y0 + y1) / 2, (s * L) / 2);
+    for (let x = -7; x < 22; x += 3) add(o, Box(0.09, y1 - y0, 0.3), m.frame, x, (y0 + y1) / 2, (s * L) / 2);
+  }
+};
+const gtRoofs = [
+  // Harbour City: one long wave
+  (o, L, m, n, dz, y0, y1) => {
+    const X = 22,
+      z0 = -L / 2,
+      z1 = L / 2;
+    // roof: a long shallow curve with standing seams, a deep eave on ribs, plant on top
+    const rf = (y, t = 0.34) => {
+        const s = new T.Shape(),
+          E = 27.4;
+        s.moveTo(-26, 12.9 + y);
+        s.quadraticCurveTo(2, 21 + y, E, 14.6 + y);
+        s.lineTo(E, 14.6 + y - t * 0.5);
+        s.quadraticCurveTo(2, 21 + y - t * 1.6, -26, 12.9 + y - t);
+        return s;
+      },
+      top = x => {
+        const t = (x + 26) / 53.4;
+        return (1 - t) * (1 - t) * 12.9 + 2 * t * (1 - t) * 21 + t * t * 14.6;
+      };
+    add(o, crease(new T.ExtrudeGeometry(rf(0), { depth: L + 7, bevelEnabled: false, curveSegments: 18 }).translate(0, 0, -L / 2 - 3.5), 0.5), m.white);
+    for (let z = -L / 2 - 3; z <= L / 2 + 3; z += 2.4)
+      for (let k = 0; k < 8; k++) {
+        const a = -26 + k * 6.67,
+          b = a + 6.67;
+        beam(o, [a, top(a) + 0.03, z], [b, top(b) + 0.03, z], 0.05, m.off, 0.09);
+      }
+    add(o, Box(0.35, 0.42, L + 7), m.alu, 27.45, 14.45, 0);
+    for (let i = 0; i <= n / 2; i++) {
+      const z = z0 + i * 2 * dz;
+      beam(o, [X - 0.2, y1 - 0.2, z], [27.1, 14.35, z], 0.16, m.frame, 0.34);
+      rod(o, [X + 0.1, 11.4, z], [25.2, 13.95, z], 0.06, m.frame, 8);
+    }
+    add(o, Box(5.2, 0.08, L), m.white, 24.6, 14.12, 0, 0, 0, 0.07);
+    for (const s of [-1, 1]) {
+      // glazed gable
+      add(o, Box(43, 3.4, 0.3), m.wall2, 0, 14.6, (s * L) / 2 - s * 0.5);
+      add(o, Box(29, y1 - y0, 0.12), m.pane, 7.5, (y0 + y1) / 2, (s * L) / 2);
+      for (let x = -7; x < 22; x += 3) add(o, Box(0.09, y1 - y0, 0.3), m.frame, x, (y0 + y1) / 2, (s * L) / 2);
+    }
+    for (let z = z0 + 14; z < z1 - 8; z += 27) {
+      const y = top(-9);
+      add(o, Box(5, 1.9, 8), m.alu, -9, y + 0.7, z);
+      for (let i = 0; i < 2; i++) {
+        add(o, Cyl(1.05, 1.05, 0.35, 18), m.steel, -9, y + 1.75, z - 2 + i * 4);
+        add(o, Cyl(0.9, 0.9, 0.05, 18), m.black, -9, y + 1.95, z - 2 + i * 4);
+      }
+      for (let i = 0; i < 7; i++) add(o, Box(0.06, 1.2, 0.7), m.frame, -6.48, y + 0.8, z - 3 + i);
+      beam(o, [-9, y + 0.5, z + 4], [-9, y + 0.4, z + 12], 1.1, m.alu, 0.7);
+      add(o, Box(9, 0.35, 3.2), m.frame, 7, top(7) + 0.12, z + 6, 0, 0, -0.06);
+      add(o, Box(8.6, 0.38, 2.8), m.van, 7, top(7) + 0.14, z + 6, 0, 0, -0.06);
+    }
+  },
+  // Maple Suburbs: a row of pitched roofs on timber
+  (o, L, m, n, dz, y0, y1) => {
+    const N = 16,
+      w = (L + 4) / N,
+      tim = M(0x9b6b40, { roughness: 0.8 }),
+      sl = M(0x4c5358, { roughness: 0.8 }),
+      up = [],
+      lo = [],
+      Y = 13.3,
+      R = 18.4;
+    for (let i = 0; i < N; i++) {
+      const z = -(L + 4) / 2 + i * w;
+      up.push([z, Y + 0.4], [z + w / 2, R + 0.4]);
+      lo.push([z, Y], [z + w / 2, R]);
+    }
+    up.push([(L + 4) / 2, Y + 0.4]);
+    lo.push([(L + 4) / 2, Y]);
+    gtSide(kitAt(o, 0.7, 0), [...up, ...lo.reverse()], 53.6, sl, 0, 0);
+    for (let i = 0; i < N; i++) {
+      const z = -(L + 4) / 2 + i * w,
+        c = z + w / 2;
+      // gable of glass at the front, boards at the back
+      gtSide(kitAt(o, 22, 0), [[z + 0.2, Y], [c, R - 0.1], [z + w - 0.2, Y]], 0.05, m.pane, 0, 0);
+      gtSide(kitAt(o, -22, 0), [[z, Y - 0.2], [c, R], [z + w, Y - 0.2]], 0.3, tim, 0, 0);
+      for (const k of [-0.25, 0, 0.25]) add(o, Box(0.14, (R - Y) * (1 - Math.abs(k) * 2), 0.09), m.frame, 22, Y + ((R - Y) * (1 - Math.abs(k) * 2)) / 2, c + k * w);
+      // glued beams: along both slopes at the front edge, on slanting posts
+      for (const s of [-1, 1]) {
+        beam(o, [27.2, Y - 0.25, c + (s * w) / 2], [27.2, R - 0.2, c], 0.34, tim, 0.62);
+        beam(o, [22.1, Y - 0.25, c + (s * w) / 2], [22.1, R - 0.2, c], 0.26, tim, 0.42);
+        // seams of the metal roof
+        for (let X = -25; X < 27; X += 2.6) beam(o, [X, Y + 0.44, c + (s * w) / 2], [X, R + 0.44, c], 0.06, sl, 0.1);
+      }
+      beam(o, [21.6, 4.9, z], [27.1, Y - 0.3, z], 0.4, tim, 0.5);
+      beam(o, [21.8, Y - 0.35, z], [27.3, Y - 0.35, z], 0.34, tim, 0.5);
+      add(o, Box(53, 0.12, 0.7), m.alu, 0.7, Y + 0.44, z);
+      if (i % 4 == 1) {
+        add(o, Box(3.4, 1.7, 3), m.alu, -12, Y + 2.4, z);
+        add(o, Cyl(0.9, 0.9, 0.3, 16), m.black, -12, Y + 3.4, z);
+      }
+    }
+    add(o, Box(30, 0.3, L), tim, 6.4, y1 + 0.02, 0);
+    gtEnds(o, L, m, y0, y1);
+  },
+  // Southern Bay: white shells that open toward the aircraft
+  (o, L, m, n, dz, y0, y1) => {
+    const N = 8,
+      w = (L + 3) / N,
+      hgt = x => lerp(2.2, 7.6, smooth(-26, 28, x)),
+      Y = 13.3;
+    for (let i = 0; i < N; i++) {
+      const c = -(L + 3) / 2 + (i + 0.5) * w,
+        g = new T.BoxGeometry(56, 0.45, w - 0.5, 14, 1, 16),
+        P = g.attributes.position;
+      for (let k = 0; k < P.count; k++) {
+        const x = P.getX(k),
+          u = P.getZ(k) / (w / 2),
+          out = Math.max(0, x - 18) / 10;
+        P.setX(k, x + out * out * 5 * (1 - u * u));
+        P.setY(k, P.getY(k) + Y + 0.2 + hgt(x) * (1 - u * u));
+      }
+      g.computeVertexNormals();
+      add(o, g, m.white, 1, 0, c);
+      // the glass under the shell follows its curve
+      const a = [];
+      for (let k = 0; k <= 16; k++) {
+        const u = k / 8 - 1;
+        a.push([c + u * (w / 2 - 0.4), Y + 0.05 + hgt(21) * (1 - u * u)]);
+      }
+      gtSide(kitAt(o, 22, 0), [[a[0][0], Y - 0.1], ...a, [a[16][0], Y - 0.1]], 0.05, m.pane, 0, 0);
+      for (let k = 1; k < 8; k++) {
+        const u = k / 4 - 1,
+          h = hgt(21) * (1 - u * u);
+        add(o, Box(0.16, h, 0.1), m.frame, 22, Y + h / 2, c + u * (w / 2 - 0.4));
+      }
+      gtSide(kitAt(o, -21.6, 0), [[a[0][0], Y - 0.2], ...a.map(q => [q[0], Y + (q[1] - Y) * 0.36]), [a[16][0], Y - 0.2]], 0.3, m.wall, 0, 0);
+      // each valley rests on a leaning white mast and drains into it
+      for (const e of i ? [-1] : [-1, 1]) {
+        const z = c + (e * w) / 2;
+        beam(o, [22.6, 0, z], [27.6, Y, z], 0.55, m.white, 0.8);
+        add(o, Box(54, 0.35, 0.9), m.alu, 1, Y + 0.05, z);
+      }
+      if (i % 2) gtPlant(o, m, Y + 1.6, c - w / 2);
+    }
+    gtEnds(o, L, m, y0, y1);
+  },
+  // Santa Vela: white walls under one long roof of terracotta tiles
+  (o, L, m, n, dz, y0, y1) => {
+    const E = L / 2 + 3,
+      tl = M(0xb4553a, { roughness: 0.8 }),
+      wh = M(0xf1ede3, { roughness: 0.8 }),
+      pr = [[-26, 13.1], [-1, 19.2], [28, 12.9]];
+    const s = new T.Shape();
+    [...pr, [28, 12.5], [-1, 18.8], [-26, 12.7]].forEach((q, i) => s[i ? 'lineTo' : 'moveTo'](q[0], q[1]));
+    add(o, new T.ExtrudeGeometry(s, { depth: E * 2, bevelEnabled: false }).translate(0, 0, -E), tl);
+    for (let z = -E + 0.4; z < E; z += 1.55) for (let i = 0; i < 2; i++) beam(o, [pr[i][0], pr[i][1] + 0.05, z], [pr[i + 1][0], pr[i + 1][1] + 0.05, z], 0.34, tl, 0.16);
+    add(o, Cyl(0.35, 0.35, E * 2, 8), tl, -1, 19.3, 0, Math.PI / 2);
+    for (const q of [-1, 1]) gtSide(kitAt(o, 0, q * (L / 2 - 0.2), Math.PI / 2), [[-22, y1 - 0.3], [-22, 13.7], [1, 18.8], [22, 14.1], [22, y1 - 0.3]], 0.4, wh, 0, 0);
+    // a loggia: white posts and beams in front of the glass
+    for (let i = 0; i <= n / 2; i++) {
+      const z = -L / 2 + i * 2 * dz;
+      add(o, Box(0.5, 13, 0.5), wh, 26.6, 6.5, z);
+      beam(o, [22, 12.7, z], [27.2, 12.7, z], 0.3, tl, 0.4);
+    }
+    add(o, Box(0.6, 0.7, L + 1), wh, 26.6, 12.6, 0);
+    for (let z = -L / 2 + 12; z < L / 2; z += 34) {
+      add(o, Box(2.4, 2.4, 2.4), wh, -8, 18.6, z);
+      add(o, cone(2.1, 1.1, 4), tl, -8, 20.3, z, 0, Math.PI / 4);
+    }
+    gtEnds(o, L, m, y0, y1);
+  }
+];
+function gtTerminal(o, f, L, r, look = 0) {
   const m = gtM(),
     X = 22,
     z0 = -L / 2,
@@ -596,52 +776,7 @@ function gtTerminal(o, f, L, r) {
     }
   }
   add(o, Box(0.16, 0.3, L), m.red, X - 0.32, 0.15, 0).castShadow = false;
-  // roof: a long shallow curve with standing seams, a deep eave on ribs, plant on top
-  const rf = (y, t = 0.34) => {
-      const s = new T.Shape(),
-        E = 27.4;
-      s.moveTo(-26, 12.9 + y);
-      s.quadraticCurveTo(2, 21 + y, E, 14.6 + y);
-      s.lineTo(E, 14.6 + y - t * 0.5);
-      s.quadraticCurveTo(2, 21 + y - t * 1.6, -26, 12.9 + y - t);
-      return s;
-    },
-    top = x => {
-      const t = (x + 26) / 53.4;
-      return (1 - t) * (1 - t) * 12.9 + 2 * t * (1 - t) * 21 + t * t * 14.6;
-    };
-  add(o, crease(new T.ExtrudeGeometry(rf(0), { depth: L + 7, bevelEnabled: false, curveSegments: 18 }).translate(0, 0, -L / 2 - 3.5), 0.5), m.white);
-  for (let z = -L / 2 - 3; z <= L / 2 + 3; z += 2.4)
-    for (let k = 0; k < 8; k++) {
-      const a = -26 + k * 6.67,
-        b = a + 6.67;
-      beam(o, [a, top(a) + 0.03, z], [b, top(b) + 0.03, z], 0.05, m.off, 0.09);
-    }
-  add(o, Box(0.35, 0.42, L + 7), m.alu, 27.45, 14.45, 0);
-  for (let i = 0; i <= n / 2; i++) {
-    const z = z0 + i * 2 * dz;
-    beam(o, [X - 0.2, y1 - 0.2, z], [27.1, 14.35, z], 0.16, m.frame, 0.34);
-    rod(o, [X + 0.1, 11.4, z], [25.2, 13.95, z], 0.06, m.frame, 8);
-  }
-  add(o, Box(5.2, 0.08, L), m.white, 24.6, 14.12, 0, 0, 0, 0.07);
-  for (const s of [-1, 1]) {
-    // glazed gable
-    add(o, Box(43, 3.4, 0.3), m.wall2, 0, 14.6, (s * L) / 2 - s * 0.5);
-    add(o, Box(29, y1 - y0, 0.12), m.pane, 7.5, (y0 + y1) / 2, (s * L) / 2);
-    for (let x = -7; x < 22; x += 3) add(o, Box(0.09, y1 - y0, 0.3), m.frame, x, (y0 + y1) / 2, (s * L) / 2);
-  }
-  for (let z = z0 + 14; z < z1 - 8; z += 27) {
-    const y = top(-9);
-    add(o, Box(5, 1.9, 8), m.alu, -9, y + 0.7, z);
-    for (let i = 0; i < 2; i++) {
-      add(o, Cyl(1.05, 1.05, 0.35, 18), m.steel, -9, y + 1.75, z - 2 + i * 4);
-      add(o, Cyl(0.9, 0.9, 0.05, 18), m.black, -9, y + 1.95, z - 2 + i * 4);
-    }
-    for (let i = 0; i < 7; i++) add(o, Box(0.06, 1.2, 0.7), m.frame, -6.48, y + 0.8, z - 3 + i);
-    beam(o, [-9, y + 0.5, z + 4], [-9, y + 0.4, z + 12], 1.1, m.alu, 0.7);
-    add(o, Box(9, 0.35, 3.2), m.frame, 7, top(7) + 0.12, z + 6, 0, 0, -0.06);
-    add(o, Box(8.6, 0.38, 2.8), m.van, 7, top(7) + 0.14, z + 6, 0, 0, -0.06);
-  }
+  gtRoofs[look](o, L, m, n, dz, y0, y1);
 }
 // ---- markings of one stand. zc = centre line, S = the aircraft's figures, nose = x of its nose
 function gtMarks(o, zc, S, nose, no, wide) {
@@ -806,7 +941,7 @@ function gtStand(o, q, k, no, r, empty) {
   return { k, x: -205 + nose - S.nz, z: zc, ry: Math.PI / 2 };
 }
 // ---- one building with its four stands. fine: a group for the small things, hidden from far away
-function gtBlock(A, i, z, r, lights, park, near) {
+function gtBlock(A, i, z, r, lights, park, near, look) {
   const m = gtM(),
     o = new T.Group(),
     f = new T.Group();
@@ -815,7 +950,7 @@ function gtBlock(A, i, z, r, lights, park, near) {
     A.add(g);
   }
   f.userData.keep = 1;
-  gtTerminal(o, f, 250, r);
+  gtTerminal(o, f, 250, r, look);
   // concrete up to the wall, the road in front of the building
   drect(A, -173, z, 24, 262, 0, -59, 0, twMat);
   drect(o, 32.6, 0, 6.6, 262, 0x3b3d40, -39);
@@ -834,15 +969,32 @@ function gtBlock(A, i, z, r, lights, park, near) {
     lights.push([37.4 - 205, 21.8, z + k, '#ffd9a0', 7]);
   }
   // glass, lamps, indoor things and everything small throw no shadow of their own: that halves the work
-  for (const g of [o, f])
-    g.traverse(q => {
-      if (!q.isMesh) return;
-      const G2 = q.geometry;
-      if (!G2.boundingSphere) G2.computeBoundingSphere();
-      if (q.material === m.pane || q.material.isMeshBasicMaterial || G2.boundingSphere.radius < (g == o ? 1.3 : 0.75)) q.castShadow = false;
-    });
+  gtShade(o, 1.3);
+  gtShade(f, 0.75);
   bake(f);
   for (const g of [o, f]) g.updateMatrixWorld(true);
-  f.children.filter(q => !q.isMesh).forEach(q => f.remove(q)); // empty holders
   near.push(f);
+}
+const gtShade = (g, min) =>
+  g.traverse(q => {
+    if (!q.isMesh) return;
+    const G2 = q.geometry;
+    if (!G2.boundingSphere) G2.computeBoundingSphere();
+    if (q.material === gtM().pane || q.material.isMeshBasicMaterial || G2.boundingSphere.radius < min) q.castShadow = false;
+  });
+// ---- stands for airports with many gates (Los Angeles, Santa Vela). One stand is built for each kind of aircraft,
+// and every gate shows the same meshes again, so ninety gates need no more memory than six
+const standT = {};
+function standCopy(C, x, z, ry, k, empty, near) {
+  const L = standT[k + (empty ? 'e' : '')] || (standT[k + (empty ? 'e' : '')] = (() => {
+      const g = new T.Group();
+      gtStand(g, -1, k, 'B' + (k * 2 + 1 + (empty ? 1 : 0)), rng(k + 5), empty);
+      gtShade(g, 0.9);
+      bake(g);
+      return g.children.slice();
+    })()),
+    o = kitAt(C, x, z, ry);
+  for (const m of L) o.add(m.clone());
+  o.userData.keep = 1;
+  near.push(o);
 }

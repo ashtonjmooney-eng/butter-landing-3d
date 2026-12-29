@@ -147,7 +147,23 @@ function bake(root, chunk = 0, o = {}) {
       det ? b.i.push(base + a, base + t, base + s) : b.i.push(base + a, base + s, base + t);
     }
   }
-  drop.forEach(q => q.parent.remove(q));
+  // take the merged meshes out, and the empty groups they leave behind: thousands of them cost time in every frame
+  const gone = new Set();
+  for (const q of drop) {
+    const p = q.parent;
+    q.parent = null;
+    gone.add(q);
+    if (p) p.userData.thin = 1;
+  }
+  const thin = o => {
+    if (o !== root && o.userData.keep) return true;
+    if (o.userData.thin || !o.isMesh) {
+      delete o.userData.thin;
+      if (o.children.length) o.children = o.children.filter(c => !gone.has(c) && (thin(c) || (c.parent = null)));
+    } else for (const c of o.children) thin(c);
+    return o === root || bakeAir || o.type != 'Group' || o.children.length > 0;
+  };
+  thin(root);
   const out = [];
   for (const b of bins.values()) {
     const g = new T.BufferGeometry();
@@ -214,10 +230,14 @@ function decal(p, verts, c, order, mat) {
   p.add(o);
   return o;
 }
+let edgeOn = 1;
 const drect = (p, x, z, w, d, c, order, ry = 0, mat) => {
   const s = Math.sin(ry),
     k = Math.cos(ry),
     q = (a, b) => [x + a * k + b * s, z - a * s + b * k];
+  // concrete never ends in a clean line: worn soil and dry grass reach out from its edge in patches
+  if (edgeOn && mat === twMat)
+    for (const [i, e] of [[0, 1.3], [1, 3.6]]) decal(p, [q(-w / 2 - e, -d / 2 - e), q(-w / 2 - e, d / 2 + e), q(w / 2 + e, d / 2 + e), q(w / 2 + e, -d / 2 - e)], 0, -62 - i, edgeM[i]);
   return decal(p, [q(-w / 2, -d / 2), q(-w / 2, d / 2), q(w / 2, d / 2), q(w / 2, -d / 2)], c, order, mat);
 };
 function instanced(p, geo, mat, list, cast = true) {

@@ -79,7 +79,9 @@ function buildPlane(type, li, lo) {
       const o = add(p, q, mt.fuse);
       o.userData.keep = 1;
     });
+    // parked aircraft never break: they only need closed ends
     const cq = (p, s, d) => {
+      if (!lo) return;
       const q = sect(S, s),
         m = add(p, Cyl(q.hw * 0.985, q.hw * 0.985, 0.08, 28), dark, 0, q.yc, S.nz + s + d, Math.PI / 2);
       m.scale.z = q.hh / q.hw;
@@ -147,7 +149,7 @@ function buildPlane(type, li, lo) {
     const q = sect(S, S.nl * 0.5);
     if (S.nose) {
       // three pitot probes on their short masts
-      for (const [a, y] of s < 0 ? [[1.62, 3.42], [1.78, 2.86]] : [[1.62, 3.42]]) {
+      for (const [a, y] of s < 0 ? [S.nose.pitot.slice(0, 2), S.nose.pitot.slice(2)] : [S.nose.pitot.slice(0, 2)]) {
         const p = nosePt(S, a, skinT(S, a, y)),
           v = noseN(S, a, skinT(S, a, y)),
           e = p.clone().addScaledVector(v, 0.11);
@@ -260,7 +262,7 @@ function buildPlane(type, li, lo) {
     const tw = full[S.id == 'A330' ? 3 : 3];
     add(Tp, Ball(0.12, 8), G(m ? 0xff2020 : 0x20ff50), sd * tw[0], tw[1], tw[2] + 0.05);
     strobes.push([add(Tp, Ball(0.15, 8), new T.MeshBasicMaterial({ color: new T.Color(16, 16, 18) }), sd * (tw[0] + 0.05), tw[1], tw[2] + tw[3] * 0.9), 's']);
-    P['eng' + sfx].add(engine(S, sd, li, fans, revs));
+    P['eng' + sfx].add(engine(S, sd, li, fans, revs, lo));
     // tailplane
     const t = S.tp,
       ts = [
@@ -332,6 +334,7 @@ function buildPlane(type, li, lo) {
   const doors = gearDoors(S, P, mt, l, lo);
   const scar = lo ? null : scarMesh(S);
   if (scar) P.aft.add(scar);
+  const inside = lo ? null : wreckInside(S, P, l);
   for (const n of PARTS) bake(P[n]);
   // contact points for the crash solver, plane space
   const w3 = S.wing[3],
@@ -412,6 +415,6 @@ function buildPlane(type, li, lo) {
     com[n] = c.multiplyScalar(1 / pts[n].length);
   }
   com.mid.set(0, S.yc - 0.6, -1);
-  return { S, type, li, root, P, doors, scar, wheels, fans, revs, spoil, flaps, strobes, pts, com };
+  return { S, type, li, root, P, inside, torn: inside && mt.fuse.userData.torn, doors, scar, wheels, fans, revs, spoil, flaps, strobes, pts, com };
 }
 

@@ -7,6 +7,7 @@ function makeAirport(len, op = {}) {
     park = [],
     near = [],
     in0 = op.in || 0;
+  edgeOn = !op.sea;
   drect(A, 0, mid, 90, len + (op.sea || op.noal ? 112 : 240), 0, -60, 0, twMat).material = twMat;
   if (!op.bare) {
     const a = TH - (in0 || 50),
@@ -110,49 +111,55 @@ function makeAirport(len, op = {}) {
   const nT = op.bare ? 0 : Math.max(2, Math.floor((len - 300 - in0) / 520));
   for (let i = 0; i < nT; i++) {
     const z = TH - 330 - in0 - i * 520;
-    gtBlock(A, i, z, r, lights, park, near);
+    gtBlock(A, i, z, r, lights, park, near, op.look || 0);
   }
-  // tower
+  // tower, fire station, and what stands between the terminals
+  const cars = [];
   if (!op.bare) {
-    const o = new T.Group();
-    o.position.set(-185, 0, TH - 60 - in0);
-    A.add(o);
-    add(o, Cyl(3.2, 4.6, 30, 16), wallW, 0, 15);
-    add(o, Cyl(6.4, 4, 4, 16), wallW, 0, 31);
-    add(o, Cyl(7, 6, 4.4, 16), M(0x2b4a5c, { metalness: 0.6, roughness: 0.12 }), 0, 35.2);
-    add(o, Cyl(7.3, 7.3, 0.8, 16), wallW, 0, 37.8);
-    add(o, Cyl(0.1, 0.16, 8, 6), redM, 1.5, 42);
-    add(o, Ball(0.35, 8), G(0xff3322), 1.5, 46);
-    lights.push([-183.5, 46, TH - 60 - in0, '#ff3322', 5]);
+    const K = op.look || 0;
+    atcTower(A, -185, TH - 60 - in0, [38, 31, 44][K], K, lights);
+    drect(A, -168, TH - 100 - in0, 26, 130, 0, -59, 0, twMat);
+    fireHouse(A, -170, TH - 142 - in0, 0, r);
+    for (let i = 0; i < nT - 1; i++) {
+      const z = TH - 590 - in0 - i * 520;
+      drect(A, -174, z, 26, 262, 0, -59, 0, twMat);
+      if ((i + K) % 2) deckPark(A, -206, z, 0, 118, r, cars);
+      else {
+        cargoShed(A, -188, z, 0, 176, r, ['HARBOUR AIR CARGO', 'MAPLE FREIGHT', 'BAY CARGO'][K]);
+        park.push({ k: 2 + (i % 3), x: -122, z: z - 34, ry: Math.PI / 2 });
+        P(-110, TH - z + 34, 60, 0.35, Yl);
+      }
+    }
+    // hangars, each on its own concrete with a way to the taxiway. Fuel tanks and a freight shed stand between them
+    const nH = Math.floor((len - in0) / 750);
+    for (let i = 0; i < nH; i++) {
+      const z = TH - 500 - in0 - i * 620,
+        op_ = i % 2 == 0;
+      hangar(A, 178, z, Math.PI, (i + K) % 3, ['OCEANIC TECHNICS', 'NORTHWIND ENGINEERING', 'AERO SERVICE'][(i + K) % 3], lights, op_);
+      drect(A, 128, z, 44, 74, 0, -59, 0, twMat);
+      drect(A, 92, z, 40, 26, 0, -59, 0, twMat);
+      P(100, TH - z, 60, 0.35, Yl);
+      park.push(op_ ? { k: 0, x: 186, z, ry: -Math.PI / 2 } : { k: 0, x: 116, z, ry: -Math.PI / 2 });
+      if (i == nH - 1) continue;
+      if (i % 2) {
+        drect(A, 136, z - 310, 52, 130, 0, -59, 0, twMat);
+        cargoShed(A, 160, z - 310, Math.PI, 110, r, 'AIR CARGO');
+      } else fuelFarm(A, 190, z - 310, Math.PI);
+    }
+    A.userData.dish = radarMast(A, 178, TH - 250 - in0);
   }
-  // hangars, fire station, radar
-  for (let i = 0; i < (op.bare ? 0 : Math.floor((len - in0) / 750)); i++) {
-    const z = TH - 500 - in0 - i * 620,
-      o = new T.Group();
-    o.position.set(178, 0, z);
-    A.add(o);
-    const g = new T.CylinderGeometry(27, 27, 62, 24, 1, false, 0, Math.PI);
-    const h = add(o, g, M([0xb8c2cb, 0x9fb4c4, 0xc9c2b4][i % 3], { metalness: 0.35, roughness: 0.45 }), 0, 0, 0, 0, 0, Math.PI / 2);
-    h.scale.x = 0.72;
-    add(o, Box(0.5, 15, 44), M(0x2c3540), -31, 7.5, 0);
-    for (let k = -18; k <= 18; k += 9) add(o, Box(0.4, 15, 0.5), greyM, -31.4, 7.5, k);
-    add(o, Box(0.3, 2.4, 30), [redM, M(0x1f5f99), yelM][i % 3], -31.4, 16.4, 0);
-    if (i % 2) park.push({ k: 0, x: 116, z, ry: -Math.PI / 2 });
-  }
-  if (!op.bare) {
-    const o = new T.Group();
-    o.position.set(112, 0, TH - 300 - in0);
-    A.add(o);
-    add(o, Cyl(1.8, 2.6, 13, 8), wallW, 0, 6.5);
-    const d = new T.Group();
-    d.position.y = 14;
-    d.userData.keep = 1;
-    o.add(d);
-    const sh = new T.CylinderGeometry(7, 7, 3.4, 20, 1, true, -0.75, 1.5);
-    sh.translate(0, 0, -6);
-    add(d, sh, Object.assign(redM.clone(), { side: T.DoubleSide, userData: {} }));
-    add(d, Box(0.5, 0.5, 3), greyM, 0, 0, -0.5);
-    A.userData.dish = d;
+  // wind socks near both touchdown zones, on the side away from the slope lights
+  if (!op.ow) {
+    A.userData.sock = [windSock(A, 44, TH - 400), windSock(A, -44, E + 400)];
+    // boards: the runway in white on red at every hold line, the way in black on yellow beside the taxiway
+    const R = (op.rw || ['27', '09']).join('-');
+    if (!op.notw)
+      for (const s of [-1, 1])
+        for (let D = 45, i = 1; D <= len - 40; D += (len - 85) / Math.max(2, Math.round(len / 700)), i++) {
+          const n = (s < 0 ? 'A' : 'B') + i;
+          for (const q of [-1, 1]) taxiSign(A, s * 47.5, TH - D + q * 18.5, 0, [[n, 'b'], [R, 'r']]);
+          taxiSign(A, s * 77.5, TH - D + 19, Math.PI / 2, [[n[0], 'b'], [s < 0 ? n + '→' : '←' + n, 'y']]);
+        }
   }
   for (let D = 300; D < len; D += 300) {
     const n = Math.round((len - D) / 300);
@@ -161,7 +168,9 @@ function makeAirport(len, op = {}) {
   }
   // perimeter fence line and service road
   if (!op.bare && !in0) for (const s of [-1, 1]) drect(A, s * 236, mid, 7, len + 200, 0x4a4c50, -57);
+  edgeOn = 1;
   bake(A, 500);
+  if (cars.length) instChunks(A, carFar.geometry, carFar.material, cars, 300, false);
   halos(A, lights);
   A.userData.park = park;
   A.userData.near = near;

@@ -13,8 +13,13 @@ void main(){vec3 v=normalize(d);float y=max(v.y,0.),s=max(dot(v,dir),0.);
 vec3 c=mix(low,mix(top,vec3(.008,.028,.10)*(1.-night*.8),al),1.-pow(1.-y,3.2+al*9.));c+=tint*(pow(s,6.)*.35*(1.-y)+pow(s,60.)*.5);
 if(disc>.5)c+=vec3(1.,.86,.6)*smoothstep(.99965,.9998,s)*30.*(1.-night);
 if(night>.05){vec3 g=floor(v*260.);float st=step(.9972,h(g.xy+g.z*17.));c+=st*night*smoothstep(.02,.3,y)*(.4+.6*h(g.yz))*.8;}
-if(y>.015){vec2 p=v.xz/(v.y+.12)*1.15+t*.0025;float f=fbm(p),k=smoothstep(.53,.86,f)*smoothstep(.015,.22,y)*.85*(1.-al);float lit=fbm(p+dir.xz*.18);
-vec3 cc=mix(low*1.05+tint*.35,vec3(1.)*(1.15-night*1.1)+tint*.5,clamp(.55+(f-lit)*2.6,0.,1.));cc=mix(cc,top*.6+.02,night*.9);c=mix(c,cc,k);}
+// fair weather clouds: heaps in loose groups with a grey underside and a lit edge, and above them thin combed ice clouds
+if(y>.012&&ov<.98){vec2 p=v.xz/(v.y+.16)*1.75+t*.004,q=p+.22*vec2(n(p*2.3),n(p*2.3+11.));
+float ci=fbm(vec2(p.x*.55+p.y*.3,p.y*2.1-p.x*.5)*.5+31.),ck=smoothstep(.46,.92,ci)*smoothstep(.05,.4,y)*.42*(1.-al*.6);
+vec3 ic=mix(low*1.1+tint*.3,vec3(1.08)+tint*.35,.7);ic=mix(ic,top*.7+.005,night*.95);c=mix(c,ic,ck);
+float gp=n(p*.3+4.),th=mix(.68,.49,smoothstep(.25,.8,gp)),f=fbm(q)+.07*(n(q*17.)-.5)+.035*(n(q*39.)-.5),k=smoothstep(th,th+.10,f)*smoothstep(.012,.10,y)*(1.-al);
+if(k>.004){float lit=fbm(q+dir.xz*.13+vec2(0.,.03)),sh=clamp(.74+(f-lit)*4.2-(f-th)*1.15,0.,1.);
+vec3 cc=mix(mix(low,top,.35)*.86+tint*.25+.05,vec3(1.17-night*1.1)+tint*.45,sh);cc=mix(cc,low,(1.-smoothstep(.0,.26,y))*.62);cc=mix(cc,top*.6+.007,night*.93);c=mix(c,cc,k*.96);}}
 // weather: a closed cloud ceiling, lightning inside it, and fog that thins out upwards
 if(ov>.001){vec2 p=v.xz/(y+.16)*.85+t*vec2(.012,.007);float f=fbm(p),g=fbm(p*2.7+f*1.6+t*.01);vec3 o=oc*mix(.62,1.32,smoothstep(.22,.78,f*.62+g*.38));o=mix(oc*1.02,o,smoothstep(.0,.2,y));
 o+=vec3(.75,.85,1.15)*fl*(.25+1.5*g)*(.3+.7*pow(max(0.,dot(v,normalize(vec3(fd.x,.35,-fd.y)))),3.));c=mix(c,o,ov);}
