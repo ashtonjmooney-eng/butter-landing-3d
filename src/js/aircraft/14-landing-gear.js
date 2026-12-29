@@ -197,7 +197,8 @@ function gearDoors(S, P, mt, l, lo) {
 function stayLinks(S, sd, x, hip, k, y) {
   const g = new T.Group();
   g.userData.keep = 1;
-  const s0 = [-sd * 0.13 * k, y(1.45) - hip],
+  const f = k * (S.fat || 1),
+    s0 = [-sd * 0.13 * k, y(1.45) - hip],
     kn = [x - sd * 0.86 * k, y(2.2)],
     s1 = [x - sd * 1.25 * k, y(2.72)],
     p0 = [x + s0[0], hip + s0[1]],
@@ -206,8 +207,8 @@ function stayLinks(S, sd, x, hip, k, y) {
     mk = l => {
       const q = new T.Group();
       q.userData.keep = 1;
-      add(q, Box(0.09 * k, 0.15 * k, l), strut);
-      for (const e of [-1, 1]) add(q, Cyl(0.085 * k, 0.085 * k, 0.2 * k, 14), metal, 0, 0, (e * l) / 2, 0, 0, Math.PI / 2);
+      add(q, Box(0.09 * f, 0.15 * f, l), strut);
+      for (const e of [-1, 1]) add(q, Cyl(0.085 * f, 0.085 * f, 0.2 * f, 14), metal, 0, 0, (e * l) / 2, 0, 0, Math.PI / 2);
       bake(q);
       g.add(q);
       return q;

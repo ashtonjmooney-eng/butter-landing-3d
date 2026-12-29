@@ -44,12 +44,13 @@ const CS = {
   hip: 4.12,
   ax: 2,
   pitch: 1.68,
-  tr: 0.6,
-  tw: 0.4,
-  sp: 0.68,
+  tr: 0.74, // the owner wants the gear bigger than on the real aircraft (0.6, nose 0.395)
+  tw: 0.48,
+  sp: 0.82,
+  fat: 1.35, // legs, bogies and struts thicker by this much
   nzG: -18.19,
-  nr: 0.395,
-  nsp: 0.56,
+  nr: 0.5,
+  nsp: 0.68,
   nhip: 4.05,
   ext: 0.42,
   flapT: [],

@@ -23,6 +23,10 @@
 18. Wing strikes: a wing tip can scrape, bend and burn, or in severe cases tear off and explode.
 19. A new menu: a title with a film of the game, a hangar where the chosen aircraft drops onto its wheels and shows its livery, then cards for Landing Simulator and Free Flight.
 20. A passenger cabin in every aircraft (camera "Cabin"): the real seat rows (3-3, 2-4-2, 3-3-3) in the airline's colours, with seat screens and a moving map. Display options > Cabin seat puts you at the window, behind the wing.
+21. Concorde's landing gear made bigger than the real one, as the owner asked: wheels about 25 %, legs about 35 % thicker (`tr`, `nr`, `fat` in `concorde/20-model.js`).
+22. New gates at Harbour City, Maple Suburbs and Southern Bay (`world/28-gate.js`): a glass departure hall, passenger bridges, marked stands, ground vehicles and staff.
+
+The owner stopped the rest of the remodelling on 29 December 2026: other airport work (hangars, tower, own terminal shapes, Santa Vela and LAX gates), engines, and the A330 and 777. Do not start it again without being asked.
 
 Real airline liveries (Qantas, Lufthansa, Midwest) were requested once and not made, because those are protected designs. The game uses invented airlines.
 

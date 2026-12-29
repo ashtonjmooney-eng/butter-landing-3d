@@ -66,13 +66,13 @@ Ten more airlines, all invented for this game
 
 `el` `poly_` `grd` `sweep` `belly_`
 
-## `src/js/aircraft/13-paint-and-parts.js` (916 lines)
+## `src/js/aircraft/13-paint-and-parts.js` (919 lines)
 
 Surface detail tile used on wings, belly and nacelles: panel lines and fasteners
 
 `panelTex` `paintC` `paint` `metal` `lipM` `chrome` `strut` `tyre` `dark` `darkMetal` `hose` `rim` `glassM` `texCache` `liveryTex()` `wingTex` `wingMat` `CX` `naca` `foil()` `secAt` `boltRing` `tyreG` `rimG` `wheel()` `mainGear()` `noseGear()` `engine()` `PARTS` `PARENT` `STR`
 
-## `src/js/aircraft/14-landing-gear.js` (290 lines)
+## `src/js/aircraft/14-landing-gear.js` (291 lines)
 
 Retractable landing gear: skin panels fold open, the legs swing out and lock, and the big panels close again
 
@@ -88,7 +88,7 @@ Jet noses: one shape per type, with real window openings
 
 `smax` `smin` `NOSE` `noseSect()` `skinT` `skinLow` `skin0` `nosePanes()` `polyOut` `nosePt()` `noseN` `roundPoly()` `cutTri()` `skinV` `PANE_R` `PSEAL` `noseRows` `noseSkin()` `noseGlass()` `paneRim` `paneIn` `paneGlass`
 
-## `src/js/concorde/20-model.js` (1362 lines)
+## `src/js/concorde/20-model.js` (1363 lines)
 
 Concorde. Metres, z=0 at the main gear, nose toward -z. Figures from the production aircraft: 61.66 m long, 25.6 m span, 12.2 m tall
 
@@ -105,6 +105,12 @@ Air, engines and flight
 Sound: four jets with their own spool, the crackle of the jet blast, reheat thunder, the double boom
 
 `cSnd` `concSnd()` `boom()`
+
+## `src/js/world/28-gate.js` (848 lines)
+
+Airport gates: the terminal front, the passenger bridge, the markings on the stand and the vehicles round the aircraft
+
+`gtM` `gtSide` `gtWheel` `wheels4` `gtRail` `gtMan()` `gtCone` `gtBags` `GSE` `gse` `gtTunnel()` `gtBridge()` `gtSigns` `gtSign()` `gtTerminal()` `gtMarks()` `gtPM` `gtPaint()` `gtStand()` `gtBlock()`
 
 ## `src/js/world/29-water.js` (478 lines)
 
@@ -130,13 +136,13 @@ Airport (rebuilt when the runway length changes)
 
 `PAVE` `rwMat` `twMat` `pave()` `simMap` `airport` `papi` `PA` `textM`
 
-## `src/js/world/33-parked-jets.js` (157 lines)
+## `src/js/world/33-parked-jets.js` (162 lines)
 
 Parked airliners: the same models the player flies, merged and instanced, with a lighter copy for the far gates
 
-`HV` `parkKinds` `parkG` `parkM` `parkL` `parkKey` `parkPaint` `parkStill` `coarse()` `parkMerge()` `setParked()` `parkF` `parkS` `parkPM` `parkStep()`
+`HV` `parkKinds` `parkG` `parkM` `parkL` `parkKey` `parkPaint` `parkStill` `coarse()` `parkMerge()` `setParked()` `parkF` `parkS` `parkPM` `parkV` `parkStep()`
 
-## `src/js/world/34-make-airport.js` (233 lines)
+## `src/js/world/34-make-airport.js` (183 lines)
 
 `makeAirport()` `buildAirport()`
 

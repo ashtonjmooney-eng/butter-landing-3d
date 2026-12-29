@@ -614,6 +614,8 @@ function wheel(p, x, z, r, w, out, list, vis) {
 function mainGear(S, sd, wheels) {
   const g = new T.Group(),
     k = S.hip / 2.85,
+    f = S.fat || 1,
+    kf = k * f, // thickness
     x = S.track * sd,
     r = S.tr;
   const at = (a, b, c) => [x - sd * a, b, c]; // a = metres inboard
@@ -622,20 +624,20 @@ function mainGear(S, sd, wheels) {
   mv.userData.keep = 1;
   const y1 = r + 0.42 * k,
     hip = S.hip;
-  rod(mv, at(0, r + 0.05, 0), at(0, hip * 0.6, 0), 0.085 * k, chrome, 16);
+  rod(mv, at(0, r + 0.05, 0), at(0, hip * 0.6, 0), 0.085 * kf, chrome, 16);
   const tk = new T.Group();
   tk.position.set(x, r, 0);
   tk.userData.keep = 1;
   mv.add(tk);
   const L = (S.ax - 1) * S.pitch;
   if (S.ax > 1) {
-    add(tk, Box(0.26, 0.3, L + 0.5), strut);
-    for (const e of [-1, 1]) add(tk, Cyl(0.17, 0.17, 0.34, 12), strut, 0, 0, (e * L) / 2, 0, 0, Math.PI / 2);
-    add(tk, Cyl(0.2, 0.2, 0.42, 14), strut, 0, 0.05, 0, 0, 0, Math.PI / 2);
+    add(tk, Box(0.26 * f, 0.3 * f, L + 0.5), strut);
+    for (const e of [-1, 1]) add(tk, Cyl(0.17 * f, 0.17 * f, 0.34 * f, 12), strut, 0, 0, (e * L) / 2, 0, 0, Math.PI / 2);
+    add(tk, Cyl(0.2 * f, 0.2 * f, 0.42 * f, 14), strut, 0, 0.05, 0, 0, 0, Math.PI / 2);
   } else add(tk, Cyl(0.14, 0.14, 0.34, 14), strut, 0, 0, 0, 0, 0, Math.PI / 2);
   for (let i = 0; i < S.ax; i++) {
     const z = i * S.pitch - L / 2;
-    add(tk, Cyl(0.075 * k, 0.075 * k, S.sp, 12), strut, 0, 0, z, 0, 0, Math.PI / 2);
+    add(tk, Cyl(0.075 * kf, 0.075 * kf, S.sp, 12), strut, 0, 0, z, 0, 0, Math.PI / 2);
     for (const s of [-1, 1]) {
       add(tk, Cyl(r * 0.36, r * 0.36, 0.16, 16), darkMetal, s * (S.sp / 2 - S.tw * 0.62), 0, z, 0, 0, Math.PI / 2);
       for (let j = 0; j < 5; j++) {
@@ -646,7 +648,7 @@ function mainGear(S, sd, wheels) {
     }
   }
   bake(tk);
-  for (const o of [-0.07, -0.02, 0.03, 0.08]) rod(mv, at(o * k, r + 0.12, 0.12 * k), at(o * 0.7 * k, r + 0.62 * k, 0.13 * k), 0.014 * k, hose, 6);
+  for (const o of [-0.07, -0.02, 0.03, 0.08]) rod(mv, at(o * k, r + 0.12, 0.12 * kf), at(o * 0.7 * k, r + 0.62 * k, 0.13 * kf), 0.014 * k, hose, 6);
   const tl = []; // torque links fold as the leg compresses
   const lk = new T.Group();
   lk.position.set(x, r + 0.02, -0.1 * k);
@@ -655,31 +657,31 @@ function mainGear(S, sd, wheels) {
   add(lk, Box(0.2 * k, 0.05 * k, 0.34 * k), strut, 0, 0.12 * k, -0.17 * k, 0.55);
   bake(lk);
   bake(mv);
-  rod(g, at(0, y1, 0), at(0, hip, 0), 0.125 * k, strut, 18);
-  for (const c of [y1, y1 + (hip - y1) * 0.27, y1 + (hip - y1) * 0.52, y1 + (hip - y1) * 0.8]) add(g, Cyl(0.15 * k, 0.15 * k, 0.05 * k, 18), metal, x, c, 0);
+  rod(g, at(0, y1, 0), at(0, hip, 0), 0.125 * kf, strut, 18);
+  for (const c of [y1, y1 + (hip - y1) * 0.27, y1 + (hip - y1) * 0.52, y1 + (hip - y1) * 0.8]) add(g, Cyl(0.15 * kf, 0.15 * kf, 0.05 * kf, 18), metal, x, c, 0);
   for (let i = 0; i < 6; i++) {
     const a = (i / 6) * 6.283;
-    add(g, Cyl(0.016 * k, 0.016 * k, 0.04, 6), metal, x + Math.cos(a) * 0.155 * k, y1 + 0.04, Math.sin(a) * 0.155 * k);
+    add(g, Cyl(0.016 * k, 0.016 * k, 0.04, 6), metal, x + Math.cos(a) * 0.155 * kf, y1 + 0.04, Math.sin(a) * 0.155 * kf);
   }
   const y = q => (hip * q) / 2.85;
-  beam(g, at(0, y(1.95), -0.05), at(0, y(2.8), -0.75 * k), 0.13 * k, strut);
+  beam(g, at(0, y(1.95), -0.05), at(0, y(2.8), -0.75 * k), 0.13 * kf, strut);
   const ss = new T.Group();
   ss.userData.keep = 1;
   // folding side stay runs inboard, with a knee, lock links and spring
   const s0 = at(0.13 * k, y(1.45), 0),
     kn = at(0.86 * k, y(2.2), 0),
     s1 = at(1.25 * k, y(2.72), 0);
-  beam(ss, s0, kn, 0.09 * k, strut, 0.15 * k);
-  beam(ss, kn, s1, 0.09 * k, strut, 0.15 * k);
-  for (const p of [s0, kn, s1]) add(ss, Cyl(0.085 * k, 0.085 * k, 0.2 * k, 14), metal, ...p, Math.PI / 2);
-  rod(ss, kn, at(0.42 * k, y(2.42), 0.02), 0.024 * k, metal);
-  rod(ss, at(0.42 * k, y(2.42), 0.02), at(0.1 * k, y(2.55), 0.02), 0.024 * k, metal);
-  rod(ss, at(0.8 * k, y(2.32), 0.07 * k), at(1.18 * k, y(2.74), 0.07 * k), 0.035 * k, darkMetal, 10);
-  rod(ss, at(0.1 * k, y(2.68), 0.05), at(0.75 * k, y(2.7), 0.05), 0.075 * k, metal, 14);
-  rod(ss, at(0.75 * k, y(2.7), 0.05), at(1.15 * k, y(2.7), 0.05), 0.035 * k, chrome);
+  beam(ss, s0, kn, 0.09 * kf, strut, 0.15 * kf);
+  beam(ss, kn, s1, 0.09 * kf, strut, 0.15 * kf);
+  for (const p of [s0, kn, s1]) add(ss, Cyl(0.085 * kf, 0.085 * kf, 0.2 * kf, 14), metal, ...p, Math.PI / 2);
+  rod(ss, kn, at(0.42 * k, y(2.42), 0.02), 0.024 * kf, metal);
+  rod(ss, at(0.42 * k, y(2.42), 0.02), at(0.1 * k, y(2.55), 0.02), 0.024 * kf, metal);
+  rod(ss, at(0.8 * k, y(2.32), 0.07 * k), at(1.18 * k, y(2.74), 0.07 * k), 0.035 * kf, darkMetal, 10);
+  rod(ss, at(0.1 * k, y(2.68), 0.05), at(0.75 * k, y(2.7), 0.05), 0.075 * kf, metal, 14);
+  rod(ss, at(0.75 * k, y(2.7), 0.05), at(1.15 * k, y(2.7), 0.05), 0.035 * kf, chrome);
   bake(ss);
-  for (const o of [-0.05, 0, 0.05]) rod(g, at(o * k, y1 + 0.1, 0.14 * k), at(o * k, hip * 0.95, 0.14 * k), 0.013 * k, hose, 6);
-  for (const o of [0.1, -0.1]) rod(g, at(o * k, y1 - 0.02, -0.12 * k), at(o * 0.4 * k, y1 - 0.28 * k, -0.38 * k), 0.03 * k, strut);
+  for (const o of [-0.05, 0, 0.05]) rod(g, at(o * k, y1 + 0.1, 0.14 * kf), at(o * k, hip * 0.95, 0.14 * kf), 0.013 * k, hose, 6);
+  for (const o of [0.1, -0.1]) rod(g, at(o * k, y1 - 0.02, -0.12 * k), at(o * 0.4 * k, y1 - 0.28 * k, -0.38 * k), 0.03 * kf, strut);
   // leg fairing door, fixed outboard of the leg
   const sh = new T.Shape();
   [
@@ -701,26 +703,27 @@ function mainGear(S, sd, wheels) {
 function noseGear(S, wheels, li) {
   const g = new T.Group(),
     k = S.nhip / 2,
+    kf = k * (S.fat || 1),
     r = S.nr,
     z = S.nzG;
   const mv = new T.Group();
   mv.userData.keep = 1;
   g.add(mv);
-  rod(mv, [0, r, z], [0, S.nhip * 0.55, z + 0.05], 0.06 * k, chrome, 14);
-  add(mv, Cyl(0.05 * k, 0.05 * k, S.nsp, 12), strut, 0, r, z, 0, 0, Math.PI / 2);
+  rod(mv, [0, r, z], [0, S.nhip * 0.55, z + 0.05], 0.06 * kf, chrome, 14);
+  add(mv, Cyl(0.05 * kf, 0.05 * kf, S.nsp, 12), strut, 0, r, z, 0, 0, Math.PI / 2);
   for (const s of [-1, 1]) {
     const w = wheel(mv, (s * S.nsp) / 2, z, r, S.nsp * 0.45, s, wheels);
     w.position.y = r;
   }
   bake(mv);
-  rod(g, [0, r + 0.42 * k, z], [0, S.nhip, z + 0.1], 0.1 * k, strut, 16);
-  for (const q of [0.45, 0.65, 0.85]) add(g, Cyl(0.13 * k, 0.13 * k, 0.05, 16), metal, 0, S.nhip * q, z + 0.05);
-  rod(g, [0, S.nhip * 0.62, z], [0, S.nhip * 0.95, z - 0.62 * k], 0.05 * k, strut);
-  for (const s of [-1, 1]) rod(g, [s * 0.12 * k, S.nhip * 0.6, z], [s * 0.22 * k, S.nhip * 0.97, z - 0.5 * k], 0.03 * k, strut);
-  add(g, Cyl(0.06 * k, 0.06 * k, 0.6 * k, 12), metal, 0, S.nhip * 0.5, z, 0, 0, Math.PI / 2);
+  rod(g, [0, r + 0.42 * k, z], [0, S.nhip, z + 0.1], 0.1 * kf, strut, 16);
+  for (const q of [0.45, 0.65, 0.85]) add(g, Cyl(0.13 * kf, 0.13 * kf, 0.05, 16), metal, 0, S.nhip * q, z + 0.05);
+  rod(g, [0, S.nhip * 0.62, z], [0, S.nhip * 0.95, z - 0.62 * k], 0.05 * kf, strut);
+  for (const s of [-1, 1]) rod(g, [s * 0.12 * k, S.nhip * 0.6, z], [s * 0.22 * k, S.nhip * 0.97, z - 0.5 * k], 0.03 * kf, strut);
+  add(g, Cyl(0.06 * kf, 0.06 * kf, 0.6 * k, 12), metal, 0, S.nhip * 0.5, z, 0, 0, Math.PI / 2);
   for (const s of [-1, 1]) {
-    beam(g, [0, S.nhip * 0.45, z + 0.1 * k], [0, S.nhip * 0.34, z + 0.3 * k], 0.05 * k, strut, 0.12 * k);
-    beam(g, [0, S.nhip * 0.34, z + 0.3 * k], [0, r + 0.05, z + 0.08 * k], 0.05 * k, strut, 0.12 * k);
+    beam(g, [0, S.nhip * 0.45, z + 0.1 * k], [0, S.nhip * 0.34, z + 0.3 * k], 0.05 * kf, strut, 0.12 * kf);
+    beam(g, [0, S.nhip * 0.34, z + 0.3 * k], [0, r + 0.05, z + 0.08 * k], 0.05 * kf, strut, 0.12 * kf);
   }
   for (const [a, b, c] of [
     [-0.13, 0.66, 0.085],

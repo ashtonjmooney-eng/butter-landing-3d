@@ -5,6 +5,7 @@ function makeAirport(len, op = {}) {
     lights = [],
     r = rng(9),
     park = [],
+    near = [],
     in0 = op.in || 0;
   drect(A, 0, mid, 90, len + (op.sea || op.noal ? 112 : 240), 0, -60, 0, twMat).material = twMat;
   if (!op.bare) {
@@ -109,59 +110,7 @@ function makeAirport(len, op = {}) {
   const nT = op.bare ? 0 : Math.max(2, Math.floor((len - 300 - in0) / 520));
   for (let i = 0; i < nT; i++) {
     const z = TH - 330 - in0 - i * 520;
-    const o = new T.Group();
-    o.position.set(-205, 0, z);
-    A.add(o);
-    // curved-roof terminal with glass front
-    add(o, Box(44, 3, 250), wallW, 0, 1.5, 0);
-    add(o, Box(42, 9, 246), M(0x86aebf, { metalness: 0.55, roughness: 0.14 }), 0, 7, 0);
-    for (let k = -120; k <= 120; k += 10) add(o, Box(0.5, 10, 0.6), wallW, 21.3, 7, k);
-    const sh = new T.Shape();
-    sh.moveTo(-26, 0);
-    sh.quadraticCurveTo(0, 9, 27, 2.6);
-    sh.lineTo(27, 1.8);
-    sh.quadraticCurveTo(0, 7.4, -26, -0.8);
-    add(o, new T.ExtrudeGeometry(sh, { depth: 258, bevelEnabled: false }), M(0xf2f4f6, { metalness: 0.2, roughness: 0.4 }), 0, 11.4, -129);
-    for (let k = -110; k <= 110; k += 22) add(o, Box(8, 1.2, 6), roofL, -6, 16.6, k);
-    for (const q of [-84, -28, 28, 84]) {
-      add(o, Box(24, 3, 3.4), wallW, 33, 5.2, q);
-      add(o, Box(24.2, 1.1, 3.5), glassM, 33, 5.5, q);
-      add(o, Cyl(2.6, 2.6, 5, 14), wallW, 45, 4.6, q);
-      add(o, Cyl(0.5, 0.5, 4, 8), greyM, 45, 2, q);
-      if (r() < 0.88) {
-        const wide = Math.abs(q) > 60,
-          k = wide ? 2 + ((r() * 3) | 0) : (r() * 2) | 0,
-          S = SPEC[parkKinds[k][0]],
-          jx = 50.5 - S.nz,
-          jz = q - 7,
-          dr = S.doors[wide ? 1 : 0],
-          hy = S.winY - 0.35,
-          dx = jx + S.nz + dr[0],
-          dz = jz + S.hw + 1.3;
-        park.push({ k, x: -205 + jx, z: z + jz, ry: Math.PI / 2 });
-        beam(o, [45, hy, q], [dx, hy, dz + 1.2], 3, wallW, 2.7);
-        beam(o, [45, hy + 0.35, q], [dx, hy + 0.35, dz + 1.2], 3.06, glassM, 0.9);
-        add(o, Box(3.4, 3, 2.6), greyM, dx, hy, dz + 0.4);
-        add(o, Box(3.5, 0.25, 3), wallW, dx, hy + 1.6, dz + 0.3);
-        const mx = (45 + dx) / 2,
-          mz = (q + dz + 1.2) / 2;
-        add(o, Cyl(0.22, 0.22, hy - 1, 8), greyM, mx, hy / 2 - 0.2, mz);
-        add(o, Box(2.6, 0.5, 0.7), yelM, mx, 0.7, mz);
-        for (const e of [-1, 1]) add(o, Cyl(0.5, 0.5, 0.35, 14), dark, mx + e * 1.1, 0.5, mz, 0, 0, Math.PI / 2);
-        for (const e of [-1, 1]) for (const f of [-1, 1]) add(o, Box(0.6, 0.25, 0.2), yelM, jx + f * (S.tr + 0.18), 0.13, jz + e * S.track);
-      }
-      for (let k = 0; k < 3; k++) {
-        const cx = 40 + r() * 16,
-          cz = q + 14 + r() * 10;
-        add(o, Box(2, 1.5, 4), [yelM, wallW, redM][k], cx, 1, cz, 0, r() * 3);
-        add(o, Box(1.7, 0.7, 1.3), glassM, cx, 2, cz);
-      }
-    }
-    for (let k = -100; k <= 100; k += 50) {
-      add(o, Cyl(0.18, 0.3, 22, 6), greyM, 30, 11, k);
-      add(o, Box(0.8, 0.5, 4), G(0xffe2b0), 30.5, 22, k);
-      lights.push([30.5 - 205, 21.6, z + k, '#ffd9a0', 7]);
-    }
+    gtBlock(A, i, z, r, lights, park, near);
   }
   // tower
   if (!op.bare) {
@@ -215,6 +164,7 @@ function makeAirport(len, op = {}) {
   bake(A, 500);
   halos(A, lights);
   A.userData.park = park;
+  A.userData.near = near;
   return A;
 }
 function buildAirport(len) {

@@ -130,11 +130,16 @@ function setParked(list, raw) {
 }
 const parkF = new T.Frustum(),
   parkS = new T.Sphere(new V3(), 46),
-  parkPM = new T.Matrix4();
+  parkPM = new T.Matrix4(),
+  parkV = new V3();
 function parkStep() {
   const d = world.position.z,
-    near = qual == 'low' ? 190 : qual == 'high' ? 420 : 300;
+    near = qual == 'low' ? 150 : qual == 'high' ? 380 : 190;
   parkF.setFromProjectionMatrix(parkPM.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse));
+  // people, vehicles and bridges show only near the camera
+  const far = qual == 'low' ? 400 : qual == 'high' ? 1200 : 620;
+  for (const A of freeOn ? Object.values(siteA) : [airport])
+    for (const f of (A && A.userData.near) || []) f.visible = parkV.setFromMatrixPosition(f.matrixWorld).distanceTo(cam.position) * (cam.fov / 60) < far;
   let key = '';
   for (const q of parkL) {
     parkS.center.set(q.x + world.position.x, 8 + (q.y || 0), q.z + d);

@@ -43,6 +43,14 @@ await open(async T => {
     return out;
   });
   check(fx[0][0] && !fx[1][0] && fx[0][1] == fx[1][1], `wing flex on: ${fx[0][0] ? 'moves' : 'stiff'}, off: ${fx[1][0] ? 'moves' : 'stiff'}, landing ${fx[0][1]} and ${fx[1][1]} fpm`);
+  const gt = await T.ev(() => {
+    const n = airport.userData.near, p = cam.position.clone(), out = [n.length, airport.userData.park.length];
+    n[0].getWorldPosition(cam.position); cam.position.y = 20; parkStep(); out.push(n[0].visible);
+    cam.position.x += 3000; parkStep(); out.push(n[0].visible);
+    cam.position.copy(p); parkStep();
+    return out;
+  });
+  check(gt[0] > 2 && gt[1] > 8 && gt[2] && !gt[3], `gates: ${gt[0]} buildings, ${gt[1]} parked aircraft, vehicles show near and hide far away`);
   const m = await T.ev(() => { landConc(); startReplay(); tick(0.03, performance.now()); const a = mode; stopReplay(); return a; });
   check(m == 'replay', 'replay opens');
 });

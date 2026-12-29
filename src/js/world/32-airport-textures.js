@@ -33,7 +33,7 @@ q*=1.-smoothstep(.028,.0,abs(B.g-.5))*smoothstep(.5,.75,A.g)*nf*.5;q=mix(q,vec3(
 vec3 q=mix(vec3(.300,.292,.272),vec3(.355,.350,.335),h1)*mix(.80,1.14,A.r)*mix(.84,1.10,B.r)*gn;q*=h2>.95?.74:1.;
 q*=1.-.62*max(jl(p.x,7.5,.035),jl(p.y,7.5,.035));q*=1.-.2*max(jl(p.x+3.75,7.5,.012),jl(p.y+3.75,7.5,.012))*nf;
 float oil=smoothstep(.72,.95,texture2D(nzT,p/17.).r*.6+texture2D(nzT,p/61.+.4).g*.5);q*=1.-.5*oil;
-q*=1.-smoothstep(.022,.0,abs(B.g-.5))*smoothstep(.55,.8,A.g)*nf*.45;diffuseColor.rgb*=q;`
+q*=1.-smoothstep(.007,.0,abs(B.g-.5))*smoothstep(.55,.8,A.g)*nf*.28;diffuseColor.rgb*=q;`
       )
   );
 }
