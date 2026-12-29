@@ -615,7 +615,7 @@ function buildShed() {
   eS.traverse(o => o.geometry && (o.geometry.dispose(), o.material.dispose()));
   G.visible = false;
   world.add(G);
-  return { G, pL, pR, lv, yard, door: 0, O: null, env, P: null, hid: [], hatch: 0, want: 0, ph: 'rest', pt: 0, az: -0.62, el: 0.13, dist: 1, spin: 1, drag: null, shake: 0, puffAt: 0 };
+  return { G, pL, pR, lv, yard, door: 0, O: null, env, P: null, hid: [], hatch: 0, want: 0, ph: 'rest', pt: 0, az: -0.62, el: 0.13, dist: 1, spin: 1, drag: null, shake: 0, puffAt: 0, bob: 0, bph: 0, bc: 0, look: 0 };
 }
 const shedS0 = () => ({
   x: 0, h: 0, d: 0, p: 0, yaw: 0, roll: 0, v: 0, vs: 0, tl: 0, ext: 0, next: 0, rev: 0, sp: 0, spin: 0, down: 1, crashed: 0, gr: 1, fl: 0, fx: 0.012, ab: 0,
@@ -724,8 +724,8 @@ function shedMove(dt) {
     q.spin += (O.v * dt) / O.P.S.tr;
     q.p += (0.012 * clamp(a / 9) - q.p) * Math.min(1, dt * 2.2);
     q.ext += (-0.1 * Math.sin(O.t * 2.4) * Math.exp(-O.t * 0.5) - q.ext) * Math.min(1, dt * 4);
-    q.next = clamp(Math.sin(q.p) / ((O.P.S.ext * 0.6) / -O.P.S.nzG), -0.5, 1);
-    q.h = -lowOf(O.P, q, 'm');
+    q.tl -= q.tl * Math.min(1, dt * 4);
+    legSit(O.P, q);
     if (O.z > 230) shedBye();
   }
   if (!S) return;
@@ -762,6 +762,7 @@ function shedMove(dt) {
   const n = Math.max(1, Math.ceil(dt * 240)),
     h = dt / n,
     pc = (S.ext * 0.6) / -S.nzG;
+  bobOff(s);
   for (let i = 0; i < n; i++) {
     s.ev += (-s.ext * 58 - s.ev * 3.1) * h;
     s.ext += s.ev * h;
@@ -781,6 +782,8 @@ function shedMove(dt) {
     s.sq += s.sqv * h;
     if (s.tl) s.tl -= Math.sign(s.tl) * Math.min(Math.abs(s.tl), h * 1.5);
   }
+  bobAdd(D, dt);
+  if (s.bk) return legSit(D.P, s);
   s.next = clamp(Math.sin(s.p) / pc, -0.5, 1);
   s.h = -Math.min(lowOf(D.P, s, 'm'), s.p < 0.03 ? lowOf(D.P, s, 'n') : 1e9) - Math.max(0, s.sq) * S.tr * 0.55;
 }
@@ -867,14 +870,22 @@ function shedStep(dt) {
     tall = w < h,
     pn = $('hang').getBoundingClientRect(),
     ox = tall || !pn.width ? 0 : pn.width + 14,
-    oy = tall && pn.height ? pn.height + 8 : 0,
+    oy = pn.height && (tall || (D.bob && h <= 560)) ? h - $('bob').getBoundingClientRect().top + 8 : 0, // on phones the panel lies under the aircraft
     vw = w - ox,
     vh = h - oy;
-  if (!D.drag && D.spin) D.az += dt * 0.045 * D.spin;
+  // Headbob: come close to the nose gear, seen from the side, and stay there. The player can still look around
+  const bob = D.bob && D.ph == 'rest' && D.P;
+  D.bc = lerp(D.bc, bob ? 1 : 0, 1 - Math.exp(-dt * 2.4));
+  if (D.drag) D.look = 0;
+  if (!D.drag && D.spin && !D.bob) D.az += dt * 0.045 * D.spin;
   if (D.O && D.ph == 'out' && !D.drag) {
     // step aside for the wings, and look after the aircraft that leaves
     const q = Math.sin(D.az) < 0 ? -2.3 : 2.3;
     D.av = lerp(D.av || 0, clamp(wrapA(q - D.az) * 1.5, -0.85, 0.85), 1 - Math.exp(-dt * 2.6));
+  } else if (bob && D.look) {
+    const q = Math.sin(D.az) < 0 ? -1.15 : 1.15;
+    D.av = lerp(D.av || 0, clamp(wrapA(q - D.az) * 1.5, -0.85, 0.85), 1 - Math.exp(-dt * 2.6));
+    D.el = lerp(D.el, 0.05, 1 - Math.exp(-dt * 1.6));
   } else D.av = lerp(D.av || 0, 0, 1 - Math.exp(-dt * 2.6));
   if (!D.drag) D.az += D.av * dt;
   cam.fov = 38;
@@ -882,13 +893,16 @@ function shedStep(dt) {
   const half = Math.tan((cam.fov * Math.PI) / 360),
     span = Z.wing[Z.wing.length - 1][0] * 2,
     need = Math.max((Math.abs(Math.cos(D.az)) * span + Math.abs(Math.sin(D.az)) * Z.L) * 0.5 / (half * (vw / h)), (Z.L * 0.2) / (half * (vh / h))),
-    R1w = clamp(need * 1.08 * D.dist, Z.L * 0.42, 92),
+    nh = Z.yc + Z.hh, // height of the top of the fuselage
+    nf = Z.nzG - Z.nz, // from the nose gear to the tip of the nose
+    R1w = lerp(clamp(need * 1.08 * D.dist, Z.L * 0.42, 92), clamp(Math.max((nh * 0.78) / (half * (vh / h)), Math.max(nh * 0.95, nf * 0.6 + 2.2) / (half * (vw / h))) * D.dist, 7, 60), D.bc),
     kf = D.fr ? 1 - Math.exp(-dt * 2.6) : 1, // a bigger or smaller aircraft: the camera glides, it never jumps
     R = (D.fr = lerp(D.fr || R1w, R1w, D.drag ? 1 : kf)),
     a = D.az,
     e = D.el,
     tw = D.ph == 'out' && D.O ? new V3(0, D.O.P.S.yc, D.O.P.S.nz + D.O.P.S.L * 0.49 - Math.min(26, D.O.z * 0.5)) : new V3(0, Z.yc * 0.95 + clamp(s.h, 0, 30) * 0.5, Z.nz + Z.L * 0.49),
-    t = (D.tg = (D.tg || tw.clone()).lerp(tw, D.fr && dt ? 1 - Math.exp(-dt * 3.4) : 1)).clone(),
+    tb = tw.lerp(new V3(0, nh * 0.47, Z.nzG - nf * 0.4), D.ph == 'out' ? 0 : D.bc),
+    t = (D.tg = (D.tg || tb.clone()).lerp(tb, D.fr && dt ? 1 - Math.exp(-dt * 3.4) : 1)).clone(),
     c = cam.position.set(Math.sin(a) * Math.cos(e) * R, Math.sin(e) * R + 1, -Math.cos(a) * Math.cos(e) * R).add(t);
   D.dy = lerp(D.dy || 0, D.ph == 'out' ? 0 : clamp(s.h, 0, 30) * 0.42, 1 - Math.exp(-dt * 4));
   c.y = Math.max(1.3, c.y - D.dy);

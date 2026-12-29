@@ -56,7 +56,9 @@ const cfg = {
   wlv: 0,
   wsp: 0,
   wdr: 90,
-  wgu: 0
+  wgu: 0,
+  bobT: 90,
+  bobI: 60
 };
 let rec = [],
   events = [],

@@ -1,0 +1,26 @@
+/* ---- Hide UI: only the picture, and a small button at the top that fades away */
+.bare :is(#top, #hud, #bot, #cfg2, #mapH, #mk, #res, #toast, #tip, #rbar, #pop, #hang, #bob) {
+  display: none !important;
+}
+#bareX {
+  position: absolute;
+  z-index: 7;
+  top: calc(12px + var(--sat));
+  left: 50%;
+  display: none;
+  align-items: center;
+  gap: 9px;
+  min-height: 44px;
+  padding: 0 18px;
+  border-radius: 99px;
+  font-weight: 650;
+  opacity: 0;
+  transform: translateX(-50%);
+  transition: opacity 0.4s;
+}
+.bare #bareX {
+  display: flex;
+}
+#bareX:is(.on, :focus-visible) {
+  opacity: 1;
+}

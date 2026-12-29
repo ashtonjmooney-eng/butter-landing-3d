@@ -4,9 +4,18 @@
 import { open } from './lib/harness.mjs';
 const deck = t => ({ mode: 'sim', type: t, map: 'city', js: "cfg.seat='c';setView('Cockpit');reset();for(let i=0;i<240;i++)step(1/60)" });
 const chase = map => ({ mode: 'sim', type: 2, map, js: "setView('Chase');reset();for(let i=0;i<300;i++)step(1/60)" });
+// the hangar with Headbob on, held at one moment of the beat: 0.23 is lowest, 0.73 highest
+const bob = f => `stageSet('hangar');const go=(n,d)=>{for(let i=0;i<n;i++)tick(d,performance.now())};go(180,1/30);$('bobOn').click();$('bobIr').value=100;$('bobIr').dispatchEvent(new Event('input',{bubbles:true}));go(150,1/30);shed.bph=${f};cfg.bobT=0;go(1,1/60)`;
 const SCENES = {
   'menu': { js: 'demo.st=3' },
   'menu-hangar': { js: "stageSet('hangar');for(let i=0;i<420;i++)tick(1/60,performance.now())" },
+  'headbob-down': { js: bob(0.23) },
+  'headbob-up': { js: bob(0.73) },
+  'headbob-concorde': { js: "cfg.type='3';applyCfg('type');" + bob(0.23) },
+  'headbob-phone': { js: bob(0.23), w: 390, h: 844 },
+  'headbob-phone-wide': { js: bob(0.23), w: 844, h: 390 },
+  'bare-hangar': { js: bob(0.23) + ';bareSet(1);go(60,1/30)' },
+  'bare-flight': { mode: 'sim', type: 2, map: 'city', js: "setView('Chase');reset();for(let i=0;i<300;i++)step(1/60);bareSet(1)" },
   'menu-modes': { js: "stageSet('modes');demo.st=3" },
   'menu-sim': { js: "setMode('sim');stageSet('setup');demo.st=3" },
   'menu-free': { js: "setMode('free');stageSet('setup');demo.st=3" },
@@ -31,5 +40,5 @@ for (const [name, s] of Object.entries(SCENES)) {
   await open(async T => {
     if (s.mode) await T.start(s.mode, s.type, s.map);
     await T.shot(name, s.js);
-  }, { w: 1440, h: 810 });
+  }, { w: s.w || 1440, h: s.h || 810 });
 }

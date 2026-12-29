@@ -66,7 +66,7 @@ Ten more airlines, all invented for this game
 
 `el` `poly_` `grd` `sweep` `belly_`
 
-## `src/js/aircraft/13-paint-and-parts.js` (852 lines)
+## `src/js/aircraft/13-paint-and-parts.js` (883 lines)
 
 Surface detail tile used on wings, belly and nacelles: panel lines and fasteners
 
@@ -254,7 +254,7 @@ Free flight: one world, any airport to any airport
 
 `freeOn` `trip` `siteG` `siteA` `_K` `_Kq` `_fv` `_fq` `frK` `frA` `wrapA` `gPos` `gYaw` `hdgOf` `applyFrame()` `freeWorld()` `enterFree()` `leaveFree()` `sceneT` `farSea` `deckCl` `highSky()` `siteLod()` `gndL` `isSea` `gndAt` `rough` `setFr()` `pickFr()` `SPD` `vFree` `VR` `TMX` `chaseYaw` `flyAn` `initFree()` `setThrust()` `takeoffStep()` `airFree()` `hitGround()` `freeCam()` `crashYaw` `felled` `knT` `_z0` `_km` `fellAt()` `clearFelled()` `knock()` `needMap()` `showMap()`
 
-## `src/js/sim/51-state.js` (364 lines)
+## `src/js/sim/51-state.js` (366 lines)
 
 Flight, rollout, crash and replay. State is plain numbers so it can be recorded
 
@@ -284,7 +284,7 @@ Replay
 
 `FRI` `YWI` `sample()` `startReplay()` `stopReplay()`
 
-## `src/js/sim/56-pose.js` (52 lines)
+## `src/js/sim/56-pose.js` (54 lines)
 
 Posing planes from a state
 
@@ -356,25 +356,37 @@ Sound
 
 `gwG` `hsG` `scG` `sdG` `au` `vol` `eng` `lp` `whine` `wg` `bus` `noiseB` `rg` `rf` `bg_` `duck` `lastSay` `VC` `CLIPS` `VOICES` `audio()` `shot()` `beep` `say()` `onEvent()` `sound()`
 
+## `src/js/ui/76-hide-ui.js` (37 lines)
+
+Hide UI: only the picture stays, in the hangar, in flight and in a replay. Pause, settings, the wheel and the landing result still open
+
+`bare` `bareT` `bareCan` `bareSet()` `bareHint()`
+
+## `src/js/ui/77-headbob.js` (66 lines)
+
+Headbob: in the hangar the nose sinks into its gear on every beat and bounces out again. Tempo in beats per minute, intensity in per cent
+
+`nodAt` `bobDeep` `bobOff()` `bobAdd()` `legSit()` `bobUI()`
+
 ## `src/js/ui/78-versions.js` (101 lines)
 
 Older versions of the game: packed in the page itself, so they work without internet
 
 `VER` `VERS` `oldV` `verZ` `verKey` `verHtml()` `verAdd` `verBtn` `verList()` `verOpen()` `verShut` `verBusy` `verGo()`
 
-## `src/js/ui/79-menu-flow.js` (182 lines)
+## `src/js/ui/79-menu-flow.js` (184 lines)
 
 The way through the menu: home, hangar, modes, setup. body[data-st] says which screen shows
 
 `stBusy` `STAGES` `planeName` `stageSet()` `stageGo()` `menuSound` `hangUI()` `hangSave()`
 
-## `src/js/ui/80-interface.js` (550 lines)
+## `src/js/ui/80-interface.js` (551 lines)
 
 Interface
 
 `SK` `save` `names` `toastT` `toast()` `card()` `results()` `ui()` `SEL` `livFill()` `applyCfg()` `freePlane()` `dryAir` `loadPlane()` `pick` `busy` `fly()` `toTitle()` `setPause` `over` `move` `lookable` `lookOn` `tch` `lookBy` `hovT` `hovE` `hover()` `hold` `nextView()`
 
-## `src/js/ui/81-key-bindings.js` (82 lines)
+## `src/js/ui/81-key-bindings.js` (83 lines)
 
 Key bindings
 
@@ -422,7 +434,7 @@ The Tab wheel: weather, crosswind, time of day, camera. The flight stands still 
 
 `wheelOn` `whPg` `whAt` `whOf` `WI` `whGust` `whKt` `TOD` `whTod` `WHP` `WHT` `RO` `RI` `whL` `whArc` `whDraw()` `whMark()` `whPanel()` `whOpen()` `whPick()` `whBack` `wheelShow()` `whEase()` `wheelKey()` `whSlice` `whOwn` `whDir` `windChip()`
 
-## `src/js/ui/89-hangar.js` (924 lines)
+## `src/js/ui/89-hangar.js` (938 lines)
 
 The hangar in the menu: a big shed with a roof hatch. The chosen aircraft drops in on its real springs
 

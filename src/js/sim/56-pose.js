@@ -28,7 +28,9 @@ function posePlane(P, s, cruise) {
   }
   P.P.gearN.visible = !P.hideNose;
   setGear(P, cruise ? 0 : s.gr === undefined ? 1 : s.gr);
-  P.P.gearN.children[0].userData.mv.position.y = -s.next * S.ext * 0.6;
+  const nu = P.P.gearN.children[0].userData;
+  nu.mv.position.y = -s.next * S.ext * 0.6;
+  nu.fold(nu.mv.position.y);
   P.P.fwd.visible = !P.hideNose;
   P.wheels.forEach(w => (w.rotation.x = -s.spin));
   P.fans.forEach((f, i) => (f.rotation.z = (s.t || 0) * (s.crashed ? 0 : -23) + i));

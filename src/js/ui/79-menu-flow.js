@@ -4,6 +4,7 @@ const STAGES = ['home', 'hangar', 'modes', 'setup'];
 const planeName = () => (SEL.type.find(q => q[0] == cfg.type) || SEL.type[0])[1];
 function stageSet(st) {
   document.body.dataset.st = st;
+  if (bare) bareSet(0);
   if (!demo) return;
   if (st == 'hangar') {
     shedShow();
@@ -49,6 +50,7 @@ const menuSound = () => {
 };
 // ---- the hangar panel
 function hangUI() {
+  bobUI();
   document.querySelectorAll('.hgC').forEach(b => {
     const on = b.dataset.t == cfg.type;
     b.classList.toggle('on', on);
@@ -137,7 +139,7 @@ document.querySelectorAll('.md').forEach(
   let gap = 0;
   const t = $('title');
   t.addEventListener('pointerdown', e => {
-    if (!shedOn || e.target.closest('#hang')) return;
+    if (!shedOn || e.target.closest('#hang, #bob')) return;
     pt.set(e.pointerId, [e.clientX, e.clientY]);
     shed.drag = 1;
     gap = 0;
@@ -164,7 +166,7 @@ document.querySelectorAll('.md').forEach(
   t.addEventListener(
     'wheel',
     e => {
-      if (!shedOn || e.target.closest('#hang')) return;
+      if (!shedOn || e.target.closest('#hang, #bob')) return;
       e.preventDefault();
       shed.dist = clamp(shed.dist * Math.exp(e.deltaY * 0.0012), 0.5, 1.5);
     },

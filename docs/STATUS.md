@@ -34,6 +34,8 @@
 29. Maps: new clouds, farmland, concrete edges with worn soil, terraces with vines on Santa Vela, garden trees in Maple Suburbs, detailed industrial sheds at Harbour City.
 30. New noses with real windows for the A330 and 777, new engines for the three jets (`aircraft/18-engines.js`), new wheels, legs and brakes for all four aircraft.
 31. A cockpit voice "Airbus GPWS" in Settings > Sound, with callouts from FlightGear's A320 (GPL 2, see `src/assets/voices/airbus/SOURCE.md`) and four extra height calls.
+32. Headbob: a switch in the hangar. The nose sinks into its gear on every beat and bounces out again, with sliders for tempo and intensity (`ui/77-headbob.js`). The torque links of every nose gear now fold as the leg moves, in flight too.
+33. Hide UI: the key U, the eye button in the hangar or View options > Hide HUD leave only the picture, in the hangar, in flight and in a replay. U, Esc or the button at the top bring it back (`ui/76-hide-ui.js`).
 
 Real airline liveries (Qantas, Lufthansa, Midwest) were requested once and not made, because those are protected designs. The game uses invented airlines.
 

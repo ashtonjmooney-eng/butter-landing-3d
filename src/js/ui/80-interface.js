@@ -155,6 +155,7 @@ function applyCfg(k) {
     if (mode == 'fly') reset();
   }
   if (k == 'app') appHint();
+  if (k == 'bobT' || k == 'bobI') bobUI();
   if (k == 'time' && mode != 'title') setTime(cfg.time);
   if (k == 'qual') {
     setQuality(cfg.qual);

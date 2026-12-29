@@ -14,6 +14,7 @@
     "test:crash": "node build.mjs && node tests/crash.mjs",
     "test:touchdown": "node build.mjs && node tests/touchdown.mjs",
     "test:wings": "node build.mjs && node tests/wings.mjs",
+    "test:headbob": "node build.mjs && node tests/headbob.mjs",
     "test:menu": "node build.mjs && node tests/menu.mjs",
     "test:voice": "node build.mjs && node tests/voice.mjs",
     "app": "node tools/mac-app.mjs",

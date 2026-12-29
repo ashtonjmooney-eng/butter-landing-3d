@@ -789,8 +789,39 @@ function noseGear(S, wheels, li) {
   rod(g, N(-0.24 * k, 0.965, -0.5 * k), N(0.24 * k, 0.965, -0.5 * k), 0.035 * kf, metal, 12);
   rod(g, N(0, 0.62), N(0, 0.95, -0.62 * k), 0.046 * kf, strut, 12);
   rod(g, N(-0.24 * k, 0.61), N(0.24 * k, 0.61), 0.045 * kf, metal, 14);
-  scissor(g, [0, S.nhip * 0.47, lean(S.nhip * 0.47) + 0.1 * kf], [0, S.nhip * 0.34, z + 0.31 * k], 0.085 * kf, 0.03 * kf, 0.024 * kf, strut);
-  scissor(g, [0, r + 0.07, z + 0.07 * k], [0, S.nhip * 0.33, z + 0.31 * k], 0.085 * kf, 0.03 * kf, 0.024 * kf, strut);
+  // torque links: the upper one hangs on the cylinder, the lower one on the axle, and they fold as the leg sinks
+  const lU = [S.nhip * 0.47, lean(S.nhip * 0.47) + 0.1 * kf],
+    lL = [r + 0.07, z + 0.07 * k],
+    link = (p, o, y) => {
+      const q = new T.Group(),
+        a = y - o[0],
+        b = z + 0.31 * k - o[1];
+      q.position.set(0, o[0], o[1]);
+      q.userData.keep = 1;
+      scissor(q, [0, 0, 0], [0, a, b], 0.085 * kf, 0.03 * kf, 0.024 * kf, strut);
+      bake(q);
+      p.add(q);
+      return [q, Math.hypot(a, b)];
+    },
+    [qU, l1] = link(g, lU, S.nhip * 0.34),
+    [qL, l2] = link(mv, lL, S.nhip * 0.33),
+    knee = c => {
+      const y = lU[0] - lL[0] - c,
+        x = lU[1] - lL[1],
+        d0 = Math.hypot(y, x) || 0.01,
+        d = clamp(d0, Math.abs(l1 - l2) + 0.01, l1 + l2 - 0.002),
+        m = (l2 * l2 - l1 * l1 + d * d) / (2 * d),
+        h = Math.sqrt(Math.max(0, l2 * l2 - m * m)),
+        ky = (y * m - x * h) / d0,
+        kz = (x * m + y * h) / d0;
+      return [Math.atan2(kz - x, ky - y), Math.atan2(kz, ky)];
+    },
+    k0 = knee(0),
+    fold = c => {
+      const a = knee(c);
+      qU.rotation.x = a[0] - k0[0];
+      qL.rotation.x = a[1] - k0[1];
+    };
   // taxi and take-off lights: bowl, bright ring, lens
   for (const [a, b, c] of [
     [-0.15, 0.7, 0.085],
@@ -814,7 +845,7 @@ function noseGear(S, wheels, li) {
   });
   add(g, Box(0.57 * k, 0.34 * k, 0.03), new T.MeshStandardMaterial({ map: lab, roughness: 0.4 }), 0, S.nhip * 0.86, z + 0.2 * k);
   bake(g);
-  g.userData = { mv, keep: 1 };
+  g.userData = { mv, keep: 1, fold };
   return g;
 }
 const PARTS = ['mid', 'fwd', 'aft', 'wingL', 'wingR', 'tipL', 'tipR', 'engL', 'engR', 'fin', 'tailL', 'tailR', 'gearL', 'gearR', 'gearN'];
