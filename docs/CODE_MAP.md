@@ -66,7 +66,7 @@ Ten more airlines, all invented for this game
 
 `el` `poly_` `grd` `sweep` `belly_`
 
-## `src/js/aircraft/13-paint-and-parts.js` (884 lines)
+## `src/js/aircraft/13-paint-and-parts.js` (916 lines)
 
 Surface detail tile used on wings, belly and nacelles: panel lines and fasteners
 
@@ -82,11 +82,11 @@ Retractable landing gear: skin panels fold open, the legs swing out and lock, an
 
 `buildPlane()`
 
-## `src/js/aircraft/16-nose.js` (371 lines)
+## `src/js/aircraft/16-nose.js` (442 lines)
 
 Jet noses: one shape per type, with real window openings
 
-`smax` `smin` `NOSE` `noseSect()` `skinT` `skinLow` `skin0` `nosePanes()` `polyOut` `nosePt()` `noseN` `roundPoly()` `cutTri()` `PANE_R` `noseRows` `noseSkin()` `noseGlass()` `paneRim`
+`smax` `smin` `NOSE` `noseSect()` `skinT` `skinLow` `skin0` `nosePanes()` `polyOut` `nosePt()` `noseN` `roundPoly()` `cutTri()` `skinV` `PANE_R` `PSEAL` `noseRows` `noseSkin()` `noseGlass()` `paneRim` `paneIn` `paneGlass`
 
 ## `src/js/concorde/20-model.js` (1362 lines)
 
