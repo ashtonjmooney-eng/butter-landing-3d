@@ -1,6 +1,6 @@
 # Butter Landing 3D
 
-Land airliners as softly as you can, fly between four airports, or take Concorde to Mach 2.
+Land airliners as softly as you can, fly between five airports, or take Concorde to Mach 2.
 
 **Play:** open **Butter Landing 3D** in Applications. To install it, double-click `Install App.command` (Macs with Apple silicon). Or open `dist/butter_landing_3d_v2.html` in Chrome.
 
@@ -10,6 +10,7 @@ Land airliners as softly as you can, fly between four airports, or take Concorde
 
 | | |
 |---|---|
+| `HANDOVER.md` | the whole project on one page, for whoever takes it over |
 | `CLAUDE.md` | loaded by Claude Code at the start of every session |
 | `docs/` | how the game works, recipes, tests, status |
 | `src/` | the game: `index.html`, `js/`, `styles/`, `assets/` |

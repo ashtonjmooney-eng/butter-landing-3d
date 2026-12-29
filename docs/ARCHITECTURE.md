@@ -72,7 +72,7 @@ Older section comments inside a file (`// ---- wings`) are the quickest way to j
 
 **Landing sim** (`cfg.mode='sim'`): one airport, the start is on final approach, and the world slides under the aircraft.
 
-**Free flight** (`cfg.mode='free'`): four airports 27 to 52 km apart with sea between them. The simulation still runs in the local frame of the **nearest runway end**: `g.fr = siteIndex * 2 + flip`. So the landing code is identical in both modes. `SITES[k].M[0|1]` turns that frame into world space and `.I` turns it back. `setFr()` changes frame and converts position and yaw. The `LF` group holds everything that lives in the local frame. `gPos(s)` gives the world position. Heading is `270 - yaw` degrees, north is `+x`, east is `+z`. Sea level is `SEA = -5`.
+**Free flight** (`cfg.mode='free'`): five airports 19 to 52 km apart with sea between them. The simulation still runs in the local frame of the **nearest runway end**: `g.fr = siteIndex * 2 + flip`. So the landing code is identical in both modes. `SITES[k].M[0|1]` turns that frame into world space and `.I` turns it back. `setFr()` changes frame and converts position and yaw. The `LF` group holds everything that lives in the local frame. `gPos(s)` gives the world position. Heading is `270 - yaw` degrees, north is `+x`, east is `+z`. Sea level is `SEA = -5`.
 
 Distant towns and airports are switched by `siteLod()`. Above the clouds Concorde uses `highSky()`: dark sky, a far sea and a cloud deck.
 
