@@ -680,7 +680,8 @@ function shedFall() {
 function shedPaint() {
   const D = shed;
   if (!D.P || D.ph != 'rest') return D.P && D.ph == 'drop' ? shedRepaint() : 0;
-  draw();
+  draw(1); // without the glass, or its blur would stay in the melting picture
+  glassHold(1000);
   const c = $('melt'),
     k = Math.min(1, 1600 / rn.domElement.width);
   c.width = rn.domElement.width * k;

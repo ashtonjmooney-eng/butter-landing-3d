@@ -29,6 +29,22 @@ const upM = pp(
   'uniform sampler2D s;uniform vec2 px;varying vec2 u;void main(){vec3 c=vec3(0.);for(int x=-1;x<=1;x++)for(int y=-1;y<=1;y++)c+=texture2D(s,u+px*vec2(x,y)).rgb*(x==0?2.:1.)*(y==0?2.:1.);gl_FragColor=vec4(c/16.,1.);}',
   { blending: T.AdditiveBlending, transparent: true }
 );
+// the finished picture at one place: light, contact shadows, heat, tone, vignette. The glass panels use it too (08-glass.js)
+const FINAL_F = `uniform sampler2D s,b,ao;uniform float aok;uniform vec2 px;uniform float bk,expo,red,fade,fxaa,tm,night,hk,asp,uT;uniform sampler2D ht;varying vec2 u;float hh(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}float hn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(hh(i),hh(i+vec2(1,0)),f.x),mix(hh(i+vec2(0,1)),hh(i+vec2(1,1)),f.x),f.y);}
+vec3 aces(vec3 c){const mat3 a=mat3(.59719,.076,.0284,.35458,.90834,.13383,.04823,.01566,.83777),o=mat3(1.60475,-.10208,-.00327,-.53108,1.10813,-.07276,-.07367,-.00605,1.07602);c=a*c;c=(c*(c+.0245786)-.000090537)/(c*(.983729*c+.4329510)+.238081);return clamp(o*c,0.,1.);}
+vec3 g(vec2 p){return texture2D(s,p).rgb;}float L(vec3 c){c=c/(1.+c);return dot(c,vec3(.3,.6,.1));}
+vec3 F(vec2 u0){vec2 u=u0;if(hk>.01){float m=min(1.,texture2D(ht,u0).r);if(m>.004){vec2 q=u0*vec2(asp,1.);float T=uT*9.;vec2 w=vec2(hn(q*38.+vec2(T*.7,T*2.1))+.5*hn(q*83.+vec2(-T,T*3.3)),hn(q*41.+vec2(-T*.6,T*2.4)+9.)+.5*hn(q*90.+vec2(T,T*3.)))-.75;u=u0+w*m*.015*vec2(1./asp,1.)*hk;}}vec3 c=g(u);
+#ifdef FINAL
+if(fxaa>.5){float a=L(g(u+vec2(-px.x,-px.y))),d=L(g(u+vec2(px.x,-px.y))),e=L(g(u+vec2(-px.x,px.y))),f=L(g(u+px)),m=L(c);vec2 v=vec2(-((a+d)-(e+f)),(a+e)-(d+f));float r=1./(min(abs(v.x),abs(v.y))+.008);v=clamp(v*r,-6.,6.)*px;float lo=min(m,min(min(a,d),min(e,f))),hi=max(m,max(max(a,d),max(e,f)));if(hi-lo>.03)c=.5*(g(u-v/6.)+g(u+v/6.));}
+#endif
+if(aok>0.)c*=mix(1.,texture2D(ao,u).r,aok*(1.-smoothstep(1.2,3.,max(c.r,max(c.g,c.b)))));
+if(bk>0.)c+=texture2D(b,u).rgb*bk;c=aces(c*expo);
+c=mix(vec3(dot(c,vec3(.25,.65,.1))),c,1.1);c=mix(c,c*c*(3.-2.*c),.22);
+vec2 q=u-.5;float r=length(q*vec2(1.08,1.))*1.414;c*=1.-.28*smoothstep(.55,1.05,r);
+c=mix(c,vec3(.62,.07,.06),red*smoothstep(.55,1.05,r));c*=1.-fade;
+c=mix(c*12.92,1.055*pow(max(c,vec3(1e-5)),vec3(1./2.4))-.055,step(.0031308,c));
+return c;}
+`;
 const finalM = pp(
   {
     s: { value: null },
@@ -48,17 +64,9 @@ const finalM = pp(
     aok: { value: 0 },
     uT: U.uT
   },
-  `uniform sampler2D s,b,ao;uniform float aok;uniform vec2 px;uniform float bk,expo,red,fade,fxaa,tm,night,hk,asp,uT;uniform sampler2D ht;varying vec2 u;float hh(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}float hn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(hh(i),hh(i+vec2(1,0)),f.x),mix(hh(i+vec2(0,1)),hh(i+vec2(1,1)),f.x),f.y);}
-vec3 aces(vec3 c){const mat3 a=mat3(.59719,.076,.0284,.35458,.90834,.13383,.04823,.01566,.83777),o=mat3(1.60475,-.10208,-.00327,-.53108,1.10813,-.07276,-.07367,-.00605,1.07602);c=a*c;c=(c*(c+.0245786)-.000090537)/(c*(.983729*c+.4329510)+.238081);return clamp(o*c,0.,1.);}
-vec3 g(vec2 p){return texture2D(s,p).rgb;}float L(vec3 c){c=c/(1.+c);return dot(c,vec3(.3,.6,.1));}
-void main(){vec2 u0=u,u=u0;if(hk>.01){float m=min(1.,texture2D(ht,u0).r);if(m>.004){vec2 q=u0*vec2(asp,1.);float T=uT*9.;vec2 w=vec2(hn(q*38.+vec2(T*.7,T*2.1))+.5*hn(q*83.+vec2(-T,T*3.3)),hn(q*41.+vec2(-T*.6,T*2.4)+9.)+.5*hn(q*90.+vec2(T,T*3.)))-.75;u=u0+w*m*.015*vec2(1./asp,1.)*hk;}}vec3 c=g(u);if(fxaa>.5){float a=L(g(u+vec2(-px.x,-px.y))),d=L(g(u+vec2(px.x,-px.y))),e=L(g(u+vec2(-px.x,px.y))),f=L(g(u+px)),m=L(c);vec2 v=vec2(-((a+d)-(e+f)),(a+e)-(d+f));float r=1./(min(abs(v.x),abs(v.y))+.008);v=clamp(v*r,-6.,6.)*px;float lo=min(m,min(min(a,d),min(e,f))),hi=max(m,max(max(a,d),max(e,f)));if(hi-lo>.03)c=.5*(g(u-v/6.)+g(u+v/6.));}
-if(aok>0.)c*=mix(1.,texture2D(ao,u).r,aok*(1.-smoothstep(1.2,3.,max(c.r,max(c.g,c.b)))));
-if(bk>0.)c+=texture2D(b,u).rgb*bk;c=aces(c*expo);
-c=mix(vec3(dot(c,vec3(.25,.65,.1))),c,1.1);c=mix(c,c*c*(3.-2.*c),.22);
-vec2 q=u-.5;float r=length(q*vec2(1.08,1.))*1.414;c*=1.-.28*smoothstep(.55,1.05,r);
-c=mix(c,vec3(.62,.07,.06),red*smoothstep(.55,1.05,r));c*=1.-fade;
-c=mix(c*12.92,1.055*pow(max(c,vec3(1e-5)),vec3(1./2.4))-.055,step(.0031308,c));
-c+=(fract(52.98*fract(dot(gl_FragCoord.xy+tm,vec2(.0671,.00584))))-.5)/255.;gl_FragColor=vec4(c,1.);}`
+  FINAL_F +
+    'void main(){vec3 c=F(u);c+=(fract(52.98*fract(dot(gl_FragCoord.xy+tm,vec2(.0671,.00584))))-.5)/255.;gl_FragColor=vec4(c,1.);}',
+  { defines: { FINAL: 1 } }
 );
 // soft contact shadows where surfaces meet. Half resolution, worked out from the depth picture. For the flight deck it uses the deck's own depth
 const aoM = pp(
@@ -166,7 +174,7 @@ function placeAll(o, force) {
   const c = o.children;
   for (let i = 0; i < c.length; i++) placeAll(c[i], force);
 }
-function draw() {
+function draw(bareGlass) {
   resize();
   rn.info.reset();
   drawN++;
@@ -230,7 +238,9 @@ function draw() {
   f.px.value.set(1 / rt.width, 1 / rt.height);
   f.fxaa.value = Q[qual].ms ? 0 : 1;
   f.tm.value = performance.now() % 997;
+  glassBlur(bareGlass);
   pass(finalM, null);
+  glassShow();
 }
 // adaptive resolution
 // Works on 60-frame averages. If a lower resolution does not help (a 30 Hz screen, a browser limit), it goes back and stays there.

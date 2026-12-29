@@ -53,6 +53,11 @@
   -webkit-backdrop-filter: blur(26px) saturate(1.8);
   backdrop-filter: blur(26px) saturate(1.8);
 }
+/* the game draws the blur itself, see core/08-glass.js */
+.glg .lg {
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+}
 button,
 select,
 input {
