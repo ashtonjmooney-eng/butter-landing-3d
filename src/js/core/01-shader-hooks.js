@@ -10,14 +10,19 @@
 #if ( NUM_DIR_LIGHTS > 0 ) && defined( RE_Direct )
  DirectionalLight directionalLight=directionalLights[0];
  getDirectionalLightInfo(directionalLight,directLight);
+ // a surface turned away from the sun gets no sunlight anyway: no need to look up its shadow
+ bool sunny=dot(geometryNormal,directLight.direction)>0.;
+ #ifdef USE_CLEARCOAT
+ sunny=sunny||dot(geometryClearcoatNormal,directLight.direction)>0.;
+ #endif
  #if defined(USE_SHADOWMAP) && NUM_DIR_LIGHT_SHADOWS > 1
- if(receiveShadow){vec3 e=abs(vDirectionalShadowCoord[0].xyz/vDirectionalShadowCoord[0].w-.5);
+ if(receiveShadow&&sunny){vec3 e=abs(vDirectionalShadowCoord[0].xyz/vDirectionalShadowCoord[0].w-.5);
   float w=smoothstep(.42,.49,max(e.x,max(e.y,e.z)));
   float s0=w<1.?getShadow(directionalShadowMap[0],directionalLightShadows[0].shadowMapSize,directionalLightShadows[0].shadowBias,directionalLightShadows[0].shadowRadius,vDirectionalShadowCoord[0]):1.;
   float s1=w>0.?getShadow(directionalShadowMap[1],directionalLightShadows[1].shadowMapSize,directionalLightShadows[1].shadowBias,directionalLightShadows[1].shadowRadius,vDirectionalShadowCoord[1]):1.;
   directLight.color*=mix(s0,s1,w);}
  #elif defined(USE_SHADOWMAP) && NUM_DIR_LIGHT_SHADOWS > 0
- directLight.color*=receiveShadow?getShadow(directionalShadowMap[0],directionalLightShadows[0].shadowMapSize,directionalLightShadows[0].shadowBias,directionalLightShadows[0].shadowRadius,vDirectionalShadowCoord[0]):1.;
+ directLight.color*=receiveShadow&&sunny?getShadow(directionalShadowMap[0],directionalLightShadows[0].shadowMapSize,directionalLightShadows[0].shadowBias,directionalLightShadows[0].shadowRadius,vDirectionalShadowCoord[0]):1.;
  #endif
  RE_Direct(directLight,geometryPosition,geometryNormal,geometryViewDir,geometryClearcoatNormal,material,reflectedLight);
 #endif

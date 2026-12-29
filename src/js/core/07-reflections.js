@@ -113,6 +113,7 @@ function drawMirror() {
   rn.setRenderTarget(mirRT);
   rn.clear();
   rn.render(sc, mirC);
+  forget(mirRT, 1);
   rn.shadowMap.autoUpdate = true;
   dome.position.copy(d);
   dome.updateMatrixWorld();

@@ -436,7 +436,8 @@ function waterStep(s, T1) {
   for (const o of wets) {
     const w = (o.userData.w3 = o.userData.w3 || o.material),
       m = og ? w.userData.og : w;
-    if (o.material !== m) o.material = m;
+    const n = matFor(o, m);
+    if (o.material !== n) o.material = n;
   }
   if (!flatGeo) flatGeo = ocean.geometry;
   if (!og && !seaGeo) seaGeo = seaNet();

@@ -128,8 +128,8 @@ function resize(force) {
     rt.dispose();
   }
   bl.forEach(b => b.dispose());
-  rt = new T.WebGLRenderTarget(W, H, { type: T.HalfFloatType, samples: q.ms, stencilBuffer: true });
-  if (q.ao) rt.depthTexture = new T.DepthTexture(W, H, T.UnsignedInt248Type, undefined, undefined, undefined, T.NearestFilter, T.NearestFilter, undefined, T.DepthStencilFormat);
+  rt = new T.WebGLRenderTarget(W, H, { type: T.HalfFloatType, samples: q.ms });
+  if (q.ao) rt.depthTexture = new T.DepthTexture(W, H, T.UnsignedIntType, undefined, undefined, undefined, T.NearestFilter, T.NearestFilter);
   bl = [];
   let a = W >> 1,
     b = H >> 1;
@@ -159,10 +159,51 @@ function setQuality(q) {
 }
 let deckSc = null,
   deckCam = null;
+// three.js smooths the edges (resolves the 4 samples) after every scene it draws. With noSmooth on, it leaves that to the next scene
+let noSmooth = false;
+{
+  const f = rn.shadowMap.render;
+  rn.shadowMap.render = (l, s, c) => {
+    f.call(rn.shadowMap, l, s, c);
+    if (noSmooth) rt.samples = 0;
+  };
+}
+// the 4 samples and the depth of a finished picture are never read again: tell the graphics chip, so it does not write them back to memory
+function forget(o, only) {
+  const gl = rn.getContext(),
+    q = rn.properties.get(o),
+    f = q.__webglMultisampledFramebuffer || (only ? q.__webglFramebuffer : null);
+  if (!f) return;
+  rn.state.bindFramebuffer(gl.FRAMEBUFFER, f);
+  gl.invalidateFramebuffer(gl.FRAMEBUFFER, only ? [gl.DEPTH_ATTACHMENT] : [gl.COLOR_ATTACHMENT0, gl.DEPTH_ATTACHMENT]);
+}
 // Where everything is, worked out once for each frame. three.js would do it again for every drawing of the scene (mirror, main picture).
 // Hidden groups are skipped: only the group itself is kept up to date, because the distance checks look at it
 sc.matrixWorldAutoUpdate = false;
+// One material on single, merged and repeated meshes makes three.js work out its shader again at every change between them, dozens of times a frame.
+// So each kind gets a copy that is linked to the first one: it follows every change of colour, light or picture, but keeps its own shader
+const matKinds = new WeakMap();
+let matN = 1e6;
+function matFor(o, m) {
+  const k = o.isBatchedMesh ? 1 : o.isInstancedMesh ? (o.instanceColor ? 3 : 2) : 0;
+  if (!k || Array.isArray(m)) return m;
+  let l = matKinds.get(m);
+  if (!l) matKinds.set(m, (l = []));
+  if (!l[k]) {
+    const c = (l[k] = Object.create(m));
+    Object.defineProperty(c, 'id', { value: matN++ });
+    c.uuid = m.uuid + k;
+    c._listeners = {};
+    m.addEventListener('dispose', () => c.dispose());
+    matKinds.set(c, [, c, c, c]);
+  }
+  return l[k];
+}
 function placeAll(o, force) {
+  if (o.isMesh && !o.mk) {
+    o.mk = 1;
+    o.material = matFor(o, o.material);
+  }
   if (o.matrixAutoUpdate) o.updateMatrix();
   if (o.matrixWorldNeedsUpdate || force) {
     if (o.parent) o.matrixWorld.multiplyMatrices(o.parent.matrixWorld, o.matrix);
@@ -183,8 +224,14 @@ function draw(bareGlass) {
   drawMirror();
   rn.setRenderTarget(rt);
   rn.clear();
+  // in the cockpit the flight deck is drawn over the world: the edges are smoothed once, after both
+  const two = deckSc && deckCam,
+    ms = rt.samples;
+  noSmooth = two && ms > 0;
   rn.render(sc, cam);
-  if (deckSc && deckCam) {
+  noSmooth = false;
+  rt.samples = ms;
+  if (two) {
     rn.clearDepth();
     rn.shadowMap.autoUpdate = false;
     if (deckSc.userData.fresh) {
@@ -194,6 +241,7 @@ function draw(bareGlass) {
     rn.render(deckSc, deckCam);
     rn.shadowMap.autoUpdate = true;
   }
+  forget(rt);
   const n = bl.length;
   if (n) {
     brightM.uniforms.s.value = rt.texture;

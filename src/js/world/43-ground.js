@@ -128,21 +128,22 @@ const mkTerr = dry =>
           `float dv=length(vViewPosition);vec2 gp=vW.xz;vec3 oN=normalize(vO);float sl=1.-oN.y,H=vW.y;
 vec4 nA=texture2D(nzT,gp/1370.),nB=texture2D(nzT,mat2(.8,.6,-.6,.8)*gp/390.+.37),nC=texture2D(nzT,gp/71.+.11),nD=texture2D(nzT,mat2(.6,-.8,.8,.6)*gp/13.);
 // turf: three sizes of the same grass, each turned differently and mixed by noise, so no repeat shows
-vec3 g1=texture2D(map,gp/7.5).rgb,g2=texture2D(map,mat2(.79,.61,-.61,.79)*gp/11.3+.37).rgb,g3=texture2D(map,mat2(.31,-.95,.95,.31)*gp/46.).rgb;
-vec3 nr=mix(g1,g2,smoothstep(.35,.65,nC.r)),fr=mix(g3,vec3(.050,.080,.022),smoothstep(500.,2200.,dv)*.8),tx=mix(nr,fr,smoothstep(35.,260.,dv));tx=mix(tx,sqrt(max(tx*fr,0.)),.35);
+vec3 g3=texture2D(map,mat2(.31,-.95,.95,.31)*gp/46.).rgb,nr=g3;if(dv<262.){vec3 g1=texture2D(map,gp/7.5).rgb,g2=texture2D(map,mat2(.79,.61,-.61,.79)*gp/11.3+.37).rgb;nr=mix(g1,g2,smoothstep(.35,.65,nC.r));}
+vec3 fr=mix(g3,vec3(.050,.080,.022),smoothstep(500.,2200.,dv)*.8),tx=mix(nr,fr,smoothstep(35.,260.,dv));tx=mix(tx,sqrt(max(tx*fr,0.)),.35);
 float tl=dot(tx,vec3(.3,.6,.1)),lu=clamp(tl/.062,.5,1.75);
 tx*=mix(.62,1.42,nB.r)*mix(.78,1.2,nC.r)*mix(.9,1.1,nD.r);tx=mix(tx,tx*vec3(1.5,1.18,.72),smoothstep(.55,.85,nC.g)*.55);
 vec3 turf=mix(vec3(dot(tx,vec3(.3,.6,.1))),tx,.80)*2.25;
 turf=mix(turf,vec3(tl*2.25)*mix(vec3(2.55,2.02,1.18),vec3(1.75,1.55,.92),smoothstep(.35,.75,nB.g))*mix(.72,1.22,nC.r),dry*mix(.72,1.,smoothstep(.3,.6,nA.g)));
-// hills
+// hills. Only a place that shows woods or rock pays for their pictures
+float hl=smoothstep(7.,42.,H+(nB.r-.5)*24.),bb=clamp(vB,0.,1.),gr=smoothstep(.0,.035,vColor.g-max(vColor.r,vColor.b)),cl=max(smoothstep(.20,.34,sl),smoothstep(.20,.34,sl+(nC.r-.5)*.14))*bb;
 float wd=smoothstep(.47,.56,nA.r*.55+nB.r*.45-dry*.07)*(1.-smoothstep(.26,.42,sl)),cf=1.-smoothstep(700.,3600.,dv)*.75;
-vec4 k1=texture2D(cnT,gp/104.),k2=texture2D(cnT,mat2(.6,.8,-.8,.6)*gp/171.);k1=mix(k1,k2,smoothstep(.4,.6,nC.g));
+float rk=smoothstep(.235,.35,sl+(nC.r-.5)*.17+(nB.g-.5)*.10+smoothstep(420.,700.,H)*.16);
+vec4 k1=vec4(.5),st=vec4(.5),sf=vec4(.5);
+if(wd*max(hl*(1.-bb),gr*bb)>.0005){k1=texture2D(cnT,gp/104.);vec4 k2=texture2D(cnT,mat2(.6,.8,-.8,.6)*gp/171.);k1=mix(k1,k2,smoothstep(.4,.6,nC.g));}
 vec3 wood=mix(vec3(.017,.034,.010),vec3(.062,.090,.024),k1.b*.65+nC.g*.35)*mix(1.,mix(.30,1.35,k1.a),cf);wood=mix(wood,wood*vec3(1.6,1.25,.9),dry*.8);
 vec3 mead=mix(vec3(.070,.105,.030),vec3(.140,.135,.052),nB.g*.7+dry*.6)*mix(.75,1.25,nC.r)*mix(1.,lu,.5*(1.-smoothstep(300.,1500.,dv)));
-float ax=abs(oN.x)>abs(oN.z)?vW.z:vW.x;vec4 st=texture2D(nzT,vec2(ax/140.+nC.r*.05,H/31.+nB.r*.5)),sf=texture2D(nzT,vec2(ax/23.,H/9.));
+float ax=abs(oN.x)>abs(oN.z)?vW.z:vW.x;if(max(rk*hl*(1.-bb),cl)>.0005){st=texture2D(nzT,vec2(ax/140.+nC.r*.05,H/31.+nB.r*.5));sf=texture2D(nzT,vec2(ax/23.,H/9.));}
 vec3 rock=mix(vec3(.105,.095,.080),vec3(.33,.305,.265),st.r*.7+sf.r*.3)*mix(.75,1.15,nD.r);
-float rk=smoothstep(.235,.35,sl+(nC.r-.5)*.17+(nB.g-.5)*.10+smoothstep(420.,700.,H)*.16);
-float hl=smoothstep(7.,42.,H+(nB.r-.5)*24.);
 vec3 hillC=mix(mix(mead,wood,wd),rock,rk);
 float mn=min(vColor.r,min(vColor.g,vColor.b)),sn=smoothstep(.60,.80,mn)*step(90.,H)*(1.-smoothstep(.33,.47,sl+(nC.r-.5)*.2));
 hillC=mix(hillC,vec3(.80,.84,.91)*mix(.86,1.05,nC.r),sn);
@@ -156,11 +157,10 @@ float al=h3<.5?fu.x:fu.y,rn=1.-smoothstep(60.,420.,dv);cr*=1.+.16*rn*sin(al*2.1)
 float hg=smoothstep(4.2,2.2,ed+(nD.g-.5)*4.)*smoothstep(.3,.42,nC.b+h3*.3);cr=mix(cr,vec3(.020,.042,.012)*mix(.7,1.5,nD.r),hg);
 au=mix(au,cr,fa);}
 // given colours: soil, sand, cliffs, gardens
-vec3 vc=vColor.rgb;float gr=smoothstep(.0,.035,vc.g-max(vc.r,vc.b)),vl=max(dot(vc,vec3(.3,.6,.1)),.004);
+vec3 vc=vColor.rgb;float vl=max(dot(vc,vec3(.3,.6,.1)),.004);
 vec3 vs=vc*mix(.62,1.38,nD.r*.45+nC.r*.55)*mix(1.,lu,.35*(1.-smoothstep(60.,700.,dv)));
 vec3 vg=mix(vs,wood*clamp(vl/.07,.6,2.1),wd*.85);vec3 vk=rock*vc/vl*.24*mix(.8,1.3,st.r);
 vec3 vv=mix(mix(vs,vg,gr),vk,smoothstep(.20,.34,sl+(nC.r-.5)*.14));
-float bb=clamp(vB,0.,1.);
 diffuseColor.rgb*=mix(au,vv,bb);
 // slopes for the light
 float wo=wd*mix(hl*(1.-bb),gr*bb,bb)*(1.-rk),ro=max(rk*hl*(1.-bb),smoothstep(.20,.34,sl)*bb);
@@ -177,7 +177,7 @@ mulG(decalVC, wpos, s =>
   s.replace('#include <common>', '#include <common>\nvarying vec3 vW;').replace(
     '#include <color_fragment>',
     `#include <color_fragment>
-{vec2 p=vW.xz;float dv=length(vViewPosition);vec4 a=texture2D(nzT,p/190.),b=texture2D(nzT,mat2(.8,.6,-.6,.8)*p/37.),c=texture2D(nzT,p/5.3),e=texture2D(nzT,p/.9);vec3 q=diffuseColor.rgb;
+{vec2 p=vW.xz;float dv=length(vViewPosition);vec4 a=texture2D(nzT,p/190.),b=texture2D(nzT,mat2(.8,.6,-.6,.8)*p/37.),c=texture2D(nzT,p/5.3),e=vec4(.5);if(dv<262.)e=texture2D(nzT,p/.9);vec3 q=diffuseColor.rgb;
 float gr=smoothstep(.0,.03,q.g-max(q.r,q.b)),lu=dot(q,vec3(.3,.6,.1)),nf=1.-smoothstep(40.,260.,dv);
 vec3 lawn=q*mix(.62,1.4,b.r*.6+a.g*.4)*mix(1.,mix(.6,1.45,c.r),.7)*mix(vec3(1.),vec3(1.22,1.06,.74),smoothstep(.5,.8,a.r));
 float crk=smoothstep(.012,.0,abs(b.g-.5))*smoothstep(.55,.75,a.r)*nf;
@@ -196,7 +196,7 @@ const bakeLook = m =>
         '#include <color_fragment>',
         `#include <color_fragment>
 {vec3 n=abs(normalize(vO+1e-5));vec2 p=n.y>.6?vW.xz:vec2(n.x>n.z?vW.z:vW.x,vW.y);float up=step(.6,n.y);
-float a=texture2D(nzT,p/27.).r,b=texture2D(nzT,p/vec2(5.1,up>.5?5.1:23.)).g,c=texture2D(nzT,p/1.7).r,nf=1.-smoothstep(30.,220.,length(vViewPosition));
+float a=texture2D(nzT,p/27.).r,b=texture2D(nzT,p/vec2(5.1,up>.5?5.1:23.)).g,nf=1.-smoothstep(30.,220.,length(vViewPosition)),c=.5;if(nf>0.)c=texture2D(nzT,p/1.7).r;
 diffuseColor.rgb*=mix(.84,1.12,a)*mix(.90,1.08,b)*mix(1.,mix(.92,1.06,c),nf);}`
       )
   );
