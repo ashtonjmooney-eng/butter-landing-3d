@@ -241,13 +241,13 @@
   animation: show 15s infinite;
 }
 .mdP i:nth-child(1) {
-  opacity: 1;
+  animation-delay: -1.1s; /* already faded in when the cards appear */
 }
 .mdP i:nth-child(2) {
-  animation-delay: 5s;
+  animation-delay: 3.9s;
 }
 .mdP i:nth-child(3) {
-  animation-delay: 10s;
+  animation-delay: 8.9s;
 }
 @keyframes show {
   0% {
@@ -380,6 +380,38 @@
 @media (max-width: 640px) {
   #stP {
     display: none;
+  }
+}
+/* laptop windows: everything in the panel fits without scrolling */
+@media (max-height: 770px) and (min-aspect-ratio: 1/1) {
+  #hang {
+    gap: 9px;
+    padding: 14px 16px;
+  }
+  #hgP {
+    gap: 6px;
+  }
+  .hgC {
+    padding: 5px;
+    border-radius: 17px;
+  }
+  .hgC i {
+    width: 92px;
+    height: 46px;
+    border-radius: 12px;
+  }
+  .hgC b {
+    font-size: 15px;
+  }
+  #hgL {
+    grid-template-columns: repeat(auto-fill, minmax(35px, 1fr));
+    gap: 8px;
+  }
+  .hgS {
+    border-radius: 11px;
+  }
+  #hang .btns .b {
+    min-height: 44px;
   }
 }
 @media (max-height: 560px) {
