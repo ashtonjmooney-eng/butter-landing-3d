@@ -661,6 +661,8 @@ function touchdown() {
     cap(5, 'Off the runway');
     if (Math.abs(g.x) > 50) r = 6;
   }
+  const hurt = Math.max(g.wsL, g.wsR);
+  if (hurt) cap(hurt > 0.45 ? 5 : 4, g.wsN || 'Wing strike');
   const side = wxTouch(cap);
   g.r = r;
   g.tr = clamp([0, 0.1, 0.27, 0.47, 0.67, 0.82, 1][r] + f / 12e3 + side);
@@ -703,7 +705,7 @@ function touchdown() {
     mark('w' + s, g.x + s * S.track, -g.d + 3, S.sp * 0.5 + 0.2, RUB, 0.1);
     mark('w' + s, g.x + s * S.track, -g.d - 1, S.sp * 0.5 + 0.2, RUB, 0.75);
   }
-  if (r == 6) startCrash();
+  if (r == 6) startCrash(0, 1, ro > 0.21 ? Math.sign(g.roll) : 0);
   else {
     card(`<b style="color:${RAT[r][1]}">${RAT[r][0]}</b><small>${f} ft/min${g.notes.length ? ' · ' + g.notes.join(' · ') : ''}</small>`, RAT[r][1], r < 2);
     g.cardT = simT + 2.6;

@@ -186,7 +186,9 @@ const newG = () => ({
   cb: 0,
   yr: 0,
   dl: 0,
-  lv: 0
+  lv: 0,
+  wsL: 0,
+  wsR: 0
 });
 const FIELDS = [
   't',
@@ -261,7 +263,9 @@ const FIELDS = [
   'wLi',
   'wTo',
   'wBu',
-  'rd'
+  'rd',
+  'wsL',
+  'wsR'
 ];
 const STEPF = new Set(['fr', 'tm', 'o1', 'o2', 'o3', 'o4', 'q1', 'q2', 'q3', 'q4', 'pa', 'gs', 'down', 'crashed', 'fpm', 'r', 'fs', 'sm']);
 function reset() {

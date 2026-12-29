@@ -12,7 +12,7 @@ function mkBody(names, com, v, w, q, pos) {
   I.multiplyScalar(names.includes('mid') ? 0.32 : 0.55);
   return { names, com: com.clone(), pos: pos.clone(), q: q.clone(), v: v.clone(), w: w.clone(), pts, I, rest: 0 };
 }
-function startCrash(tail, soft) {
+function startCrash(tail, soft, wing) {
   const com = plane.com.mid;
   eul.set(g.p, g.yaw, -g.roll);
   const q = new T.Quaternion().setFromEuler(eul),
@@ -56,6 +56,7 @@ function startCrash(tail, soft) {
   if (tail) {
     crash.dmg.aft = 0.35;
   }
+  if (wing) crash.dmg[wing < 0 ? 'wingL' : 'wingR'] = 1.4; // torn off at once
   poseParts();
   ev('crash');
   toast('', '');
@@ -73,7 +74,8 @@ function poseParts() {
   for (const b of crash.B) {
     const p = b.com.clone().applyQuaternion(b.q).negate().add(b.pos);
     for (const n of b.names) {
-      flexM(plane.S, n, crash.bn.L, crash.bn.R, crash.bn.aft, _bm).decompose(_bp, _bq, _bs);
+      flexM(plane.S, n, crash.bn.L, crash.bn.R, crash.bn.aft, _bm);
+      bendTip(plane.S, n, g, _bm).decompose(_bp, _bq, _bs);
       crash.pose[n] = { p: _bp.clone().applyQuaternion(b.q).add(p), q: b.q.clone().multiply(_bq) };
     }
   }
@@ -146,6 +148,13 @@ function detach(n) {
   if (n == 'aft' || n == 'fwd') crash.em.push({ b: nb, n, k: 'smoke', t: simT, dur: 7, l: new V3() });
   g.tr = Math.min(1, g.tr + 0.22);
   ev('break', { n });
+  if (n.startsWith('wing')) {
+    // the fuel goes up where the wing was, then again where the wing comes down; the wreck swings and drops to that side
+    blast(wp.x, wp.y, wp.z, b.v.x, b.v.z, 1);
+    nb.boom = simT;
+    b.w.y -= sd * 0.35;
+    b.w.z -= sd * 0.5;
+  }
 }
 const _r = new V3(),
   _v = new V3(),
@@ -228,6 +237,10 @@ function stepCrash(dt) {
           if (vt > 7 && Math.random() < h * 8)
             puff(crash.wet ? 'leak' : 'dust', b.pos.x + _r.x, (p.gy || 0) + 0.4, b.pos.z + _r.z, R1(2), 1 + Math.random() * 2, _v.z * 0.3, 1.3, 2);
         }
+      }
+      if (deep < 0 && b.boom && simT - b.boom > 0.35) {
+        b.boom = 0;
+        blast(b.pos.x, b.pos.y, b.pos.z, b.v.x, b.v.z, 1.25);
       }
       if (deep < 0) {
         b.pos.y -= Math.max(deep, -4) * 0.16;

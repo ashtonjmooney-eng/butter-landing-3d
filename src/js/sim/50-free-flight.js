@@ -515,6 +515,11 @@ function airFree(dt, S, H, stick) {
       hx = -hx;
       hz = -(3000 + len) - hz;
     }
+    const wb = wingBuilding(C.userData.ob || []);
+    if (wb) {
+      wingTorn(wb, 'Wing hit a building');
+      return;
+    }
     for (const o of C.userData.ob || []) {
       if (g.h > o[5] + S.belly[2]) continue;
       const dx = hx - o[0],

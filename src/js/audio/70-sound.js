@@ -266,6 +266,10 @@ function onEvent(e) {
   } else if (e.id == 'crash') {
     shot('lowpass', 900, 0.6, 2.2, 2.6, { to: 60 });
     shot('bandpass', 2600, 1, 0.7, 1.6, { to: 500 });
+  } else if (e.id == 'blast') {
+    shot('lowpass', 130, 0.8, 3, 2.6 + e.k, { to: 32 });
+    shot('lowpass', 1100, 0.6, 1.6, 1.3, { to: 90 });
+    shot('bandpass', 420, 0.7, 0.8, 2.2, { to: 110 });
   } else if (e.id == 'break') {
     shot('lowpass', 260, 1, 1.7, 1.1, { to: 50 });
     shot('bandpass', 1500 + Math.random() * 1800, 3, 0.6, 0.7, { to: 400 });

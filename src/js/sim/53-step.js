@@ -270,6 +270,7 @@ function step(dt) {
       );
     }
   } else if (g.phase == 'crash') stepCrash(dt);
+  wingStep(dt);
   g.tr = Math.max(0, g.tr - dt * (g.r > 4 ? 0.62 : 0.8));
   if (g.redT) {
     g.redA = (g.redA || 0) + dt;

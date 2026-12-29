@@ -17,7 +17,7 @@ function posePlane(P, s, cruise) {
     if (s.pose) m.compose(s.pose[n].p, s.pose[n].q, _b);
     else {
       m.compose(_a, _q, _b);
-      if (!cruise) m.multiply(flexM(S, n, fx, fx, s.ab || 0, _fxm));
+      if (!cruise) bendTip(S, n, s, m.multiply(flexM(S, n, fx, fx, s.ab || 0, _fxm)));
     }
     P.P[n].matrixWorldNeedsUpdate = true;
   }
