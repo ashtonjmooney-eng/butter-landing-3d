@@ -1,6 +1,6 @@
 # Butter Landing 3D: handover
 
-Written 29 December 2026, for the game as of commit `e5c10ed`. This page is enough to understand the project and start working. The details are in `docs/`.
+Written 29 December 2026, for the game as of commit `e5c10ed`. This page is enough to understand the project and start working. The details are in `docs/`. **If you are an AI agent taking over, do "New agent: check these first" before anything else.**
 
 ## What it is
 
@@ -58,6 +58,65 @@ npx playwright install chromium
 | `npm run map` | refreshes `docs/CODE_MAP.md` |
 
 With Claude Code: open the folder, run `claude` and paste the text from `START_PROMPT.md`. `CLAUDE.md` loads by itself.
+
+## New agent: check these first
+
+Do this before the first change. Report to the owner what works and what does not. **Change nothing on GitHub while checking.**
+
+**1. Tools.** Node must be version 20 or newer. `gh` is GitHub's command-line tool.
+
+```bash
+node --version
+git --version
+gh --version
+```
+
+If one is "not found", it may be installed but not on the PATH. On the owner's Mac, Node and `gh` are in folders under `~/.local/`. Look there first, and **ask the owner before downloading anything**.
+
+**2. The right project, up to date.** The address must be `ashtonjmooney-eng/butter-landing-3d` (or your own fork), the branch `main`, with nothing uncommitted and nothing behind.
+
+```bash
+git remote -v
+git fetch origin
+git status -sb
+```
+
+**3. Permission to update GitHub.** The second command must say `WRITE`, `MAINTAIN` or `ADMIN`. The third only pretends to push, and must end without an error.
+
+```bash
+gh auth status
+gh repo view --json viewerPermission
+git push --dry-run origin main
+```
+
+If this fails, the owner must sign in (`gh auth login`, then `gh auth setup-git`) or give your GitHub account write access. The owner types passwords and codes themselves. Never ask for them in chat or save them in a file.
+
+**4. A private commit address.** This must end in `@users.noreply.github.com`. A fresh clone does **not** have it set. Use the noreply address of the account that will commit (GitHub > Settings > Emails), and set it for this repository only.
+
+```bash
+git config user.email
+```
+
+**5. The game builds, and the tests run.** After the build, `git status` must still show no changes. For the tests, install Playwright first (see "Start working on it"; it is a download, so ask).
+
+```bash
+npm run build
+git status --short
+npm test
+```
+
+**6. Publishing works.** The newest run must say `success`, and the site must open.
+
+```bash
+gh run list --limit 3
+curl -sI https://ashtonjmooney-eng.github.io/butter-landing-3d/
+```
+
+**7. Things only on the owner's Mac.** See whether you have them, and say so if not: `docs/reference/` (photos for cockpits and airports) and the Mac app in Applications (`npm run app` makes it again).
+
+**8. Permission to push.** The owner has said that finished, tested changes they asked for may be pushed to `main` without asking each time. If someone else is now in charge, ask them whether that still holds. Always ask before a force-push or a change to GitHub settings.
+
+After each push, check that the publish run succeeded and that the site shows the change.
 
 ## Where things are
 
