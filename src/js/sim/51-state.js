@@ -52,6 +52,9 @@ const cfg = {
   fuel: '40',
   livJ: '0',
   livC: '15',
+  livN: '20',
+  typJ: '2',
+  cvs: '1',
   wx: 'clear',
   wlv: 0,
   wsp: 0,
@@ -191,7 +194,40 @@ const newG = () => ({
   dl: 0,
   lv: 0,
   wsL: 0,
-  wsR: 0
+  wsR: 0,
+  // F-14 and the carrier, see src/js/carrier/73-carrier-flight.js
+  ct: 0,
+  cp: 0,
+  cq: 0,
+  cs: 0,
+  jb: 0,
+  lb: 0,
+  wi: 0,
+  wp: 0,
+  wq: 0,
+  wh: 0,
+  wk: 9,
+  wu: 1,
+  wo: 0,
+  hs: 0,
+  hk: 0,
+  hb: 0,
+  sw: 20,
+  sb: 0,
+  en1: 0.15,
+  en2: 0.15,
+  ab1: 0,
+  ab2: 0,
+  al: 0,
+  aoa: 0,
+  mch: 0,
+  nz: 1,
+  nx: 0,
+  lt: 0,
+  mb: 0,
+  fin: 0,
+  ux: 0,
+  uz: 0
 });
 const FIELDS = [
   't',
@@ -254,6 +290,10 @@ const FIELDS = [
   'agl',
   'pa',
   'ff',
+  'wmX',
+  'wmH',
+  'wgX',
+  'wgH',
   'wX',
   'wH',
   'wPx',
@@ -268,9 +308,41 @@ const FIELDS = [
   'wBu',
   'rd',
   'wsL',
-  'wsR'
+  'wsR',
+  'ct',
+  'cp',
+  'cq',
+  'cs',
+  'jb',
+  'lb',
+  'wi',
+  'wp',
+  'wq',
+  'wh',
+  'wk',
+  'wu',
+  'wo',
+  'hs',
+  'hk',
+  'hb',
+  'sw',
+  'sb',
+  'en1',
+  'en2',
+  'ab1',
+  'ab2',
+  'al',
+  'aoa',
+  'mch',
+  'nz',
+  'nx',
+  'lt',
+  'mb',
+  'fin',
+  'ux',
+  'uz'
 ];
-const STEPF = new Set(['fr', 'tm', 'o1', 'o2', 'o3', 'o4', 'q1', 'q2', 'q3', 'q4', 'pa', 'gs', 'down', 'crashed', 'fpm', 'r', 'fs', 'sm']);
+const STEPF = new Set(['fr', 'tm', 'o1', 'o2', 'o3', 'o4', 'q1', 'q2', 'q3', 'q4', 'pa', 'gs', 'down', 'crashed', 'fpm', 'r', 'fs', 'sm', 'ct', 'cp', 'cq', 'wi', 'wo', 'hs', 'lt', 'fin']);
 function reset() {
   g = newG();
   const ap = APP[cfg.app] || APP.normal;
@@ -318,6 +390,7 @@ function reset() {
     concInit();
     g.last = freeOn ? 1e9 : (g.h + low(g)) * 3.2808;
   }
+  if (cvOn) cvInit();
   wxReset();
   cfgHud(g, 1);
 }

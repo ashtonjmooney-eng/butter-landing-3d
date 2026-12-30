@@ -1,6 +1,6 @@
 // ---------- flaps and spoilers ----------
-const flMax = () => (isC() ? 3 : 4),
-  flN = () => FL_A[isC() ? 'C' : plane && plane.type == 1 ? 'B' : 'A'],
+const flMax = () => (isC() ? 3 : cvOn ? 2 : 4),
+  flN = () => FL_A[isC() ? 'C' : cvOn ? 'T' : plane && plane.type == 1 ? 'B' : 'A'],
   vref = s => (plane.S.conc ? cVref(s) : HV[plane.S.id].v * (1 + 0.22 * (1 - (s.fl === undefined ? 1 : s.fl))));
 function setFlap(n) {
   if (mode != 'fly' || paused || g.crashed || g.done) return;
@@ -59,6 +59,14 @@ $('segT').onclick = e => {
   const b = e.target.closest('button');
   if (b) setThrust(+b.dataset.i);
 };
+$('segK').onclick = e => {
+  const b = e.target.closest('button');
+  if (b) setHook(+b.dataset.i);
+};
+$('catB').onclick = () => {
+  audio();
+  cvLaunch();
+};
 $('segG').onclick = e => {
   const b = e.target.closest('button');
   if (b) setGearSel(+b.dataset.i);
@@ -86,14 +94,16 @@ function cfgHud(s, force) {
   if (force) {
     concHud(s, 1);
     $('kF').parentNode.firstChild.data = isC() ? 'Nose' : 'Flaps';
-    $('kS').parentNode.firstChild.data = isC() ? 'Air brake' : 'Spoilers';
+    $('kS').parentNode.firstChild.data = isC() || cvOn ? 'Air brake' : 'Spoilers';
+    document.querySelectorAll('#segS button').forEach((b, i) => (b.textContent = (cvOn ? ['', 'In', 'Half', 'Full'] : ['Off', 'Land', 'Half', 'Full'])[i]));
+    document.querySelector('#segT [data-i="2"]').textContent = cvOn ? 'Full' : 'Max';
   }
-  $('tRow').hidden = !freeOn;
+  $('tRow').hidden = !freeOn && !cvOn;
   if (freeOn) {
     $('tbar').style.width = clamp(s.th) * 100 + '%';
     document.querySelectorAll('#segT button').forEach((b, i) => b.classList.toggle('on', i == Math.round(s.tm)));
   }
-  const gu = (g && (g.d0 < -500 || g.free)) || s.gr < 1,
+  const gu = (g && (g.d0 < -500 || g.free)) || cvOn || s.gr < 1,
     gk = s.gr >= 1 ? 'Locked down' : s.gr <= 0 ? 'Up' : s.gs ? 'Lowering…' : 'Raising…';
   if ($('gRow').hidden == gu) $('gRow').hidden = !gu;
   if (gu) {
@@ -108,11 +118,12 @@ function cfgHud(s, force) {
     k = [fs, sm, plane && plane.type].join();
   $('fbar').style.left = clamp(s.fl) * (isC() ? 100 : 80) + '%';
   $('sbar').style.width = clamp(s.sp) * 100 + '%';
+  if (cvOn) cvRows(s);
   if (k == cfK && !force) return;
   cfK = k;
   const N = flN();
   document.querySelectorAll('#segF button').forEach((b, i) => {
-    b.textContent = N[i] == 'FULL' ? 'Full' : N[i] == 'UP' ? 'Up' : N[i] == 'VISOR' ? 'Visor' : N[i];
+    b.textContent = { FULL: 'Full', UP: 'Up', VISOR: 'Visor', HALF: 'Half' }[N[i]] || N[i];
     b.classList.toggle('on', i == fs);
     b.setAttribute('aria-pressed', i == fs);
   });

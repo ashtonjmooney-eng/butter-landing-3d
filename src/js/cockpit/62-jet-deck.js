@@ -1,7 +1,7 @@
 // ---------- Airbus and Boeing flight decks ----------
 const lookS = { yaw: 0, p: 0 },
   SEAT = { c: { x: -0.53, y: 0.155, z: 0.07, p: -0.26, f: 10 }, m: { x: 0, y: 0.27, z: 1.0, p: -0.115, f: 15 } },
-  seatOf = () => (cfg.view == 'Cabin' ? (isC() ? CABS : cabEye(plane.S)) : (isC() ? CSEAT : SEAT)[cfg.seat == 'c' ? 'c' : 'm']);
+  seatOf = () => plane && plane.S.cat ? TSEAT : (cfg.view == 'Cabin' ? (isC() ? CABS : cabEye(plane.S)) : (isC() ? CSEAT : SEAT)[cfg.seat == 'c' ? 'c' : 'm']);
 const dCam = new T.PerspectiveCamera(60, 1, 0.05, 12);
 dCam.rotation.order = 'YXZ';
 let decks = {};

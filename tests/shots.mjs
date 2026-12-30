@@ -1,11 +1,14 @@
 // Screenshots to look at with your own eyes. Usage:
 //   node tests/shots.mjs                      every scene
 //   node tests/shots.mjs cockpit-a320 menu    only those
+import { readFileSync } from 'node:fs';
 import { open } from './lib/harness.mjs';
 const deck = t => ({ mode: 'sim', type: t, map: 'city', js: "cfg.seat='c';setView('Cockpit');reset();for(let i=0;i<240;i++)step(1/60)" });
 const chase = map => ({ mode: 'sim', type: 2, map, js: "setView('Chase');reset();for(let i=0;i<300;i++)step(1/60)" });
 // the hangar with Headbob on, held at one moment of the beat: 0.23 is lowest, 0.73 highest
 const bob = f => `stageSet('hangar');const go=(n,d)=>{for(let i=0;i<n;i++)tick(d,performance.now())};go(180,1/30);$('bobOn').click();$('bobIr').value=100;$('bobIr').dispatchEvent(new Event('input',{bubbles:true}));go(150,1/30);shed.bph=${f};cfg.bobT=0;go(1,1/60)`;
+const BOT = readFileSync(new URL('./lib/carrier.js', import.meta.url), 'utf8');
+const cat = (c, until, view) => `${BOT};CB.start('${c}');CB.${c > 0 ? 'cat' : 'fin'}(()=>${until});setView('${view}')`;
 const SCENES = {
   'menu': { js: 'demo.st=3' },
   'menu-hangar': { js: "stageSet('hangar');for(let i=0;i<420;i++)tick(1/60,performance.now())" },
@@ -30,6 +33,12 @@ const SCENES = {
   'cabin-a320': { mode: 'sim', type: 2, map: 'city', js: "setView('Cabin');reset();for(let i=0;i<60;i++)step(1/60)" },
   'cabin-a330': { mode: 'sim', type: 0, map: 'city', js: "setView('Cabin');reset();for(let i=0;i<60;i++)step(1/60)" },
   'cabin-777': { mode: 'sim', type: 1, map: 'city', js: "cfg.cseat='w';setView('Cabin');reset();for(let i=0;i<60;i++)step(1/60)" },
+  'carrier-setup': { js: "setMode('carrier');stageSet('setup');demo.st=3" },
+  'carrier-launch': { mode: 'carrier', type: 4, js: cat('1', 'g.cp==5&&g.cs>32', 'Side') },
+  'carrier-deck': { mode: 'carrier', type: 4, js: cat('1', 'g.cp==4', 'Chase') },
+  'carrier-ball': { mode: 'carrier', type: 4, js: cat('final', 'g.d>900', 'Chase') },
+  'carrier-wire': { mode: 'carrier', type: 4, js: cat('final', 'g.wi&&g.wp>42', 'Gear cam') },
+  'cockpit-f14': { mode: 'carrier', type: 4, js: cat('final', 'g.d>1000', 'Cockpit') },
   'concorde-cabin': { mode: 'free', type: 3, js: "cfg.cst='m2';setView('Cabin');reset();for(let i=0;i<60;i++)step(1/60)" }
 };
 const want = process.argv.slice(2);

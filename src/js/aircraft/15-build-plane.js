@@ -1,5 +1,6 @@
 function buildPlane(type, li, lo) {
   if (SPEC[type].conc) return buildConc(li, lo);
+  if (SPEC[type].cat) return buildCat(li, lo);
   const S = SPEC[type],
     l = LIV[li],
     mt = liveryTex(S, li, lo),

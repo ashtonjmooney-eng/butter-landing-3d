@@ -239,7 +239,7 @@ function wxSock(s, T1) {
     v = Math.hypot(x, z),
     up = clamp(v / 8.5),
     fl = Math.min(v, 14) * 0.006,
-    n = 2 * Math.ceil(len / 900);
+    n = cvOn ? 0 : 2 * Math.ceil(len / 900); // a ship has none
   while (socks.length < n) sockMake();
   socks.forEach(({ G, P }, j) => {
     const X = j % 2 ? 62 : -62,
@@ -261,6 +261,9 @@ function wxSock(s, T1) {
 }
 // puts the weather over the light that the time of day set. s = null: the menu, always fine
 function wxDraw(s) {
+  // waves, foam and puddles belong to the ground, so they need its place in every weather, a clear sky too
+  U.uWx.value.z = world.position.x;
+  U.uWx.value.w = world.position.z;
   if (!s && !WV.on) return;
   const B = WV.base,
     A = !s ? 0 : freeOn ? gPos(s, WV.v).y : Math.max(0, s.h),

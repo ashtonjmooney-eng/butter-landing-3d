@@ -23,7 +23,7 @@ function mirY() {
     if (U.uWx.value.y > 0.05 && g.h < 220) return s.y;
     return k == 'city' || k == 'valley' ? 0 : SEA;
   }
-  if (U.uWx.value.y > 0.05 && mode != 'title' && g && g.h < 260) return 0;
+  if (simMap != 'sea' && U.uWx.value.y > 0.05 && mode != 'title' && g && g.h < 260) return 0;
   return ocean.visible ? ocean.position.y : 0;
 }
 function mirSee() {

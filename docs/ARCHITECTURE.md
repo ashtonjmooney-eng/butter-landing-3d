@@ -39,6 +39,8 @@ The build parses each script on its own (so a syntax error names its file and li
 | `concorde` | 20-22 | model and liveries, atmosphere, engines, flight and autopilot, sound and sonic boom |
 | `world` | 27-47 | the airport kit (tower, hangars, sheds, signs), the gates, ground and building materials, terrain, airports, parked jets, road generator, landmarks, the two original areas, the wider world, the island and the bay, how weather looks. `43-ground.js` is the look of all ground (turf, woods, rock, snow, concrete, runway), `45-trees.js` the trees (leaves near, a picture of the same tree far away, switched by `treeStep()`), `46-facades.js` the building walls and shops, `47-lax.js` Los Angeles. An airport with its own coast (`ownLand(k)`) has its sea at `seaL(k)` |
 | `sim` | 50-59 | free flight, state and settings, damage, the step function, crash bodies, replay, posing, particles, cameras, wind and weather |
+| `tomcat` | 19, 23-25 | the F-14: its sound, model, moving parts and paint |
+| `carrier` | 26, 49, 67-74 | HUD and start screen, cameras, the ship, island, deck machinery, crew, sea and wake, flying, the F-14 cockpit |
 | `cockpit` | 60-66 | panel drawing kit, live displays, Airbus and Boeing decks, Concorde deck, Concorde cabin, linings and seats, passenger cabins of the jets |
 | `audio` | 70 | engine, wind, tyre and warning sounds made in Web Audio, plus the voice clips |
 | `ui` | 76-89 | hiding the UI, Headbob in the hangar, the Versions window, menu stages (home, hangar, modes, setup), settings, keys, flap panel, maps, Liquid Glass lensing, title film, the Tab wheel, the hangar |
@@ -69,11 +71,13 @@ Older section comments inside a file (`// ---- wings`) are the quickest way to j
 - `crash`: rigid bodies while breaking up.
 - `trip = {from, to}`: the free flight.
 
-## Two modes, one simulation
+## Three modes, one simulation
 
 **Landing sim** (`cfg.mode='sim'`): one airport, the start is on final approach, and the world slides under the aircraft.
 
 **Free flight** (`cfg.mode='free'`): five airports 19 to 52 km apart with sea between them. The simulation still runs in the local frame of the **nearest runway end**: `g.fr = siteIndex * 2 + flip`. So the landing code is identical in both modes. `SITES[k].M[0|1]` turns that frame into world space and `.I` turns it back. `setFr()` changes frame and converts position and yaw. The `LF` group holds everything that lives in the local frame. `gPos(s)` gives the world position. Heading is `270 - yaw` degrees, north is `+x`, east is `+z`. Sea level is `SEA = -5`.
+
+**Aircraft carrier** (`cfg.mode='carrier'`): the map `sea` with the moving ship, only for the F-14 (type 4). It is not part of free flight and is built only when it is chosen. `step()` hands over to `carrier/73-carrier-flight.js` when `cvOn` is set. The foam of the ship is drawn by the water shader in her frame (`SHIPW` in `world/29-water.js`).
 
 Distant towns and airports are switched by `siteLod()`. Above the clouds Concorde uses `highSky()`: dark sky, a far sea and a cloud deck.
 

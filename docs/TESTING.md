@@ -21,7 +21,7 @@ Because the game is one global script, page code can use its names directly:
 ```js
 import { open, check } from './lib/harness.mjs';
 await open(async T => {
-  await T.start('sim', 2, 'city');                    // mode, aircraft 0-3, map
+  await T.start('sim', 2, 'city');                    // mode, aircraft 0-4, map
   const kt = await T.ev(() => { reset(); ready = true; for (let i = 0; i < 300; i++) step(1 / 60); return g.v * 1.944; });
   check(kt > 120, `speed ${kt.toFixed(0)} kt`);
   await T.shot('my-picture', "setView('Cockpit')");   // tests/out/my-picture.png
@@ -34,6 +34,7 @@ await open(async T => {
 
 - `tests/lib/land.js`: `landJet(sink)` and `landConc(flareFeet)` fly one approach.
 - `tests/lib/bot.js`: `bot()` flies a whole free flight in the jets: take-off, climb, cruise, base, final, stop. It does not fly Concorde. In wind it holds a wing low and steers on the runway.
+- `tests/lib/carrier.js`: `CB.cat(until)` launches from the catapult, `CB.fin(until, {hi, x})` flies the approach (or a wrong one), `CB.lap()` a whole circuit.
 
 ## Results on 26 December 2026, from this source
 
@@ -47,6 +48,7 @@ await open(async T => {
 | wings (29 December) | pass: scrape, bent and burning, torn off, on 4 aircraft; a building tears a wing off |
 | menu (29 December) | pass: title film, the old aircraft drives out and the new one drops in, 4 aircraft, liveries, modes, setup, back |
 | versions (29 December) | pass: 8 old versions start, fly and return. `node tests/versions.mjs 0/2` and `1/2` run half each |
+| carrier (30 December) | pass: menu, 4 catapults, a wire, hook up, ramp strike, wheels up, sea, a whole circuit, replay, an airliner afterwards |
 | trips | pass: all 4 flights arrive, 152 to 225 ft/min |
 
 ## The Mac app

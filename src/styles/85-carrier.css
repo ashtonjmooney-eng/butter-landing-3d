@@ -1,0 +1,389 @@
+/* ---- aircraft carrier: start screen, landing aid, hook row */
+.cvO,
+#hRow,
+#ballH,
+#segT button[data-i="3"],
+#segK ~ em:empty {
+  display: none !important;
+}
+[data-mode="title"][data-gm="carrier"] #dock .cvO,
+[data-world="sea"]:not([data-mode="title"]) #pauseP .cvO,
+[data-ac="cat"] #hRow {
+  display: grid !important;
+}
+[data-mode="title"][data-gm="carrier"] #dock .cvO,
+[data-world="sea"]:not([data-mode="title"]) #pauseP .cvO {
+  display: flex !important;
+}
+[data-ac="cat"] #segT button[data-i="3"] {
+  display: block !important;
+}
+#segT button.on[data-i="3"] {
+  background: #ff5a2ea8;
+}
+[data-gm="carrier"] #dock :is(#maps, #trip, .fo, .so, .co),
+[data-world="sea"]:not([data-mode="title"]) :is(.noC, .co, .so),
+[data-ac="cat"] :is(#segF button:nth-child(n + 4), #segS button:first-child, #revB, #seg button[data-v="Cabin"]) {
+  display: none !important;
+}
+[data-ac="cat"] #machC {
+  display: block !important;
+}
+[data-ac="cat"] #fbar {
+  width: 33.3%;
+}
+#hbar {
+  left: 0;
+  width: 0;
+}
+#segK button.on {
+  background: #ffb02e80;
+}
+#segK.lk button.on {
+  background: #34c75980;
+}
+#roll button[hidden] {
+  display: none;
+}
+#catB {
+  --tint: #ff9f4366;
+}
+[data-ac="cat"] #segT button {
+  flex: 1 1 auto;
+  min-width: 0;
+  padding: 0 4px;
+}
+/* the start screen */
+#deckP {
+  display: none;
+  position: relative;
+  min-width: 0;
+  min-height: clamp(230px, 46vh, 440px);
+  border-radius: 30px;
+  overflow: hidden;
+}
+[data-gm="carrier"] #deckP {
+  display: block;
+}
+#deckV {
+  position: absolute;
+  inset: 9px;
+  border-radius: 22px;
+  overflow: hidden;
+  container-type: size;
+  background: #0d3a50;
+}
+#deckN {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: max(100cqw, 200cqh);
+  aspect-ratio: 2;
+  transform: translate(-50%, -50%);
+  background: center/100% 100%;
+}
+#deckN svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+#deckN path {
+  fill: none;
+  stroke: #ffffffa0;
+  stroke-width: 1.6;
+  vector-effect: non-scaling-stroke;
+}
+#deckN path.on {
+  stroke: #ffbf3d;
+  stroke-width: 3;
+}
+#deckN .pin {
+  transform: translate(-50%, -50%);
+  text-align: center;
+}
+#deckN .pin:hover {
+  transform: translate(-50%, -50%) scale(1.05);
+}
+#deckI {
+  position: absolute;
+  right: 24px;
+  top: 20px;
+  font-size: 14px;
+  text-align: right;
+  color: #ffffffd9;
+  text-shadow: 0 1px 4px #00102a;
+}
+#deckI b {
+  display: block;
+  font-size: 17px;
+  color: #fff;
+}
+/* the panel at the top left */
+#ballH {
+  position: absolute;
+  z-index: 3;
+  left: var(--gap);
+  top: calc(74px + var(--sat));
+  width: 216px;
+  padding: 7px;
+  border-radius: 30px;
+}
+[data-world="sea"]:is([data-mode="fly"], [data-mode="replay"]) #ballH {
+  display: block !important;
+}
+#ballC {
+  display: block;
+  width: 100%;
+  aspect-ratio: 1;
+  border-radius: 23px;
+}
+#ballT {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 8px;
+  padding: 6px 10px 2px;
+  font-size: 13px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+#ballT b {
+  font-size: 16px;
+}
+#ballT span {
+  color: var(--dim);
+}
+[data-world="sea"] #mk.on {
+  display: block;
+}
+[data-world="sea"] #next:not([hidden]) {
+  display: inline-block;
+}
+/* three mode cards */
+.mdW {
+  grid-template-columns: repeat(3, 1fr);
+}
+#modes {
+  width: min(1240px, 100%);
+}
+.md em {
+  display: inline-block;
+  margin: 9px 10px 0;
+  padding: 3px 10px;
+  border-radius: 99px;
+  background: #ffffff26;
+  font-style: normal;
+  font-size: 12.5px;
+  font-weight: 600;
+}
+@media (max-aspect-ratio: 1/1) {
+  .mdW {
+    grid-template-columns: 1fr;
+    gap: 12px;
+    width: min(560px, 100%);
+  }
+  .md {
+    display: grid;
+    grid-template-columns: 46% 1fr;
+    grid-template-rows: 1fr auto auto 1fr;
+    column-gap: 8px;
+    padding: 9px;
+    border-radius: 30px;
+  }
+  .mdP {
+    grid-row: 1 / -1;
+    aspect-ratio: auto;
+    height: 100%;
+    min-height: 122px;
+    max-height: none;
+    margin: 0;
+    border-radius: 22px;
+  }
+  .md b {
+    grid-row: 2;
+    grid-column: 2;
+    align-self: end;
+    font-size: 18px;
+    padding: 0 4px;
+    line-height: 1.15;
+  }
+  .md small {
+    grid-row: 3;
+    grid-column: 2;
+    font-size: 13px;
+    padding: 3px 4px 0;
+  }
+  .md em {
+    grid-row: 4;
+    grid-column: 2;
+    justify-self: start;
+    align-self: start;
+    margin: 7px 4px 0;
+    font-size: 11.5px;
+  }
+  .hgC:nth-child(5) {
+    grid-column: 1 / -1;
+    flex-direction: row;
+    align-items: center;
+    padding: 5px;
+  }
+  .hgC:nth-child(5) i {
+    width: calc(50% - 9px);
+  }
+}
+@media (max-width: 640px) {
+  #ballH {
+    width: 126px;
+    top: calc(132px + var(--sat));
+    padding: 5px;
+    border-radius: 24px;
+  }
+  #ballC {
+    border-radius: 19px;
+  }
+  #ballT {
+    padding: 4px 4px 1px;
+    font-size: 10.5px;
+    gap: 4px;
+  }
+  #ballT b {
+    font-size: 12px;
+  }
+  /* five rows would hide half the picture: two of them side by side */
+  [data-ac="cat"][data-mode="fly"] #cfg {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    column-gap: 14px;
+  }
+  [data-ac="cat"] #tRow {
+    grid-column: 1 / -1;
+  }
+  [data-ac="cat"] #cfg .cr:not(#tRow) {
+    grid-template-columns: 1fr;
+  }
+  [data-ac="cat"] #cfg .cr:not(#tRow) u {
+    grid-column: 1;
+  }
+  [data-ac="cat"] #cfg .gr2 .sg {
+    flex: 1;
+  }
+  [data-ac="cat"] #cfg .gr2 em {
+    display: none;
+  }
+  #deckP {
+    min-height: 0;
+    aspect-ratio: 1.82;
+  }
+  #deckN .pin em {
+    display: none;
+  }
+  #deckN .pin {
+    font-size: 12px;
+    padding: 4px 9px;
+    min-height: 0;
+  }
+  #deckI {
+    right: 20px;
+    top: 16px;
+  }
+  [data-ac="cat"] #machC {
+    display: none !important;
+  }
+  /* short messages stay below the small map */
+  [data-ac="cat"] #res:not(:has(button)) {
+    top: calc(290px + var(--sat));
+  }
+}
+@media (max-height: 560px) {
+  /* the names stand beside the buttons, so five rows fit under the top bar */
+  [data-ac="cat"] #cfg {
+    width: 246px;
+  }
+  [data-ac="cat"] .cr {
+    grid-template-columns: 56px 1fr;
+    column-gap: 4px;
+  }
+  [data-ac="cat"] .cr u {
+    grid-column: 2;
+  }
+  [data-ac="cat"] #cfg :is(kbd, .gr2 em) {
+    display: none;
+  }
+  [data-ac="cat"] #hud {
+    margin-left: 72px;
+  }
+  /* beside the switches, not on top of them */
+  [data-ac="cat"] #toast {
+    margin-left: 250px;
+    max-width: calc(100vw - 292px);
+  }
+  [data-ac="cat"] #segT button {
+    padding: 0 2px;
+    font-size: 11.5px;
+  }
+  [data-ac="cat"] #hud .c {
+    width: 62px;
+  }
+  #ballH {
+    left: auto;
+    right: var(--gap);
+    width: 118px;
+    top: calc(70px + var(--sat));
+    padding: 5px;
+    border-radius: 22px;
+  }
+  #ballC {
+    border-radius: 17px;
+  }
+  #ballT {
+    font-size: 10px;
+    padding: 3px 4px 1px;
+    gap: 4px;
+  }
+  #ballT b {
+    font-size: 11.5px;
+  }
+  .md em {
+    display: none;
+  }
+  #deckP {
+    min-height: 190px;
+  }
+  #deckN .pin {
+    font-size: 11.5px;
+    padding: 4px 9px;
+    min-height: 0;
+    border-radius: 12px !important;
+  }
+}
+@media (max-height: 560px) and (min-aspect-ratio: 1/1) {
+  .hgC:nth-child(5) {
+    grid-column: 1 / -1;
+    flex-direction: row;
+    align-items: center;
+    padding: 4px;
+  }
+  .hgC:nth-child(5) i {
+    width: calc(50% - 7px);
+    height: 34px;
+  }
+  #modes {
+    width: min(900px, 100%);
+  }
+}
+/* smaller windows: the instruments make room for the switches on the left */
+@media (max-width: 1330px) and (min-width: 901px) and (min-height: 561px) {
+  [data-ac="cat"][data-mode="fly"] #hud {
+    margin-left: calc((1330px - 100vw) * 0.9);
+  }
+}
+@media (max-width: 1160px) and (min-width: 901px) and (min-height: 561px) {
+  [data-ac="cat"] #machC {
+    display: none !important;
+  }
+  [data-ac="cat"][data-mode="fly"] #hud {
+    margin-left: 190px;
+  }
+}

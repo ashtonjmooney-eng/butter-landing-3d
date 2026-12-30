@@ -409,6 +409,7 @@ function engTog(i) {
   cfgHud(g, 1);
 }
 function rhSet(v, i) {
+  if (cvOn) return setThrust(v ? 3 : 2);
   if (mode != 'fly' || paused || !isC() || g.crashed || g.done) return;
   if (i) g['q' + i] = v === undefined ? +!g['q' + i] : v;
   else for (let k = 1; k < 5; k++) g['q' + k] = v;
@@ -416,7 +417,7 @@ function rhSet(v, i) {
   if (v === 1 && freeOn && g.th < 0.9 && g.tm != 2) toast('Reheat armed', 'It lights when the throttles are fully forward');
   cfgHud(g, 1);
 }
-const rhAny = () => +!!(g.q1 || g.q2 || g.q3 || g.q4);
+const rhAny = () => +!!((cvOn && g.tm == 3) || g.q1 || g.q2 || g.q3 || g.q4);
 function apSet(v) {
   if (mode != 'fly' || paused || !isC() || !freeOn || g.crashed || g.done) return;
   if (g.down) {
@@ -442,7 +443,7 @@ function apSet(v) {
 // panel at the right of the screen
 function concHud(s, force) {
   const C = isC();
-  document.body.dataset.ac = C ? 'conc' : 'jet';
+  document.body.dataset.ac = C ? 'conc' : cvOn ? 'cat' : 'jet';
   if (!C) return;
   const A = atm(freeOn ? altOf(s) : s.h);
   $('mach').textContent = (s.v / A.a).toFixed(2);

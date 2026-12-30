@@ -1,6 +1,14 @@
 // ---------- menu: landing sim or free flight ----------
 const setMode = m => {
-  cfg.mode = m == 'free' ? 'free' : 'sim';
+  cfg.mode = m == 'free' || m == 'carrier' ? m : 'sim';
+  // the carrier and the Tomcat belong together: choosing one brings the other
+  const cat = cfg.type == '4';
+  if (cat != (cfg.mode == 'carrier')) {
+    cfg.type = cat ? (cfg.typJ && cfg.typJ != '4' ? cfg.typJ : '2') : '4';
+    applyCfg('type');
+    document.querySelectorAll('[data-k=type],[data-k=liv]').forEach(e => e.sync && e.sync());
+  }
+  if (cfg.type != '4') cfg.typJ = cfg.type;
   save();
   document.body.dataset.gm = cfg.mode;
   if (cfg.mode == 'free') requestAnimationFrame(tripMap);
@@ -115,6 +123,14 @@ async function flyFree() {
   L.classList.remove('on');
 }
 $('next').onclick = () => {
+  if (cvOn) {
+    // the other half of the job: a landing after a launch, a launch after a landing
+    cfg.cvs = cvCatN() ? 'final' : '1';
+    save();
+    document.querySelectorAll('[data-k=cvs]').forEach(e => e.sync());
+    $('again').click();
+    return;
+  }
   const at = frK(g.fr);
   trip.from = at;
   if (trip.to == at) trip.to = SKEY[(SKEY.indexOf(at) + 1) % SKEY.length];

@@ -93,8 +93,23 @@
   :root {
     --gap: 10px;
   }
+  /* the whole row fits a 360 pixel phone */
   #top {
-    grid-template-columns: 1fr 1fr;
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: 10px 6px;
+  }
+  #top .grp {
+    gap: 0;
+    padding: 3px;
+    max-width: 100%;
+  }
+  #top .ic {
+    width: 40px;
+    flex: none;
+  }
+  #views select {
+    min-width: 0;
+    flex: 0 1 auto;
   }
   #app {
     grid-row: 2;

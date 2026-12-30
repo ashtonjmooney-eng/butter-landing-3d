@@ -293,8 +293,9 @@ function initFree() {
   g.legend = 1;
 }
 function setThrust(n) {
-  if (mode != 'fly' || paused || !g.free || g.crashed || g.done) return;
-  n = clamp(n, 0, 2);
+  if (mode != 'fly' || paused || !(g.free || cvOn) || g.crashed || g.done) return;
+  if (cvOn && g.cp > 0 && g.cp < 6) return n > 1 ? cvLaunch() : undefined; // on the catapult full power means: launch
+  n = clamp(n, 0, cvOn ? 3 : 2);
   if (n != g.tm) {
     g.tm = n;
     click();

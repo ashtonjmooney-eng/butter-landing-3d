@@ -21,6 +21,7 @@ function posePlane(P, s, cruise) {
     }
     P.P[n].matrixWorldNeedsUpdate = true;
   }
+  if (P.K) return poseCat(P, s, cruise);
   for (const n of ['gearL', 'gearR']) {
     const u = P.P[n].children[0].userData;
     u.mv.position.y = -s.ext * S.ext + (S.short ? S.short * (1 - smooth(0.15, 0.8, cruise ? 0 : s.gr === undefined ? 1 : s.gr)) : 0);

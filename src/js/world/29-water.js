@@ -169,6 +169,7 @@ const WU = {
   sgm: { value: new T.Vector2(1, 1) },
   brk: { value: new T.Vector2(0, 9) },
   foT: { value: foamT },
+  shp: { value: new T.Vector4() }, // the moving ship: how far the sea has slid past her (x, z), 1 when she is there, her speed
   wind: { value: new T.Vector4(1, 0, 3, 0) },
   drift: { value: new T.Vector4() },
   sunC: { value: new T.Color() },
@@ -180,19 +181,52 @@ const WU = {
   shK: { value: 0 }
 };
 const SHD = 'uniform sampler2D shT;uniform mat4 shM;uniform float shK;float depAt(vec3 p){if(shK<.5)return 30.;vec4 h=shM*vec4(p,1.);float e=min(min(h.x,1.-h.x),min(h.z,1.-h.z));return e<=0.?30.:mix(30.,textureLod(shT,h.xz,0.).r*30.,smoothstep(0.,.03,e));}\n';
+// a big ship under way, in her own frame: q.x to starboard, q.y metres behind the bow. w: a point of the water itself, so the foam stays where it was made.
+// x: white water, y: air bubbles under the surface (turquoise), z: calmed water
+const SHIPQ = `vec2 shQ(vec2 p){p-=vec2(0.,-1500.);const float n=.147809,c=.989016;return vec2(4.84+p.x*c+p.y*n,333.5-p.x*n+p.y*c);}
+float shHw(float z){return 20.4*pow(sin(clamp((z-9.2)/150.,0.,1.)*1.5708)+1e-4,1.15)*(1.-.17*smoothstep(262.,327.,z));}`,
+  SHIPW = `${SHIPQ}
+vec3 shFoam(vec2 q,vec2 w){float a=abs(q.x),z=q.y;if(z<-6.||z>9000.||a>70.+z*.2)return vec3(0.);
+ float n=nn(w*.085)*.65+nn(w*.31+5.)*.35,n2=nn(w*.019+9.),f=0.,b=0.,c=0.,u=z-7.5;
+ if(z<340.){float e=a-shHw(z);
+  // the stem throws a sheet of water aside; it falls and rolls away from the hull
+  float e0=1.6+u*.2+(n-.5)*(2.+u*.05),w0=1.5+max(u,0.)*.06,k=smoothstep(-4.,2.,u);
+  f=exp(-pow((e-e0)/w0,2.))*exp(-max(u,0.)/70.)*1.25*k;
+  f=max(f,(1.-smoothstep(e0-1.,e0+.6,e))*exp(-max(u,0.)/75.)*.95*k);
+  // a strip of torn water along the side grows towards the stern
+  float s=1.6+max(u,0.)*.013+n2*max(u,0.)*.016;f=max(f,(1.-smoothstep(s*.25,s,e+(n-.5)*s*.9))*mix(.8,.62,smoothstep(20.,300.,u))*k*(1.-smoothstep(318.,340.,z)));
+  b=(1.-smoothstep(s*.4,s*1.5+1.,e))*.55*k*smoothstep(0.,60.,u)*(1.-smoothstep(300.,340.,z));}
+ float d=z-318.;if(d>0.){float W=17.+7.5*pow(d/45.,.36)+(n2-.5)*min(d*.05,16.),i=1.-smoothstep(W-5.-n*7.,W+1.,a),r=smoothstep(0.,12.,d);
+  // the screws: four boiling streams that melt into one
+  float scr=.5+.5*cos(a*.42),near=exp(-d/120.),st=nn(vec2(q.x*.22+n2*3.,w.y*.012))*.6+nn(vec2(q.x*.6+7.+n*1.5,w.y*.035))*.4;
+  float g=(near*mix(.7,1.15,scr*exp(-d/90.))+(.62*exp(-d/650.)+.2*exp(-d/2400.))*smoothstep(.22,.72,st))*i*mix(.55,1.25,n);
+  g=max(g,exp(-pow((a-W*.8)/(3.+d*.005),2.))*(.6*exp(-d/600.)+.26*exp(-d/2400.))*smoothstep(.2,.7,n*.6+st*.4)*1.25);
+  f=max(f,g*r);b=max(b,i*r*(.95*exp(-d/900.)+.35*exp(-d/3500.)));c=i*r*exp(-d/5200.);}
+ return vec3(clamp(f,0.,1.),b,c);}
+// Kelvin's waves behind any ship: two systems inside 19.5 degrees either side. Returns the slope of the surface, in the ship's frame
+vec2 shWave(vec2 q,float v,float fw){float X=q.y-14.,Y=abs(q.x);if(X<4.||X>7000.)return vec2(0.);
+ float k0=9.81/(v*v),tp=Y/X,D=1.-8.*tp*tp,o=exp(-max(0.,tp-.35355)*X*.07);if(o<.02)return vec2(0.);D=sqrt(max(D,0.));vec2 s=vec2(0.);float R=length(q),am=2.3/sqrt(1.+R*.045);
+ for(int i=0;i<2;i++){float t=i==0?(1.-D)/max(4.*tp,1e-3):(1.+D)/max(4.*tp,1e-3);t=min(t,6.);float c=1./sqrt(1.+t*t),k=k0*(1.+t*t);
+  float g=am*(i==0?.32:1.5*exp(-t*.55))*(.55+.9*exp(-pow((tp-.34)/.05,2.)))*o*(1.-smoothstep(.35,1.4,k*fw));
+  s+=g*k*vec2(t*c*sign(q.x),c)*-sin(k*(X*c+Y*t*c)+.8);}
+ return s*smoothstep(4.,60.,X);}`;
 const WATER_VS = `#include <fog_pars_vertex>
 varying vec2 vP;varying vec3 vL;uniform vec4 uWx;uniform float hs;
 #ifdef SEA3D
+uniform vec4 shp;varying vec2 vS;${SHIPQ}
 uniform sampler2D d0,d1;
 ${SHD}
 #endif
 void main(){vec4 w=modelMatrix*vec4(position,1.);vP=w.xz-uWx.zw;vL=vec3(0.,1.,0.);
 #ifdef SEA3D
+ vS=vP;vP-=shp.xy;
  // the net gets wider with distance; waves finer than the net are averaged away
  float c=max(length(w.xz-cameraPosition.xz)*.03,.05),q=1.-smoothstep(2500.,7000.,c/.03);
  float sh=smoothstep(0.,1.,depAt(w.xyz)/(hs*1.5+.6));
  vec3 D=textureLod(d0,vP/${SEAL[0].toFixed(1)},log2(max(1.,c*${(SEAN / SEAL[0]).toFixed(3)}))).xyz+textureLod(d1,vP/${SEAL[1].toFixed(1)},log2(max(1.,c*${(SEAN / SEAL[1]).toFixed(3)}))).xyz;
- D*=q*sh;w.xyz+=D;vL=vec3(D.y,sh,q);
+ D*=q*sh;
+ if(shp.z>.5){vec2 h=shQ(vS);float u=h.y-7.5;if(u>-9.&&u<330.&&abs(h.x)<60.){float e=abs(h.x)-shHw(h.y);D.y+=(2.6*exp(-pow((e-.9-u*.17)/(1.5+max(u,0.)*.05),2.))*exp(-max(u,0.)/38.)-.9*exp(-pow((u-120.)/50.,2.)-max(e,0.)*.09))*smoothstep(-7.,1.,u);D.xz*=smoothstep(0.,6.,e);}}
+ w.xyz+=D;vL=vec3(D.y,sh,q);
 #endif
  vec4 mvPosition=viewMatrix*w;gl_Position=projectionMatrix*mvPosition;
 #include <fog_vertex>
@@ -206,6 +240,10 @@ float hh(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p
 float nn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(hh(i),hh(i+vec2(1,0)),f.x),mix(hh(i+vec2(0,1)),hh(i+vec2(1,1)),f.x),f.y);}
 vec3 skyAt(vec3 v){float y=max(v.y,0.),s=max(dot(v,uSunDir),0.);vec3 c=mix(uSkyLow,uSkyTop,1.-pow(1.-y,3.2))+uSunTint*(pow(s,6.)*.35*(1.-y)+pow(s,60.)*.5);return mix(c,oc,ovc.x);}
 // rings from rain drops: a drop falls somewhere in each cell, again and again
+#ifdef SEA3D
+uniform vec4 shp;varying vec2 vS;
+${SHIPW}
+#endif
 vec2 rings(vec2 p,float t,float k){vec2 c=floor(p),f=p-c,o=vec2(0.);float h=hh(c),q=fract(t*(.9+.5*h)+h*7.),n=floor(t*(.9+.5*h)+h*7.);vec2 m=vec2(hh(c+n),hh(c-n+3.))*.5+.25,d=f-m;float l=length(d)+1e-4,w=(l-q*.42)*34.;
 return step(hh(c+n*1.7),k)*(d/l)*cos(w)*exp(-w*w*.12)*(1.-q)*1.5;}
 void main(){
@@ -221,6 +259,9 @@ void main(){
  vec2 s=a.xy*k.x+b.xy*k.y+c.xy*k.z;
  // waves smaller than a pixel become roughness: the spread of slopes that the mipmaps averaged away
  float v2=.5*(k.x*k.x*max(0.,a.z-dot(a.xy,a.xy))+k.y*k.y*max(0.,b.z-dot(b.xy,b.xy))+k.z*k.z*max(0.,c.z-dot(c.xy,c.xy)))+.0006+.00035*U*mix(.5,1.4,gu);
+#ifdef SEA3D
+ vec3 wk=vec3(0.);if(shp.z>.5){vec2 q=shQ(vS),e;if(q.y>-20.&&q.y<9000.&&abs(q.x)<80.+q.y*.5){wk=shFoam(q,wp);s*=1.-.45*wk.z;e=shWave(q,shp.w,fw);s+=vec2(e.x*.989016-e.y*.147809,e.x*.147809+e.y*.989016);}}
+#endif
  float rain=wind.w;if(rain>.01){v2+=.0016*rain;if(D<130.){float q=1.-smoothstep(50.,130.,D);s+=(rings(wp*1.1,uT*1.3,rain)+rings(wp*1.7+9.,uT*1.6+3.,rain)+rings(wp*2.9+4.,uT*1.9+5.,rain))*.34*q;}}
  vec3 N=normalize(vec3(-s.x,1.,-s.y));
  float nv=dot(N,V);if(nv<.03)N=normalize(N+V*(.03-nv));nv=max(dot(N,V),.02);
@@ -235,6 +276,9 @@ void main(){
  vec3 E=amb+sunC*max(uSunDir.y,0.)*.3183;float w=clamp(U/19.,0.,1.35);
  vec3 dc=mix(deep,vec3(.030,.044,.040),ovc.y*.55+.08*w),shl=mix(vec3(.13,.30,.27),vec3(.2,.24,.2),ovc.y);
  vec3 body=mix(dc,shl,exp(-dep*.21)*.85);body=mix(body,vec3(.46,.42,.32),exp(-dep*1.5)*.6);
+#ifdef SEA3D
+ body=mix(body,vec3(.10,.34,.36),clamp(wk.y,0.,1.)*.62);
+#endif
  float cr=clamp(vL.x/(hs*.5+.35)*.5+.5,0.,1.),thin=max(0.,dot(-V.xz,uSunDir.xz))*.8+.25;
  body+=vec3(.006,.052,.044)*smoothstep(.45,1.,cr)*thin*clamp(hs*.6,0.,1.4)+vec3(.003,.018,.016)*clamp(dot(s,-V.xz)*2.,0.,1.);
  // troughs of a high sea see less sky than the crests
@@ -248,6 +292,9 @@ void main(){
  if(brk.x>.0002){float q=(a.w*sgm.x*k.x+b.w*sgm.y*k.y)/length(sgm)+(c.w*.55+(fo-.5)*1.3)*(1.-fa),z=brk.y-gu*.5+.55,m=smoothstep(z,z+1.9,q);
   fm=smoothstep(.9-m*.95,1.65-m*.75,fo+.12)*step(.002,m)*mix(.45,1.,m)*mix(.35+.85*fo,1.,m*m)+m*(1.-m)*.45*(.4+fo);fm=mix(fm,brk.x*(.6+gu*.8)*cm.x,fa);
   mat2 R=mat2(wind.x,-wind.y,wind.y,wind.x);vec2 p=R*wp;float st=nn(vec2(p.x/38.,(p.y+nn(p/29.)*11.)/3.6))*nn(vec2(p.x/13.,(p.y+nn(p/11.)*4.)/1.5)+7.),sm=smoothstep(.25,.85,st)*smoothstep(13.,30.,U)*.38*cm.x;fm=max(fm,smoothstep(1.-sm,1.9-sm,fo+.25)*.5*step(.001,sm)*(1.-fa*.6));}
+#ifdef SEA3D
+ if(wk.x>.002){float m=wk.x;fm=max(fm,smoothstep(1.02-m,1.6-m*.75,fo+.14)*mix(.55+.6*fo,1.,m*m));}
+#endif
  if(dep<8.){float br=nn(wp/23.+uT*.02),ph=dep*.95+drift.z*.21+br*1.6+nn(wp/90.)*2.,m=smoothstep(.55,1.,sin(ph*3.1416))*exp(-dep*.42)*(.8+w)+smoothstep(1.1,.1,dep)*.9;m=clamp(m,0.,1.);fm=max(fm,smoothstep(1.-m,1.5-m,fo+.12)*step(.001,m));}
  col=mix(col,vec3(.76,.80,.81)*E*1.05,clamp(fm,0.,1.)*.88);
  // spray in a gale hides the surface

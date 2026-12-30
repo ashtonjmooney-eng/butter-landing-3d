@@ -279,6 +279,7 @@ const buildMap = { city: () => buildCity(), valley: () => buildValley(), island:
 // airports: the shared kit, with options per place
 const apOpt = { city: {}, valley: { look: 1 }, island: { bare: 1, notw: 1, noal: 1 }, bay: { in: 1560, sea: 1, look: 2 }, lax: { bare: 1, notw: 1 } };
 function siteAirport(k, L) {
+  if (k == 'sea') return seaPort(); // the aircraft carrier: src/js/carrier
   const s = SITES[k],
     A = makeAirport(L, { ...apOpt[k], rw: s.rw });
   if (k == 'bay') {

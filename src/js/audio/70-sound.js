@@ -244,6 +244,7 @@ function say(c, force) {
   s.speak(u);
 }
 function onEvent(e) {
+  if (cvOn) catEvent(e);
   if (e.id == 'call') say(e.c);
   else if (e.id == 'boom') boom(e.k);
   else if (e.id == 'reheat') {
@@ -309,6 +310,11 @@ function sound(s, on) {
     S(eng.gain, 0.0);
     S(rg.gain, 0);
     concSnd(s, on, t, S);
+  }
+  if (cvOn) {
+    S(eng.gain, 0);
+    S(bg_.gain, 0);
+    catSnd(s, on, t, S);
   }
 }
 

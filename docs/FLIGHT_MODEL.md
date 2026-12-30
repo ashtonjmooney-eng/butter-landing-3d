@@ -62,6 +62,26 @@ Results from `npm run test:concorde`, 40 t of fuel, autopilot climb:
 
 Test landings: 146 to 293 ft/min with no tail strike. The tail clears the ground by little, so changes to `CS.ta` (.236), `CS.trim` (.155) or `CS.ge` (13) need the landing test again.
 
+## The carrier (`carrier/73-carrier-flight.js`)
+
+`cvOn` is true in the mode `carrier` (`cfg.mode`), map `sea`. The landing frame is the one every airport uses: `g.d` runs along the **angled deck**, `y=0` is the deck, the sea is 20 m lower. The ship stands still in this frame and the sea slides past her, so `g.v` is the speed **over the deck**; the speed through the air is `g.v + g.wH`, about 25 knots more.
+
+| Piece | Names |
+|---|---|
+| Ship: size, angle, wires, catapults, speed | `CV`; ship frame to landing frame `cvL`, back `cvH` |
+| Slow heave, pitch and roll of the deck | `cvMove(t)`, height of a deck point `cvY(x, d, t)` |
+| Catapult: 1 rolls up, 2 launch bar and deflector, 3 ready and waits for Launch, 4 salute at full power, 5 stroke, 6 away | `g.ct` which one, `g.cp` step, `g.cs` metres run, `g.jb` deflector, `g.lb` launch bar |
+| Wire: number, metres pulled out, wave in the rope | `g.wi`, `g.wp`, `g.wq`, `g.wh`; force `g.wf` is set for the energy of the jet, so every trap is about 90 m long |
+| Hook: switch, angle, bounce | `g.hs`, `g.hk`, `g.hb` |
+| Light: how far off the slope, wave-off | `g.mb`, `g.wo` |
+| Air behind the ship (a little lift, then a sink) | "the ship leaves a hole in the air" |
+| Wings, air brake, afterburners, angle of attack | `g.sw`, `g.sb`, `g.ab1/2`, `g.al` |
+| Grade of a pass | `g.grade`, `g.notes` |
+
+With wheels or full flaps down the stick sets the attitude, and centred it holds the 3.5 degree slope. Clean, it sets roll rate and g, and the jet can loop and roll.
+
+Measured by `npm run test:carrier`: 151 knots through the air after a 2.8 s stroke at 2.6 g; 137 knots at the wire, stopped in 3.0 s and 89 m. Nobody gets help: hands off the stick ends on wire 4, following the light gives wire 2 or 3.
+
 ## Tuning safely
 
 Change one number, run `npm test`, and compare the ft/min figures: A320 202, A330 184, 777 176, Concorde 206. They repeat closely between runs, so a jump means the feel changed.

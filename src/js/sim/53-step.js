@@ -14,6 +14,21 @@ function step(dt) {
     Vt = vref(g),
     fu = S.conc ? 0 : 1 - g.fl,
     trim = (S.trim || 0.05) + 0.05 * fu;
+  if (S.cat) {
+    if (g.phase == 'air' && !ready) {
+      simT -= dt;
+      g.t = simT;
+      return;
+    }
+    if (g.phase != 'crash') stick();
+    if (held('left')) mx = clamp(mx - dt * 0.9);
+    if (held('right')) mx = clamp(mx + dt * 0.9);
+    g.sy += (clamp((0.5 - my) * 2, -1, 1) - g.sy) * Math.min(dt * 13, 1);
+    g.sx += (clamp((mx - 0.5) * 2, -1, 1) - g.sx) * Math.min(dt * 13, 1);
+    cvStep(dt, S);
+    stepEnd(dt);
+    return;
+  }
   if (S.conc) concEng(dt);
   const move = (a, b, r) => a + clamp(b - a, -r * dt, r * dt);
   g.fl = move(g.fl, g.fs / 4, 0.14);
@@ -272,6 +287,10 @@ function step(dt) {
     }
   } else if (g.phase == 'crash') stepCrash(dt);
   wingStep(dt);
+  stepEnd(dt);
+}
+// the shaking and the red-out die down, and the moment is written down for the replay
+function stepEnd(dt) {
   g.tr = Math.max(0, g.tr - dt * (g.r > 4 ? 0.62 : 0.8));
   if (g.redT) {
     g.redA = (g.redA || 0) + dt;

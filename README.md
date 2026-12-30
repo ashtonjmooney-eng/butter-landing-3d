@@ -1,6 +1,6 @@
 # Butter Landing 3D
 
-Land airliners as softly as you can, fly between five airports, or take Concorde to Mach 2.
+Land airliners as softly as you can, fly between five airports, take Concorde to Mach 2, or launch an F-14 from an aircraft carrier.
 
 **Play:** open **Butter Landing 3D** in Applications. To install it, double-click `Install App.command` (Macs with Apple silicon). Or open `dist/butter_landing_3d_v2.html` in Chrome.
 

@@ -76,7 +76,7 @@ const fillR = () => document.querySelectorAll('input[type=range]').forEach(e => 
       s = String(Math.floor(t)).padStart(2, '0') + ':' + String(Math.round((t % 1) * 60)).padStart(2, '0');
     document.querySelectorAll('.tod').forEach(o => (o.textContent = s));
   };
-$('seg').innerHTML = VIEWS.map(v => `<button data-v="${v}">${v.replace(' cam', '')}</button>`).join('');
+$('seg').innerHTML = VIEWS.map(v => `<button data-v="${v}">${viewN(v)}</button>`).join('');
 const segSync = () => {
     document.body.dataset.view = cfg.view;
     segS();

@@ -50,7 +50,7 @@ function showTyres(P, s) {
   }
 }
 // flaps slide back and rotate down about their own hinge line
-const FL_A = { C: ['UP', 'VISOR', '5°', '12.5°', ''], A: ['0', '1', '2', '3', 'FULL'], B: ['UP', '5', '15', '25', '30'] },
+const FL_A = { T: ['UP', 'HALF', 'FULL', '', ''], C: ['UP', 'VISOR', '5°', '12.5°', ''], A: ['0', '1', '2', '3', 'FULL'], B: ['UP', '5', '15', '25', '30'] },
   SP_N = ['OFF', 'LAND', 'HALF', 'FULL'];
 const _fA = new T.Matrix4(),
   _fB = new T.Matrix4(),

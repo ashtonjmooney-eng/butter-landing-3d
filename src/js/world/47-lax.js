@@ -330,7 +330,7 @@ function buildLax() {
   const glassW = M(0x86aebf, { metalness: 0.55, roughness: 0.14 }),
     roofW = M(0xf0f1f0, { roughness: 0.5 }),
     narrow = parkKinds.map((k, i) => (SPEC[k[0]].id == 'A320' ? i : -1)).filter(i => i >= 0),
-    wide = parkKinds.map((k, i) => (SPEC[k[0]].id == 'A320' ? -1 : i)).filter(i => i >= 0);
+    wide = parkKinds.map((k, i) => (SPEC[k[0]].id == 'A320' || k[0] > 3 ? -1 : i)).filter(i => i >= 0); // no fighters at the gates
   const hall = (x0, x1, a0, a1, h = 11) => {
     const w = x1 - x0,
       d = a1 - a0,

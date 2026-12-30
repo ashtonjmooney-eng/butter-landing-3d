@@ -132,7 +132,7 @@ function tick(rdt, now) {
         let n = dt;
         while (n > 1e-5) {
           const q = Math.min(n, 1 / 60);
-          if (!g.done || (g.phase == 'crash' && simT - g.crT < 16)) step(q);
+          if (!g.done || (g.phase == 'crash' && simT - g.crT < 16) || (cvOn && g.stp && simT - g.stp < 14)) step(q);
           else {
             simT += 0;
           }
@@ -154,7 +154,7 @@ function tick(rdt, now) {
     siteLod(s);
     const v = s.crashed && !['Side', 'Runway'].includes(view) ? 'Chase' : view,
       cp = v == 'Cockpit',
-      cb = v == 'Cabin';
+      cb = v == 'Cabin' && !plane.S.cat;
     plane.hideNose = cp || cb;
     plane.cabin = cb;
     posePlane(plane, s);
@@ -166,6 +166,7 @@ function tick(rdt, now) {
     showMarks(s.t);
     cfgHud(s);
     cameraStep(s, plane, view, mode == 'replay' && !rp.play ? 0.1 : dt, rdt);
+    if (cvOn) cvGear(s, s.t);
     wxDraw(s);
     if (cb) plane.P.gearN.visible = false;
     {
@@ -174,7 +175,7 @@ function tick(rdt, now) {
     }
     particles(s.t);
     if (cp || cb) {
-      const D = clean(() => (cb ? (plane.S.conc ? cabinDeck() : jetCabin()) : plane.S.conc ? concDeck() : jetDeck(plane.S.id == 'B777', plane.S.id))),
+      const D = clean(() => (cb ? (plane.S.conc ? cabinDeck() : jetCabin()) : plane.S.conc ? concDeck() : plane.S.cat ? catDeck() : jetDeck(plane.S.id == 'B777', plane.S.id))),
         u = D.userData,
         n = U.uNight.value,
         q = seatOf(),
@@ -236,6 +237,7 @@ function tick(rdt, now) {
   }
   parkStep();
   treeStep();
+  cvSea(at + wxClk, mode != 'title' && simMap == 'sea' ? 1 : 0);
   waterStep(s, at + (mode == 'title' ? 0 : wxClk));
   draw();
 }
@@ -263,12 +265,16 @@ function hud(s, ang, dist) {
   const left = Math.round(1500 + len - s.d),
     app = s.d < 1500;
   $('altL').textContent = 'Altitude';
+  $('pchL').textContent = 'Pitch';
+  $('pchU').textContent = 'degrees';
   $('rwl').textContent = app ? (1500 - s.d >= 3000 ? ((1500 - s.d) / 1000).toFixed(1) + ' km' : Math.round(1500 - s.d) + ' m') : left + ' m';
   $('rwn').textContent = app ? 'To runway' : 'Runway left';
   $('rwl').style.color = s.down && left < 400 ? '#ff8a80' : '';
   $('rwp').style.width = clamp(app ? (s.d - g.d0) / (1500 - g.d0) : left / len) * 100 + '%';
   $('rwp').style.background = !app && left < 400 ? '#ff8a80' : '#fff';
   if (freeOn) freeHud(s);
+  if (cvOn) cvHud(s);
+  else if (!$('catB').hidden || $('brkB').hidden) $('catB').hidden = !($('brkB').hidden = false);
   if (isC()) concHud(s);
   $('rud').classList.toggle('on', mode == 'fly' && !s.crashed && Math.abs(s.wX) > 1.5 && !g.done && (s.down ? !!g.landed || !g.free : (freeOn ? g.agl || 0 : alt) < 700));
   $('roll').classList.toggle('on', !!s.down && !s.crashed && mode == 'fly' && !g.done);

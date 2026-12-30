@@ -67,7 +67,7 @@ function wxWind() {
     u += v * 0.35 * wxN(t, 4) + (r < 120 ? 6 * (1 - r / 120) : 0);
   }
   g.wX = x;
-  g.wH = h;
+  g.wH = h + (cvOn ? CVW : 0); // the ship steams into the wind
   g.wmZ = g.wmH * k;
   const alt = Math.max(0, g.h * 3.28);
   g.wV = u * 98 * lerp(0.3, 1, clamp(alt / 400));

@@ -15,6 +15,7 @@ npm run test:weather   # the Tab wheel, every weather, crosswind landings, repla
 npm run test:crash     # sea, hill and belly-landing crashes
 npm run test:wings     # wing strikes: scrape, bend, torn off with an explosion, building
 npm run test:menu      # clicks through the menu: Play, hangar drop, livery, mode, airport, Fly
+npm run test:carrier   # the carrier and the F-14: 4 catapults, wires, mistakes, a circuit, replay
 npm run test:voice     # the Airbus GPWS voice: every clip decodes, fallbacks, height calls on a landing
 npm run test:headbob   # the Headbob switch in the hangar: 4 aircraft, tempo, intensity; hiding the UI
 npm run versions       # pack the older versions named in src/versions/list.json (then build)

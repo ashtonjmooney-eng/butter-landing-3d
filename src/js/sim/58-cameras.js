@@ -66,7 +66,7 @@ function camFor(v, s, P) {
 let chaseX = 0,
   chaseY = 0;
 function cameraStep(s, P, v, dt, rt_) {
-  if (s.crashed && v != 'Side' && v != 'Runway') v = 'Chase';
+  if ((s.crashed && v != 'Side' && v != 'Runway') || (P.S.cat && v == 'Cabin')) v = 'Chase';
   let c;
   if (s.crashed && v == 'Chase') {
     camS.cx = camS.cx === undefined ? s.x : lerp(camS.cx, s.x, 1 - Math.exp(-dt * 3));
@@ -81,7 +81,7 @@ function cameraStep(s, P, v, dt, rt_) {
     c.q = lookQ(c.pos, new V3(camS.cx, camS.cy + 2.5, lerp(-7, P.S.nz * 0.25, t)), new V3(0, 1, 0));
   } else {
     camS.cx = camS.cy = undefined;
-    c = camFor(v, s, P);
+    c = P.S.cat ? cvCam(v, s, P, dt) : camFor(v, s, P);
   }
   if (freeOn) {
     c = freeCam(c, s, v, dt);

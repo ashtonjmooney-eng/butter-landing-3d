@@ -48,6 +48,9 @@ function results(t, c, st, sub) {
 function ui() {
   document.body.dataset.mode = mode;
   document.body.classList.toggle('paused', paused);
+  $('next').textContent = !cvOn ? 'Fly onward' : cvCatN() ? 'Practise the landing' : 'Launch from the catapult';
+  if (cvOn) $('next').hidden = false;
+  $('again3').textContent = cvOn ? 'Start again' : 'Restart approach';
   if (mode != 'fly' || !g.done) $('rwrap').classList.remove('on');
   else $('rwrap').classList.add('on');
 }
@@ -61,7 +64,8 @@ const SEL = {
     ['2', 'Airbus A320neo'],
     ['0', 'Airbus A330-200'],
     ['1', 'Boeing 777-200ER'],
-    ['3', 'Concorde']
+    ['3', 'Concorde'],
+    ['4', 'F-14 Tomcat']
   ],
   liv: LIV.map((l, i) => [String(i), l.n + ' livery']),
   len: [
@@ -85,6 +89,7 @@ const SEL = {
   ],
   voice: Object.entries(VOICES).map(([k, v]) => [k, v.n]),
   view: VIEWS.map(v => [v, v]),
+  cvs: CVST.map(c => [c[0], c[1]]),
   cst: [
     ['rwy', 'On the runway'],
     ['m1', 'Mach 0.95, climbing'],
@@ -107,7 +112,7 @@ const SEL = {
 };
 document.querySelectorAll('[data-k]').forEach(e => {
   const k = e.dataset.k;
-  if (SEL[k]) e.innerHTML = SEL[k].map(o => `<option value="${o[0]}">${o[1]}</option>`).join('');
+  if (SEL[k]) e.innerHTML = SEL[k].filter(o => k != 'type' || o[0] != '4').map(o => `<option value="${o[0]}">${o[1]}</option>`).join('');
   const set = () => {
     e.type == 'checkbox' ? (e.checked = cfg[k]) : (e.value = cfg[k]);
   };
@@ -121,16 +126,20 @@ document.querySelectorAll('[data-k]').forEach(e => {
   });
 });
 // Concorde has liveries of its own; each kind remembers its last one
+const livOk = l => !!l && !!l.sst == (cfg.type == '3') && !!l.navy == (cfg.type == '4');
 function livFill() {
-  const c = cfg.type == '3';
-  if (LIV[+cfg.liv] && !!LIV[+cfg.liv].sst != c) cfg.liv = c ? cfg.livC : cfg.livJ;
-  if (!LIV[+cfg.liv] || !!LIV[+cfg.liv].sst != c) cfg.liv = c ? '15' : '0';
-  cfg[c ? 'livC' : 'livJ'] = cfg.liv;
+  // every kind of aircraft has its own paint schemes, and each kind remembers the last one
+  const c = cfg.type == '3',
+    n = cfg.type == '4',
+    kp = c ? 'livC' : n ? 'livN' : 'livJ';
+  if (!livOk(LIV[+cfg.liv])) cfg.liv = cfg[kp];
+  if (!livOk(LIV[+cfg.liv])) cfg.liv = c ? '15' : n ? '20' : '0';
+  cfg[kp] = cfg.liv;
   document.querySelectorAll('[data-k=liv]').forEach(e => {
-    e.innerHTML = LIV.map((l, i) => (!!l.sst == c ? `<option value="${i}">${l.n} livery</option>` : '')).join('');
+    e.innerHTML = LIV.map((l, i) => (livOk(l) ? `<option value="${i}">${l.n} livery</option>` : '')).join('');
     e.value = cfg.liv;
   });
-  document.body.dataset.mt = c ? 'conc' : 'jet';
+  document.body.dataset.mt = c ? 'conc' : n ? 'cat' : 'jet';
 }
 function applyCfg(k) {
   if (k == 'cseat') lookS.yaw = lookS.p = 0;
@@ -165,8 +174,8 @@ function applyCfg(k) {
     view = cfg.view;
     segSync();
   }
-  $('tiltB').hidden = cfg.type == '2';
-  $('cabB').hidden = isC();
+  $('tiltB').hidden = cfg.type == '2' || cfg.type == '4';
+  $('cabB').hidden = isC() || cfg.type == '4';
 }
 function freePlane(p) {
   p.root.removeFromParent();
@@ -183,9 +192,11 @@ function loadPlane() {
   plane = dryAir(clean(() => buildPlane(+cfg.type, +cfg.liv)));
   LF.add(plane.root);
   dropDecks((plane.S.conc ? 'conc' : plane.S.id) + qual);
-  $('tiltB').hidden = cfg.type == '2';
-  $('cabB').hidden = isC();
-  document.body.dataset.ac = isC() ? 'conc' : 'jet';
+  $('tiltB').hidden = cfg.type == '2' || cfg.type == '4';
+  $('cabB').hidden = isC() || cfg.type == '4';
+  document.body.dataset.ac = isC() ? 'conc' : plane.S.cat ? 'cat' : 'jet';
+  viewNames();
+  if (!plane.S.cat && tSnd) tSnd.out.gain.setTargetAtTime(0, au.currentTime, 0.05);
   if (!isC() && cSnd) cSnd.out.gain.setTargetAtTime(0, au.currentTime, 0.05);
 }
 livFill();
@@ -247,12 +258,15 @@ function fly() {
     flyFree();
     return;
   }
-  document.body.dataset.world = 'sim';
+  const cv = cfg.mode == 'carrier',
+    at = cv ? 'sea' : cfg.map;
+  document.body.dataset.world = cv ? 'sea' : 'sim';
   audio();
-  busy('Preparing ' + names[cfg.map] + '…', () => {
+  busy('Preparing ' + (cv ? SITES.sea.name : names[at]) + '…', () => {
     leaveFree();
     dropDemo();
-    showMap(cfg.map);
+    cvOn = cv;
+    showMap(at);
     loadPlane();
     setTime(cfg.time);
     mode = 'fly';
@@ -277,6 +291,9 @@ function toTitle() {
       plane = null;
     }
     leaveFree();
+    cvOn = false;
+    document.body.dataset.ac = 'jet';
+    viewNames();
     document.body.dataset.world = 'sim';
     demoInit();
     ui();
@@ -515,7 +532,11 @@ addEventListener('keydown', e => {
     if (!ready) my = 0.5;
     ready = true;
   }
-  if (a == 'brk') input.brk = 1;
+  if (a == 'brk') {
+    if (cvOn && g.cp > 0 && g.cp < 6) {
+      if (!e.repeat) cvLaunch();
+    } else input.brk = 1;
+  }
   if (a == 'rev') input.rev = 1;
   if (btn && (a || c == 'Space')) document.activeElement.blur();
   if (e.repeat) return;
@@ -535,10 +556,11 @@ addEventListener('keydown', e => {
     if (isC() && freeOn) document.querySelector(`#segX [data-i="${tx >= 8 ? 1 : tx * 2}"]`).click();
   } else if (/^en\d$/.test(a || '')) engTog(+a[2]);
   else if (a == 'gear') setGearSel(g.gs ? 0 : 1);
+  else if (a == 'hook') setHook(g.hs ? 0 : 1);
   else if (a == 'flap') setFlap(g.fs >= flMax() ? 0 : g.fs + 1);
   else if (a == 'flapB') setFlap(g.fs - 1);
-  else if (a == 'spoil') setSpoil((g.sm + 1) % 4);
-  else if (a == 'spoilB') setSpoil((g.sm + 3) % 4);
+  else if (a == 'spoil') setSpoil(cvOn ? 1 + (g.sm % 3) : (g.sm + 1) % 4);
+  else if (a == 'spoilB') setSpoil(cvOn ? 1 + ((g.sm + 1) % 3) : (g.sm + 3) % 4);
   else if (c == 'Enter' && g.done) (reset(), ui());
 });
 addEventListener('keyup', e => {

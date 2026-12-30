@@ -4,7 +4,7 @@
 
 1. Add an entry with `LIV.push({...})` in `aircraft/12-liveries-more.js`: `n` menu name, `t` title on the fuselage, `base` `belly` `eng` `ring` `tip` `tc` `fin` colours, `font`, `ls` letter spacing, `reg` registration.
 2. Add `art.<n>` for the fuselage and `finArt.<n>` for the fin. They draw in unit space: `x` 0 nose to 1 tail, `y` 0 top to 1 bottom.
-3. **Add it at the end of the list.** The saved setting is an index, so inserting in the middle changes everyone's choice. Indexes 15 to 19 are Concorde only (`sst: 1`), so airliner liveries added now start at 20.
+3. **Add it at the end of the list.** The saved setting is an index, so inserting in the middle changes everyone's choice. Indexes 15 to 19 are Concorde only (`sst: 1`), 20 to 23 are the F-14's squadrons (`navy: 1`), so liveries added now start at 24.
 4. Airlines must be invented.
 
 Concorde liveries need `sst: 1`; their paint is drawn in `concTex()` in `concorde/20-model.js`.

@@ -10,7 +10,12 @@ const parkKinds = [
     [2, 9],
     [0, 12],
     [1, 5],
-    [0, 11]
+    [0, 11],
+    // on the carrier: the F-14 of the four squadrons, wings swept back
+    [4, 20],
+    [4, 21],
+    [4, 22],
+    [4, 23]
   ],
   parkG = new T.Group(),
   parkM = {};
@@ -55,7 +60,7 @@ function parkMerge(kind, min, cut = 0) {
   LODMIN = min;
   const P = clean(() => buildPlane(kind[0], kind[1], 1));
   LODMIN = 0;
-  posePlane(P, parkStill, false);
+  posePlane(P, P.K ? { ...parkStill, sw: 68, en1: 0 } : parkStill, false);
   P.flaps.forEach(o => (o.visible = false));
   P.strobes.forEach(([o]) => (o.visible = false));
   P.root.updateMatrixWorld(true);
@@ -144,7 +149,9 @@ function parkStep() {
   for (const q of parkL) {
     parkS.center.set(q.x + world.position.x, 8 + (q.y || 0), q.z + d);
     const r = parkS.center.distanceTo(cam.position) * (cam.fov / 60);
-    q.l = !parkF.intersectsSphere(parkS) || r > 5200 ? 4 : r < near ? 0 : r < (qual == 'high' ? 1200 : 700) ? 1 : r < (qual == 'high' ? 2200 : 1100) ? 2 : 3;
+    // the jets on the carrier are small and full of detail, so they change to the lighter copies sooner
+    const f = q.k > 4 ? 0.2 : 1;
+    q.l = !parkF.intersectsSphere(parkS) || r > 5200 ? 4 : r < near * f ? 0 : r < (qual == 'high' ? 1200 : 700) * f ? 1 : r < (qual == 'high' ? 2200 : 1100) * f ? 2 : 3;
     key += q.l;
   }
   if (key === parkKey) return;

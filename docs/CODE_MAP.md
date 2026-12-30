@@ -84,7 +84,7 @@ Retractable landing gear: skin panels fold open, the legs swing out and lock, an
 
 `bayMat` `doorIn` `skinPatch()` `gearDoors()` `stayLinks()` `_gA` `_gB` `_gC` `hinge` `setGear()`
 
-## `src/js/aircraft/15-build-plane.js` (420 lines)
+## `src/js/aircraft/15-build-plane.js` (421 lines)
 
 `buildPlane()`
 
@@ -106,13 +106,19 @@ The jets' engines: nacelle with a rolled lip, twisted fan blades, spinner, vanes
 
 `ENG` `fanBlades()` `engine()`
 
+## `src/js/tomcat/19-tomcat-sound.js` (125 lines)
+
+Sounds of the F-14 and of the flight deck. All of them are made from noise and simple tones, like the rest of the game
+
+`tSnd` `catSnd()` `catEvent()`
+
 ## `src/js/concorde/20-model.js` (1370 lines)
 
 Concorde. Metres, z=0 at the main gear, nose toward -z. Figures from the production aircraft: 61.66 m long, 25.6 m span, 12.2 m tall
 
 `CS` `cN` `cBot` `cVis` `cTop` `cWid` `cSec` `cPt` `cSkin()` `cFuv` `concArt()` `concTex()` `cwTex` `cwMat()` `cLoft()` `cHinge` `cAt` `cPart` `flameM` `coneG` `heatSc` `heatM` `heatPl` `heatOn` `heatRT` `vapM` `buildConc()` `_cq` `poseConc()`
 
-## `src/js/concorde/21-flight.js` (464 lines)
+## `src/js/concorde/21-flight.js` (465 lines)
 
 Air, engines and flight
 
@@ -123,6 +129,30 @@ Air, engines and flight
 Sound: four jets with their own spool, the crackle of the jet blast, reheat thunder, the double boom
 
 `cSnd` `concSnd()` `boom()`
+
+## `src/js/tomcat/23-model.js` (717 lines)
+
+F-14 Tomcat. Metres, z=0 at the main wheels, nose toward -z. Below, s = metres behind the tip of the nose probe (z = TCN + s)
+
+`TCN` `TS` `tcAt()` `TCF` `TCC` `TCE` `TCB` `spw` `tcBody()` `tcSill` `tcGlass` `smx` `tcTop()` `tcBot` `tcSkin()` `tcWeld()` `tcFoil()` `tcSwing` `tcMesh` `tcUp` `tcDn` `buildCat()`
+
+## `src/js/tomcat/24-parts.js` (792 lines)
+
+F-14: cockpit seen from outside, wings with slats, flaps and spoilers, nozzles, landing gear, launch bar, tail hook, stores
+
+`catCockpit()` `catWing()` `catNozTex` `catNozzle()` `catLink` `catBayM` `catBay` `catDoor()` `catNac` `catMainGear()` `catNoseGear()` `catHook()` `catStores()` `_tq` `_tA` `_tB` `catLeg` `catFold()` `poseCat()`
+
+## `src/js/tomcat/25-paint.js` (741 lines)
+
+F-14 paint: flat navy greys with panel lines, touched-up patches, stains and invented squadron markings
+
+`catPM` `catPaint` `catTx` `catTex()` `catStripe` `catSplit` `catAnchor`
+
+## `src/js/carrier/26-carrier-hud.js` (398 lines)
+
+What the player sees around the picture on a carrier flight: start screen, landing aid, hook and thrust rows, distance to the ship
+
+`CVST` `CVPIN` `CVIEW` `viewN` `cvCatN` `cvSetup()` `cvCards()` `viewNames()` `cvRows()` `cvHud()` `cvAid()` `cvBallC()` `cvScope()`
 
 ## `src/js/world/27-airport-kit.js` (536 lines)
 
@@ -136,11 +166,11 @@ Airport gates: the terminal front, the passenger bridge, the markings on the sta
 
 `gtM` `gtSide` `gtWheel` `wheels4` `gtRail` `gtMan()` `gtCone` `gtBags` `GSE` `gse` `gtTunnel()` `gtBridge()` `gtSigns` `gtSign()` `gtPlant` `gtEnds` `gtRoofs` `gtTerminal()` `gtMarks()` `gtPM` `gtPaint()` `gtStand()` `gtBlock()` `gtShade` `standT` `standCopy()`
 
-## `src/js/world/29-water.js` (479 lines)
+## `src/js/world/29-water.js` (526 lines)
 
 Water: a simulated sea. Three sets of 48 waves, each as long, as high and as fast as the wind makes it
 
-`SEAW` `SEAL` `SEAB` `SEAN` `seaSets` `seaCam` `seaU` `seaPass` `seaD` `seaS` `seaKey` `seaWind()` `seaDraw()` `foamT` `WU` `SHD` `WATER_VS` `WATER_FS` `mkWater` `waterMat` `waterL` `waterD` `ogWater` `isOg` `floU` `floM` `afloat()` `shoreMaps` `shoreMap()` `SHORE` `_wm` `seaGeo` `flatGeo` `seaNet()` `seaFollow()` `waterStep()`
+`SEAW` `SEAL` `SEAB` `SEAN` `seaSets` `seaCam` `seaU` `seaPass` `seaD` `seaS` `seaKey` `seaWind()` `seaDraw()` `foamT` `WU` `SHD` `SHIPQ` `SHIPW` `WATER_VS` `WATER_FS` `mkWater` `waterMat` `waterL` `waterD` `ogWater` `isOg` `floU` `floM` `afloat()` `shoreMaps` `shoreMap()` `SHORE` `_wm` `seaGeo` `flatGeo` `seaNet()` `seaFollow()` `waterStep()`
 
 ## `src/js/world/30-materials.js` (297 lines)
 
@@ -160,7 +190,7 @@ Airport (rebuilt when the runway length changes)
 
 `PAVE` `rwMat` `twMat` `edgeM` `pave()` `simMap` `airport` `papi` `PA` `textM`
 
-## `src/js/world/33-parked-jets.js` (162 lines)
+## `src/js/world/33-parked-jets.js` (169 lines)
 
 Parked airliners: the same models the player flies, merged and instanced, with a lighter copy for the far gates
 
@@ -212,7 +242,7 @@ Santa Vela: the cliffside island
 
 `buildIsland()` `cone4` `G2h`
 
-## `src/js/world/42-southern-bay.js` (303 lines)
+## `src/js/world/42-southern-bay.js` (304 lines)
 
 Southern Bay: twin runways reaching into the harbour
 
@@ -224,7 +254,7 @@ The look of the ground: soft noise, tree tops, rock, and the terrain, paving and
 
 `LOWT` `dataT` `noiseTile` `slopes` `nzT` `cnT` `GU` `mulG` `mkTerr` `terrMat` `terrDry` `bakeLook` `hillG()`
 
-## `src/js/world/44-weather-view.js` (399 lines)
+## `src/js/world/44-weather-view.js` (402 lines)
 
 Weather you can see and hear. Everything is worked out from the state s and the time, so replays show the same weather
 
@@ -254,13 +284,19 @@ Wing strikes: a wing tip or engine that meets the ground, a hill or a building
 
 `WPARTS` `_wgQ` `_wgV` `_wgM` `bendTip()` `wingAt` `wingStep()` `wingHit()` `wingSparks()` `wingBurn()` `wingTorn()` `wingBuilding()` `blast()`
 
-## `src/js/sim/50-free-flight.js` (732 lines)
+## `src/js/carrier/49-carrier-cameras.js` (97 lines)
+
+Cameras for the F-14 and the carrier. Positions are in the frame of cameraStep: the jet is at (s.x, s.h, 0)
+
+`cvC` `cvCam()`
+
+## `src/js/sim/50-free-flight.js` (733 lines)
 
 Free flight: one world, any airport to any airport
 
 `freeOn` `trip` `siteG` `siteA` `_K` `_Kq` `_fv` `_fq` `frK` `frA` `wrapA` `gPos` `gYaw` `hdgOf` `applyFrame()` `freeWorld()` `enterFree()` `leaveFree()` `sceneT` `farSea` `deckCl` `highSky()` `siteLod()` `gndL` `isSea` `gndAt` `rough` `setFr()` `pickFr()` `SPD` `vFree` `VR` `TMX` `chaseYaw` `flyAn` `initFree()` `setThrust()` `takeoffStep()` `airFree()` `hitGround()` `freeCam()` `crashYaw` `felled` `knT` `_z0` `_km` `fellAt()` `clearFelled()` `knock()` `needMap()` `showMap()`
 
-## `src/js/sim/51-state.js` (366 lines)
+## `src/js/sim/51-state.js` (439 lines)
 
 Flight, rollout, crash and replay. State is plain numbers so it can be recorded
 
@@ -272,13 +308,13 @@ Damage you can see: torn tyres, venting struts, scraped and crumpled skin, loose
 
 `tornMemo` `tornTyre()` `tyreD` `showTyres()` `FL_A` `SP_N` `_fA` `_fB` `_fC` `setFlaps()` `PGRP` `_xm` `_xr` `_xt` `flexM()` `scarTex` `scarMesh()` `dents` `dentN` `dent()` `applyDents()` `junk` `JN` `junkM` `_jo` `scrap` `showJunk()` `marks` `MN` `markG` `mkP` `mkC` `markO` `markG` `markL` `markV` `markR` `mark()` `showMarks()` `RUB` `GOU` `wipeDamage()` `tailAt` `tailFx()` `tailHit()` `gearFx()` `gearHit()` `touchdown()` `hint()` `downgrade()` `finish()`
 
-## `src/js/sim/53-step.js` (300 lines)
+## `src/js/sim/53-step.js` (319 lines)
 
 Pitch is a rotation with inertia (rate g.q). In the air the flight controls steer it; on the ground the aircraft pivots on the main wheels.
 
-`step()` `snap()`
+`step()` `stepEnd()` `snap()`
 
-## `src/js/sim/54-crash.js` (322 lines)
+## `src/js/sim/54-crash.js` (323 lines)
 
 Crash: rigid bodies joined by breakable joints; whatever is hit hardest lets go first
 
@@ -290,13 +326,13 @@ Replay
 
 `FRI` `YWI` `sample()` `startReplay()` `stopReplay()`
 
-## `src/js/sim/56-pose.js` (54 lines)
+## `src/js/sim/56-pose.js` (55 lines)
 
 Posing planes from a state
 
 `spot` `_fxm` `posePlane()`
 
-## `src/js/sim/57-particles.js` (62 lines)
+## `src/js/sim/57-particles.js` (63 lines)
 
 Particles, a pure function of time so they rewind
 
@@ -356,11 +392,53 @@ Passenger cabins of the jets: real seat layouts, seats in the airline's colours,
 
 `CAB_L` `CAB_P` `cabAt` `cabEye` `cabJ` `jetCabin()` `cabBuild()` `li_` `cabMap()`
 
-## `src/js/audio/70-sound.js` (314 lines)
+## `src/js/carrier/67-ship.js` (759 lines)
+
+The aircraft carrier NS Halcyon, hull number 96 (the ship and her name are invented)
+
+`CV` `cvOn` `cvL` `cvH` `cvEdge` `cvDeck` `cvMove` `cvY` `cvHaze` `cvM` `cvDeckMat` `cvPaint` `cvSign` `cvWear` `cvRail()` `cvHullT` `cvHull()` `cvFlat()` `cvMarks()`
+
+## `src/js/carrier/68-island.js` (347 lines)
+
+Carrier: the island with its bridges, masts and radars; weapons, sensors and lights along the deck edge
+
+`cvWindows()` `cvDoor` `RSb` `cvDome` `cvLadder` `cvIsland()` `cvArms()` `cvLights()`
+
+## `src/js/carrier/69-deck-gear.js` (475 lines)
+
+Carrier: the machines on deck. Catapult shuttles, blast deflectors, arresting wires, landing light, crew and tractors
+
+`JBW` `JBL` `cvCat()` `tcFoilBox` `cvSteamM` `WN` `WK` `cvRope` `cvWire()` `_wA` `_wb` `_wn` `_wt` `cvWireAt()` `OLX` `OLD` `cvBall` `cvLens()` `cvMeat` `JERSEY` `cvMan()` `cvShooter()` `cvTug` `cvBar` `cvFire` `cvSignW` `cvCrane`
+
+## `src/js/audio/70-sound.js` (320 lines)
 
 Sound
 
 `gwG` `hsG` `scG` `sdG` `au` `vol` `eng` `lp` `whine` `wg` `bus` `noiseB` `rg` `rf` `bg_` `duck` `lastSay` `VC` `CLIPS` `VOICES` `audio()` `shot()` `beep` `say()` `onEvent()` `sound()`
+
+## `src/js/carrier/71-deck-life.js` (221 lines)
+
+Carrier: who and what stands on deck, the landing officers' platform, and putting the whole ship together
+
+`cvPeople()` `cvVehicles()` `CVPARK` `CVS` `buildSea` `seaPort` `cvQ` `cvP` `cvGear()`
+
+## `src/js/carrier/72-sea-and-wake.js` (42 lines)
+
+Carrier: the sea slides past the ship
+
+`cvAft` `cvOg` `cvSea()`
+
+## `src/js/carrier/73-carrier-flight.js` (853 lines)
+
+Flying from the carrier: F-14 flight, catapult launch, hook and wires
+
+`F14` `CVW` `CPN` `fV` `fF` `fU` `fR` `fA` `fT` `fQ` `fE` `cvAxes` `cvPt` `cvHookTip` `cvTrack` `BAR` `cvOnTrack()` `cvInit()` `cvFinal()` `cvRho` `cvThrust` `cvAero()` `cvEngines()` `cvAuto()` `cvAir()` `CVHIT` `cvTouch()` `cvToDeck` `cvToAir` `cvDown()` `cvHook()` `cvCatch()` `cvRoll()` `cvLaunch()` `cvGo()` `cvCatStep()` `cvCalls()` `cvGrade()` `cvStep()` `setHook()` `cvVel` `cvFlow` `cvWet()`
+
+## `src/js/carrier/74-tomcat-deck.js` (1093 lines)
+
+The pilot's cockpit of the F-14. Metres from the pilot's eye: x right, y up, -z forward
+
+`TSEAT` `HUDW` `HGRN` `tcEye` `catDeck()` `cvHdg` `catAlt` `catAir` `catUnits` `cvBrg` `GRN` `catVDI()` `catHSD()` `catEng()` `catFuel()` `catSurf()` `catGear()` `_hq` `_hv` `catHUD()`
 
 ## `src/js/ui/75-free-mouse.js` (22 lines)
 
@@ -386,31 +464,31 @@ Older versions of the game: packed in the page itself, so they work without inte
 
 `VER` `VERS` `oldV` `verZ` `verKey` `verHtml()` `verAdd` `verBtn` `verList()` `verOpen()` `verShut` `verBusy` `verGo()`
 
-## `src/js/ui/79-menu-flow.js` (184 lines)
+## `src/js/ui/79-menu-flow.js` (193 lines)
 
 The way through the menu: home, hangar, modes, setup. body[data-st] says which screen shows
 
 `stBusy` `STAGES` `planeName` `stageSet()` `stageGo()` `menuSound` `hangUI()` `hangSave()`
 
-## `src/js/ui/80-interface.js` (559 lines)
+## `src/js/ui/80-interface.js` (581 lines)
 
 Interface
 
-`SK` `save` `names` `toastT` `toast()` `card()` `results()` `ui()` `SEL` `livFill()` `applyCfg()` `freePlane()` `dryAir` `loadPlane()` `pick` `busy` `fly()` `toTitle()` `setPause` `over` `move` `lookable` `lookOn` `tch` `lookBy` `hovT` `hovE` `hover()` `hold` `nextView()`
+`SK` `save` `names` `toastT` `toast()` `card()` `results()` `ui()` `SEL` `livOk` `livFill()` `applyCfg()` `freePlane()` `dryAir` `loadPlane()` `pick` `busy` `fly()` `toTitle()` `setPause` `over` `move` `lookable` `lookOn` `tch` `lookBy` `hovT` `hovE` `hover()` `hold` `nextView()`
 
-## `src/js/ui/81-key-bindings.js` (84 lines)
+## `src/js/ui/81-key-bindings.js` (85 lines)
 
 Key bindings
 
 `ACT` `ACTS` `KN` `keyName` `bind` `loadBind` `actOf` `WASD` `held`
 
-## `src/js/ui/82-controls-panel.js` (125 lines)
+## `src/js/ui/82-controls-panel.js` (136 lines)
 
 Flaps and spoilers
 
 `flMax` `flN` `vref` `setFlap()` `setSpoil()` `click` `setGearSel()` `revT` `revNo()` `cfK` `cfgHud()`
 
-## `src/js/ui/83-key-list.js` (100 lines)
+## `src/js/ui/83-key-list.js` (101 lines)
 
 The key list in settings
 
@@ -422,7 +500,7 @@ World map: used by the menu, the corner map and the large map. North (heading 36
 
 `WM` `worldImg()` `drawMap()` `mapT` `trail` `mapBig` `setBig` `mapBig` `navTo()` `freeHud()`
 
-## `src/js/ui/85-menu.js` (129 lines)
+## `src/js/ui/85-menu.js` (145 lines)
 
 Menu: landing sim or free flight
 
@@ -452,7 +530,7 @@ The hangar in the menu: a big shed with a roof hatch. The chosen aircraft drops 
 
 `HGR` `shed` `shedOn` `shGlow` `shedFloor()` `shWall` `shedProps()` `shedYard()` `buildShed()` `shedS0` `lowOf` `shedBuild()` `shedDrop()` `shedBye()` `shedFall()` `shedPaint()` `shedRepaint` `shedMove()` `shedDust()` `shedShow()` `shedHide()` `shedStep()`
 
-## `src/js/main/90-loop.js` (294 lines)
+## `src/js/main/90-loop.js` (300 lines)
 
 Main loop
 

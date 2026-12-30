@@ -38,6 +38,7 @@
 33. Hide UI: the key U, the eye button in the hangar or View options > Hide HUD leave only the picture, in the hangar, in flight and in a replay. U, Esc or the button at the top bring it back (`ui/76-hide-ui.js`).
 34. Free mouse: the arrow button at the top left or the key L stops the mouse from steering, so it can go to the buttons. The stick stays where it was, the keys still fly, and on the ground the nose wheel goes back to the middle (`ui/75-free-mouse.js`).
 35. A second round of speed work with the same picture: Liquid Glass drawn by the game, less than half the draw orders, no freezes at first sight, far less graphics memory. See "Speed" in `ARCHITECTURE.md`.
+36. An aircraft carrier at sea and the F-14 Tomcat, which flies only there. (The owner wrote "F16 Tomcat"; the Tomcat is the F-14.) Four steam catapults with a launch bar that locks in, blast deflectors that rise behind the jet, four arresting wires that stretch and stop it, a tailhook, afterburners, swinging wings, a landing light, deck crew, a moving ship with a wake, four invented squadrons, its own cockpit, HUD, sounds and start screen (`carrier/`, `tomcat/`). See "The carrier" in `FLIGHT_MODEL.md`.
 
 Real airline liveries (Qantas, Lufthansa, Midwest) were requested once and not made, because those are protected designs. The game uses invented airlines.
 
@@ -53,6 +54,8 @@ The game grew as one HTML file with very dense code. For the hand-off it was for
 - Concorde's descent from Mach 2 has no autopilot help, and the whole trip has not been flown start to finish in a test.
 - Liquid Glass bending works in Chromium browsers; others get blur.
 - Weather is the same everywhere: it does not differ between the airports of a free flight.
+- The F-14 flies only from the carrier, and the carrier takes no other aircraft. There is no second crew member to talk to, no weapons, and no taxiing back to a catapult after a landing: "Launch from the catapult" starts a new flight.
+- The carrier's catapult, wire and approach numbers follow public sources; the lift and drag of the F-14 are a tuned approximation.
 - Some global names are cryptic (`cCL`, `kM`, `isl`). Rename them when you work in that area, not all at once.
 
 ## Ideas, not requested

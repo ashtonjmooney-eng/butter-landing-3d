@@ -37,7 +37,7 @@ function startCrash(tail, soft, wing) {
       mkBody(
         PARTS.slice(),
         com,
-        g.free ? new V3(-Math.sin(g.yaw) * g.v, -f, -Math.cos(g.yaw) * g.v) : new V3(Math.sin(g.roll) * g.v * 0.3, -f, -g.v),
+        plane.S.cat ? cvVel(f) : g.free ? new V3(-Math.sin(g.yaw) * g.v, -f, -Math.cos(g.yaw) * g.v) : new V3(Math.sin(g.roll) * g.v * 0.3, -f, -g.v),
         new V3(-g.p * 0.4, 0, -g.roll * 0.6),
         q,
         pos
@@ -61,7 +61,7 @@ function startCrash(tail, soft, wing) {
   ev('crash');
   toast('', '');
   card(
-    `<b style="color:#ff5c6c">Crashed 💥</b><small>${/sea|building|ground/.test(g.notes[0]) ? g.notes[0] : g.fpm + ' ft/min' + (g.notes.length ? ' · ' + g.notes[0] : '')}</small>`,
+    `<b style="color:#ff5c6c">Crashed 💥</b><small>${/sea|building|ground|ship|island|jet|deck|gear|low|hard/.test(g.notes[0]) ? g.notes[0] : g.fpm + ' ft/min' + (g.notes.length ? ' · ' + g.notes[0] : '')}</small>`,
     '#ff5c6c'
   );
   g.cardT = simT + 2.4;
@@ -253,7 +253,8 @@ function stepCrash(dt) {
           b.v.x *= 0.965;
           b.v.z *= 0.965;
         }
-        if (crash.wet) {
+        if (cvOn) cvWet(b, h);
+        else if (crash.wet) {
           b.v.multiplyScalar(1 - h * 1.1);
         }
       }
@@ -316,7 +317,7 @@ function stepCrash(dt) {
   if (!g.done && ((all && simT - g.crT > 3) || simT - g.crT > 13)) {
     const n = Object.keys(crash.broke).length,
       w = g.notes[0] || '',
-      o = /sea|building|ground/.test(w);
+      o = /sea|building|ground|ship|island|jet|deck|gear|low|hard/.test(w);
     finish('', `${o ? w : g.fpm + ' ft/min' + (w ? ' · ' + w : '')}${n ? ` · ${n} part${n > 1 ? 's' : ''} broke off` : ''}`);
   }
 }

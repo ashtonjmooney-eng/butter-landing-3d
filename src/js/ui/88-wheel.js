@@ -44,7 +44,7 @@ const WHP = {
     { n: 'Weather', i: WI.weather, s: WX[cfg.wx].n, go: () => whOpen('weather') },
     { n: 'Crosswind', i: WI.wind, s: whKt(), go: () => whOpen('wind') },
     { n: 'Time of day', i: WI.time, s: whTod(), go: () => whOpen('time') },
-    { n: 'Camera', i: WI.camera, s: cfg.view, go: () => whOpen('camera') }
+    { n: 'Camera', i: WI.camera, s: cvOn ? viewN(cfg.view) : cfg.view, go: () => whOpen('camera') }
   ],
   weather: () => WXK.map(k => ({ n: WX[k].n, i: WI[k], on: cfg.wx == k, s: whKt(), go: () => wxPick(k) })),
   wind: () =>
@@ -65,7 +65,7 @@ const WHP = {
         applyCfg('time');
       }
     })),
-  camera: () => VIEWS.map(v => ({ n: v, i: WI.camera, on: cfg.view == v, s: '', go: () => setView(v) }))
+  camera: () => VIEWS.filter(v => !cvOn || v != 'Cabin').map(v => ({ n: cvOn ? viewN(v) : v, i: WI.camera, on: cfg.view == v, s: '', go: () => setView(v) }))
 };
 const WHT = { root: 'Options', weather: 'Weather', wind: 'Crosswind', time: 'Time of day', camera: 'Camera' },
   RO = 194,

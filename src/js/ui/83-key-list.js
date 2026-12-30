@@ -8,6 +8,7 @@ const bindUI = () => {
   ).join('');
   $('kT').textContent = [bind.thD, bind.thU].map(c => (c ? keyName(c) : '–')).join(' ');
   $('kG').textContent = keyName(bind.gear);
+  $('kK').textContent = keyName(bind.hook);
   $('kH').textContent = keyName(bind.rh);
   $('kP').textContent = keyName(bind.ap);
   $('kX').textContent = keyName(bind.tx);

@@ -17,10 +17,12 @@ function stageSet(st) {
     }
   } else shedHide();
   if (st == 'setup') {
-    $('stT').textContent = cfg.mode == 'free' ? 'Choose your route' : 'Choose an airport';
+    $('stT').textContent = cfg.mode == 'free' ? 'Choose your route' : cfg.mode == 'carrier' ? 'Choose your start' : 'Choose an airport';
     $('stP').textContent = planeName() + ', ' + LIV[+cfg.liv].n;
     if (cfg.mode == 'free') requestAnimationFrame(tripMap);
+    if (cfg.mode == 'carrier') cvSetup();
   }
+  if (st == 'modes') cvCards();
   lensAll();
 }
 // fade to black, change the screen, fade back
@@ -56,13 +58,13 @@ function hangUI() {
     b.classList.toggle('on', on);
     b.setAttribute('aria-pressed', on);
   });
-  const c = cfg.type == '3',
+  const c = document.body.dataset.mt, // each kind of aircraft has its own liveries
     L = $('hgL');
-  if (L.dataset.k !== String(c)) {
-    L.dataset.k = String(c);
+  if (L.dataset.k !== c) {
+    L.dataset.k = c;
     L.innerHTML = '';
     LIV.forEach((l, i) => {
-      if (!!l.sst != c) return;
+      if (!livOk(l)) return;
       const b = document.createElement('button'),
         v = document.createElement('canvas');
       b.className = 'hgS';
@@ -74,7 +76,14 @@ function hangUI() {
       x.save();
       x.scale(88, 88);
       try {
-        finArt[l.n](x);
+        if (l.navy) {
+          // the middle of the fin with the squadron's badge
+          x.fillStyle = l.fin;
+          x.fillRect(0, 0, 1, 1);
+          x.scale(1 / 0.7, 1 / 0.4375);
+          x.translate(-0.27, -0.26);
+          l.tail(x);
+        } else finArt[l.n](x);
       } catch (e) {
         x.fillStyle = l.fin;
         x.fillRect(0, 0, 1, 1);

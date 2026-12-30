@@ -1238,9 +1238,9 @@ function concDeck() {
 // what the pointer is over in the cockpit
 const _rc = new T.Raycaster();
 function deckHit(e) {
-  if (!isC() || cfg.view != 'Cockpit' || mode != 'fly' || paused || !decks['conc' + qual] || over(e)) return null;
-  const r = box.getBoundingClientRect(),
-    D = decks['conc' + qual];
+  const D = plane && decks[(isC() ? 'conc' : plane.S.id) + qual];
+  if (!D || !D.userData.hit || !D.userData.hit.length || cfg.view != 'Cockpit' || mode != 'fly' || paused || over(e)) return null;
+  const r = box.getBoundingClientRect();
   dCam.updateMatrixWorld();
   _rc.setFromCamera(new T.Vector2(((e.clientX - r.left) / r.width) * 2 - 1, 1 - ((e.clientY - r.top) / r.height) * 2), dCam);
   let b = null;
