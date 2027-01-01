@@ -264,6 +264,7 @@ function draw(bareGlass) {
   f.tm.value = performance.now() % 997;
   glassBlur(bareGlass);
   pass(finalM, null);
+  if (vid) vidGrab();
   glassShow();
 }
 // adaptive resolution

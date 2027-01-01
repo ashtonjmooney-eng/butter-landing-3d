@@ -18,6 +18,7 @@
     "test:menu": "node build.mjs && node tests/menu.mjs",
     "test:carrier": "node build.mjs && node tests/carrier.mjs",
     "test:voice": "node build.mjs && node tests/voice.mjs",
+    "test:video": "node build.mjs && node tests/video.mjs",
     "app": "node tools/mac-app.mjs",
     "test:app": "node tests/app.mjs",
     "map": "node tools/code-map.mjs",

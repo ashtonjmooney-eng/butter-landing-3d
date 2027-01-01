@@ -1,27 +1,25 @@
-// surface detail tile used on wings, belly and nacelles: panel lines and fasteners
+// surface detail tile used on belly, nacelles and small parts. Real joints are filled and the rivets flush: one fine line each way and a hint of rivets is all that shows
 const panelTex = (() => {
   const dr = (x, w, h, b) => {
     x.fillStyle = b ? '#808080' : '#fff';
     x.fillRect(0, 0, w, h);
     if (!b) speck(x, w, h, ['#0000000a', '#00000006'], 160, 22);
-    x.strokeStyle = b ? '#303030' : '#00000059';
-    x.lineWidth = 3;
+    x.strokeStyle = b ? '#6a6a6a' : '#0000002b';
+    x.lineWidth = 2.5;
     for (const [a, c, d, e] of [
       [0, 0, w, 0],
-      [0, 0, 0, h],
-      [w * 0.5, 0, w * 0.5, h],
-      [0, h * 0.5, w, h * 0.5]
+      [0, 0, 0, h]
     ]) {
       x.beginPath();
       x.moveTo(a, c);
       x.lineTo(d, e);
       x.stroke();
     }
-    x.strokeStyle = b ? '#c8c8c8' : '#00000048';
+    x.strokeStyle = b ? '#8a8a8a' : '#00000014';
     x.lineCap = 'round';
-    x.lineWidth = 5;
+    x.lineWidth = 3.5;
     x.setLineDash([0.1, 16]);
-    for (const o of [11, w * 0.5 - 11, w * 0.5 + 11, w - 11]) {
+    for (const o of [11]) {
       x.beginPath();
       x.moveTo(o, 8);
       x.lineTo(o, h);
@@ -32,11 +30,6 @@ const panelTex = (() => {
       x.stroke();
     }
     x.setLineDash([]);
-    x.strokeStyle = b ? '#404040' : '#00000050';
-    x.lineWidth = 2.5;
-    x.beginPath();
-    x.roundRect(w * 0.62, h * 0.14, w * 0.24, h * 0.18, 14);
-    x.stroke();
   };
   return [tex(512, 512, (x, w, h) => dr(x, w, h, 0)), tex(512, 512, (x, w, h) => dr(x, w, h, 1), { data: 1 })];
 })();
@@ -183,13 +176,13 @@ function liveryArt(S, li, W) {
       q.stroke();
       q.setLineDash([]);
     };
-    const lt = l.dark ? '#00000088' : '#1a24304a',
+    const lt = l.dark ? '#00000050' : '#1a243026',
       lt2 = l.dark ? '#ffffff1c' : '#1a243044';
     // joints between the skin panels. The rivets are flush: from outside only a fine line shows
     const seam = pts => {
-      line(x, lt, 1.5, pts);
-      line(b, '#5c5c5c', 2.2, pts);
-      line(o, 'rgb(225,150,0)', 5, pts);
+      line(x, lt, 1.3, pts);
+      line(b, '#727272', 2, pts);
+      line(o, 'rgba(225,150,0,.5)', 4, pts);
     };
     // slow changes in shine, and the film of dirt that collects low on the body
     {
@@ -207,7 +200,7 @@ function liveryArt(S, li, W) {
       x.fillStyle = g;
       x.fillRect(0, star * h2 + h2 * 0.7, W, h2 * 0.3);
     }
-    for (let i = 1; i < 9; i++) {
+    for (const i of [2, 4, 6, 8]) {
       const s = S.nl * 0.55 + ((S.L - S.nl * 0.6) * i) / 9;
       seam(
         [
@@ -216,7 +209,7 @@ function liveryArt(S, li, W) {
         ]
       );
     }
-    for (const t of [0.2, 0.36, 0.63, 0.82])
+    for (const t of [0.2, 0.82])
       seam(
         [
           [X(S.nose ? S.nose.joint : S.nl * 0.55), Yt(t)],
@@ -368,13 +361,11 @@ function liveryArt(S, li, W) {
     f.clip();
     f.setTransform(st ? -F / 2 : F / 2, 0, 0, F, st ? F : 0, 0);
     finArt[l.n](f);
-    f.strokeStyle = '#00000050';
-    f.lineWidth = 0.005;
+    f.strokeStyle = '#0000002e';
+    f.lineWidth = 0.004;
     f.beginPath();
     f.moveTo(0.74, 1);
     f.lineTo(0.93, 0);
-    f.moveTo(0.45, 0.55);
-    f.lineTo(1, 0.55);
     f.moveTo(0.2, 0.85);
     f.lineTo(1, 0.85);
     f.stroke();
@@ -417,19 +408,20 @@ const wingTex = (() => {
   const d = (x, W, H, k) => {
     x.fillStyle = k == 1 ? '#808080' : k == 2 ? 'rgb(255,120,0)' : '#c3c9d0';
     x.fillRect(0, 0, W, H);
-    const ln = (a, b, c, e, w = 3) => {
-      x.strokeStyle = k == 1 ? '#262626' : k == 2 ? 'rgb(190,180,0)' : '#39434f9c';
+    // soft 1: a joint between fixed skins, only just there. Without it: the gap around a part that moves
+    const ln = (a, b, c, e, w = 3, soft) => {
+      x.strokeStyle = k == 1 ? (soft ? '#6c6c6c' : '#4a4a4a') : k == 2 ? `rgba(190,180,0,${soft ? 0.3 : 0.8})` : soft ? '#39434f2c' : '#39434f74';
       x.lineWidth = w;
       x.beginPath();
       x.moveTo(a * W, b * H);
       x.lineTo(c * W, e * H);
       x.stroke();
-      if (k < 2) {
+      if (k < 2 && soft == 2) {
         x.save();
         x.lineCap = 'round';
         x.setLineDash([0.1, 13]);
-        x.lineWidth = 4;
-        x.strokeStyle = k == 1 ? '#d0d0d0' : '#39434f58';
+        x.lineWidth = 3;
+        x.strokeStyle = k == 1 ? '#8c8c8c' : '#39434f1c';
         x.beginPath();
         x.moveTo(a * W + (a == c ? 8 : 0), b * H + (a == c ? 0 : 8));
         x.lineTo(c * W + (a == c ? 8 : 0), e * H + (a == c ? 0 : 8));
@@ -442,16 +434,16 @@ const wingTex = (() => {
     x.fillRect(0, H * 0.44, W, H * 0.12);
     for (const s of [-1, 1]) {
       ln(0, 0.5 + s * 0.06, 1, 0.5 + s * 0.06, 4);
-      ln(0, 0.5 + s * 0.3, 1, 0.5 + s * 0.3);
+      ln(0, 0.5 + s * 0.3, 1, 0.5 + s * 0.3, 2, 2);
       ln(0, 0.5 + s * 0.37, 0.95, 0.5 + s * 0.37, 4);
-      for (let i = 1; i < 16; i++) ln(i / 16, 0.5 + s * 0.06, i / 16, 0.5 + s * 0.37, 2);
+      for (const i of [3, 6, 10, 13]) ln(i / 16, 0.5 + s * 0.06, i / 16, 0.5 + s * 0.37, 2, 1);
       for (const u of [0.27, 0.62, 0.78]) ln(u, 0.5 + s * 0.37, u, 0.5 + s * 0.5, 4);
     }
     if (!k) {
       x.fillStyle = '#8f99a455';
       for (let i = 0; i < 5; i++) x.fillRect(W * (0.3 + i * 0.063), H * 0.8 - H * 0.01 + 0, W * 0.058, H * 0.07);
       for (let i = 0; i < 9; i++) {
-        x.strokeStyle = '#39434f70';
+        x.strokeStyle = '#39434f2c';
         x.lineWidth = 2;
         x.beginPath();
         x.ellipse(W * (0.1 + i * 0.09), H * 0.3, 20, 13, 0, 0, 7);

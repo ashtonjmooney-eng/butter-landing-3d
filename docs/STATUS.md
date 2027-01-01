@@ -39,6 +39,8 @@
 34. Free mouse: the arrow button at the top left or the key L stops the mouse from steering, so it can go to the buttons. The stick stays where it was, the keys still fly, and on the ground the nose wheel goes back to the middle (`ui/75-free-mouse.js`).
 35. A second round of speed work with the same picture: Liquid Glass drawn by the game, less than half the draw orders, no freezes at first sight, far less graphics memory. See "Speed" in `ARCHITECTURE.md`.
 36. An aircraft carrier at sea and the F-14 Tomcat, which flies only there. (The owner wrote "F16 Tomcat"; the Tomcat is the F-14.) Four steam catapults with a launch bar that locks in, blast deflectors that rise behind the jet, four arresting wires that stretch and stop it, a tailhook, afterburners, swinging wings, a landing light, deck crew, a moving ship with a wake, four invented squadrons, its own cockpit, HUD, sounds and start screen (`carrier/`, `tomcat/`). See "The carrier" in `FLIGHT_MODEL.md`.
+37. Calmer aircraft skins: about half the panel lines, the rest finer and fainter, and only a hint of rivets, on all five aircraft. Gaps around parts that move stay visible.
+38. Download video, in the replay bar: films the replay with its sound from the slider to the end and saves an MP4 (WebM where the browser cannot make MP4). Camera, speed and pauses follow the player, and no button is in the picture (`ui/91-replay-video.js`). Spoken calls made by the computer's own voice are not in the film, recorded ones are.
 
 Real airline liveries (Qantas, Lufthansa, Midwest) were requested once and not made, because those are protected designs. The game uses invented airlines.
 

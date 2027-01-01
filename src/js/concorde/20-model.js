@@ -251,16 +251,16 @@ function concArt(li, W) {
     text('CONCORDE', 12.0, S.winY - 0.72, 0.26, '600 100px "Helvetica Neue",Arial,sans-serif', '#3d4854', 18, 'center');
     text(l.reg, 48.2, S.yc + 0.15, 0.5, '700 100px "Helvetica Neue",Arial,sans-serif', l.rc || (l.fin != l.base ? '#ffffff' : '#3b4654'), 6, 'center');
     const seam = (p, dbl) => {
-      line(x, '#26303c3c', 1.5, p);
-      line(b, '#303030', 2.4, p);
+      line(x, '#26303c24', 1.3, p);
+      line(b, '#686868', 2, p);
       const v = Math.abs(p[0][0] - p[p.length - 1][0]) < 2;
-      for (const d of dbl ? [-5, 5] : [4]) {
+      if (dbl) for (const d of [5]) {
         const q = p.map(a => (v ? [a[0] + d * K, a[1]] : [a[0], a[1] + d * K]));
-        line(x, '#26303c30', 2.2, q, [0.1, 8]);
-        line(b, '#cfcfcf', 2.6, q, [0.1, 8]);
+        line(x, '#26303c12', 1.8, q, [0.1, 9]);
+        line(b, '#8c8c8c', 2, q, [0.1, 9]);
       }
     };
-    for (const s of [2.1, 4.3, 7.0, 10.2, 14.5, 18.2, 22.4, 26.2, 30.4, 34.6, 38.8, 43, 47, 51, 55.4, 58.8])
+    for (const s of [2.1, 7.0, 14.5, 22.4, 30.4, 38.8, 47, 55.4])
       seam(
         [
           [X(s), Yt(0)],
@@ -268,7 +268,7 @@ function concArt(li, W) {
         ],
         1
       );
-    for (const t of [0.16, 0.33, 0.6, 0.8]) {
+    for (const t of [0.16, 0.8]) {
       const p = [];
       for (let s = 8.6; s < 58; s += 1.2) p.push([X(s), Yt(t)]);
       seam(p, 0);
@@ -309,7 +309,7 @@ function concArt(li, W) {
       poly(b, p, '#404040');
     }
     const r = rng(12 + st);
-    for (let i = 0; i < 46; i++) {
+    for (let i = 0; i < 26; i++) {
       const s = 8.5 + r() * 47,
         y = S.yc - 1.3 + r() * 1.0;
       x.globalAlpha = 0.55;
@@ -317,8 +317,8 @@ function concArt(li, W) {
       x.globalAlpha = 1;
       if (i % 5 == 0) {
         const p = rect(s, y + 0.12, 0.35 + r() * 0.3, 0.22 + r() * 0.2, 0.4);
-        poly(x, p, null, '#2f3a4766', 1.7);
-        poly(b, p, null, '#3c3c3c', 2.6);
+        poly(x, p, null, '#2f3a4733', 1.5);
+        poly(b, p, null, '#6a6a6a', 2);
       }
     }
     // soft dirt and heat staining along the belly and behind the gear
@@ -350,15 +350,13 @@ function concArt(li, W) {
     f.clip();
     f.setTransform(st ? -F / 2 : F / 2, 0, 0, F, st ? F : 0, 0);
     finArt[l.n](f);
-    f.strokeStyle = '#2a333d66';
+    f.strokeStyle = '#2a333d3a';
     f.lineWidth = 0.004;
     f.beginPath();
     f.moveTo(0.7, 1);
     f.lineTo(0.86, 0);
     f.moveTo(0.3, 0.8);
     f.lineTo(1, 0.8);
-    f.moveTo(0.45, 0.52);
-    f.lineTo(1, 0.52);
     f.moveTo(0.62, 0.26);
     f.lineTo(1, 0.26);
     f.stroke();
@@ -412,7 +410,7 @@ function cwMat(li) {
               x.fillRect(r() * W, r() * H, 10 + r() * 90, 6 + r() * 40);
             }
           const ln = (a, b, c, d, w) => {
-            x.strokeStyle = k ? '#2e2e2e' : '#26303c42';
+            x.strokeStyle = k ? '#606060' : '#26303c24';
             x.lineWidth = (w * N) / 2048;
             x.setLineDash([]);
             x.beginPath();
@@ -422,22 +420,22 @@ function cwMat(li) {
             x.setLineDash([0.1, (9 * N) / 2048]);
             x.lineCap = 'round';
             x.lineWidth = (3 * N) / 2048;
-            x.strokeStyle = k ? '#cccccc' : '#26303c38';
+            x.strokeStyle = k ? '#8e8e8e' : '#26303c12';
             const o = 5 / 2048;
             x.beginPath();
             x.moveTo((a + (a == c ? o : 0)) * W, (b + (a == c ? 0 : o)) * H);
             x.lineTo((c + (a == c ? o : 0)) * W, (d + (a == c ? 0 : o)) * H);
             x.stroke();
           };
-          for (let i = 1; i < 18; i++) ln(i / 18, 0, i / 18, 1, 2.4);
-          for (let i = 1; i < 14; i++) ln(0, i / 14, 1, i / 14, 2.4);
-          for (let i = 0; i < 70; i++) {
+          for (let i = 1; i < 8; i++) ln(i / 8, 0, i / 8, 1, 2);
+          for (let i = 1; i < 6; i++) ln(0, i / 6, 1, i / 6, 2);
+          for (let i = 0; i < 18; i++) {
             const a = r(),
               b = r(),
               w = 0.015 + r() * 0.03,
               h = 0.01 + r() * 0.02;
             x.setLineDash([]);
-            x.strokeStyle = k ? '#3a3a3a' : '#26303c40';
+            x.strokeStyle = k ? '#686868' : '#26303c26';
             x.lineWidth = (2 * N) / 2048;
             x.strokeRect(a * W, b * H, w * W, h * H);
           }

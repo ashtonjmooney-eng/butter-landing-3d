@@ -680,6 +680,21 @@ output {
   height: 8px;
   border-radius: 3px;
 }
+#rVid {
+  font-variant-numeric: tabular-nums;
+}
+#rVid.rec {
+  background: #e5484d;
+  color: #fff;
+}
+#rVid i {
+  display: inline-block;
+  width: 9px;
+  height: 9px;
+  margin-right: 7px;
+  border-radius: 9px;
+  background: #fff;
+}
 #rBack.on {
   background: #ffc04d;
   color: #3a2300;
@@ -3511,7 +3526,7 @@ kbd {
 <div id="bot"><div id="cfg" class="lg"><div class="cr" id="tRow" hidden><span>Thrust<kbd id="kT"></kbd></span><div class="sg" id="segT" role="group" aria-label="Thrust"><button data-i="0">Idle</button><button data-i="1">Auto</button><button data-i="2">Max</button><button data-i="3">Burner</button></div><u><i id="tbar"></i></u></div><div class="cr" id="gRow" hidden><span>Gear<kbd id="kG"></kbd></span><div class="gr2"><div class="sg" id="segG" role="group" aria-label="Landing gear"><button data-i="0">Up</button><button data-i="1">Down</button></div><em id="gSt" aria-live="polite"></em></div><u><i id="gbar"></i></u></div><div class="cr" id="hRow"><span>Hook<kbd id="kK"></kbd></span><div class="gr2"><div class="sg" id="segK" role="group" aria-label="Tail hook"><button data-i="0">Up</button><button data-i="1">Down</button></div><em id="hSt" aria-live="polite"></em></div><u><i id="hbar"></i></u></div><div class="cr"><span>Flaps<kbd id="kF"></kbd></span><div class="sg" id="segF" role="group" aria-label="Flaps"></div><u><i id="fbar"></i></u></div><div class="cr"><span>Spoilers<kbd id="kS"></kbd></span><div class="sg" id="segS" role="group" aria-label="Spoilers"></div><u><i id="sbar"></i></u></div></div><div id="rud"><button id="rudLB" class="lg" aria-label="Rudder left">◀<small>Rudder</small></button><button id="rudRB" class="lg" aria-label="Rudder right">▶<small>Rudder</small></button></div><div id="roll"><button id="catB" class="lg thick" hidden>Launch<small id="catS"></small></button><button id="brkB" class="lg">Brakes<small id="brkS"></small><i id="brkM"></i></button><button id="revB" class="lg">Reverse<small id="revS"></small><i id="revM"></i></button></div>
 <div id="toast" class="lg thick"></div>
 <div id="hud" class="lg"><div class="c">Speed<b id="spd"></b>kt</div><div class="c"><span id="altL">Altitude</span><b id="alt"></b>ft</div><div id="adi"><i></i><span></span></div><div class="c" style="border:0">V/S<b id="vsi"></b>ft/min</div><div class="c"><span id="pchL">Pitch</span><b id="pch"></b><span id="pchU">degrees</span></div><div class="c" id="machC">Mach<b id="mach"></b>number</div></div>
-<div id="rbar" class="lg thick"><div id="rTr"><div id="rTk"></div><input id="rBar" type="range" min="0" max="1000" value="0" aria-label="Replay position"></div><div class="row"><button class="b" id="rBack" title="Play backwards">◀ Rewind</button><button class="b" id="r0" title="Back 3 seconds">−3 s</button><button class="b" id="rP" title="Back one frame">◂ Frame</button><button id="rPlay" class="b main" aria-label="Play or pause">▶</button><button class="b" id="rF" title="Forward one frame">Frame ▸</button><button class="b" id="r1" title="Forward 3 seconds">+3 s</button><label>Speed <select id="rsp"></select></label><span id="rTm"></span><label class="keep">Camera <select data-k="view"></select></label><button class="b" id="rX">Exit replay</button></div></div></div>
+<div id="rbar" class="lg thick"><div id="rTr"><div id="rTk"></div><input id="rBar" type="range" min="0" max="1000" value="0" aria-label="Replay position"></div><div class="row"><button class="b" id="rBack" title="Play backwards">◀ Rewind</button><button class="b" id="r0" title="Back 3 seconds">−3 s</button><button class="b" id="rP" title="Back one frame">◂ Frame</button><button id="rPlay" class="b main" aria-label="Play or pause">▶</button><button class="b" id="rF" title="Forward one frame">Frame ▸</button><button class="b" id="r1" title="Forward 3 seconds">+3 s</button><label>Speed <select id="rsp"></select></label><span id="rTm"></span><label class="keep">Camera <select data-k="view"></select></label><button class="b" id="rVid" title="Save the replay as a video file, from here to the end">⬇ Download video</button><button class="b" id="rX">Exit replay</button></div></div></div>
 <div id="rwrap"><div id="result" class="lg thick"><div id="rT"></div><div id="rS"></div><p id="rD"></p><div id="rN"></div><div class="btns"><button class="b main" id="again2">Fly again</button><button class="b" id="next">Fly onward</button><button class="b" id="replayB">Watch replay</button><button class="b" id="home2">Main menu</button></div></div></div>
 <canvas id="melt" aria-hidden="true"></canvas><div id="veil" aria-hidden="true"></div>
 <div id="title"><h1>Butter Landing <span>3D</span></h1>
@@ -4498,6 +4513,7 @@ function draw(bareGlass) {
   f.tm.value = performance.now() % 997;
   glassBlur(bareGlass);
   pass(finalM, null);
+  if (vid) vidGrab();
   glassShow();
 }
 // adaptive resolution
@@ -6268,30 +6284,28 @@ Object.assign(finArt, {
     ].forEach(([c, o]) => poly_(x, c, 0.3 + o, 1.01, 0.95 + o * 0.4, 0.2 + o * 0.4, 0.95 + o * 0.4, 0.34 + o * 0.45, 0.62 + o, 1.01));
   }
 });
-// surface detail tile used on wings, belly and nacelles: panel lines and fasteners
+// surface detail tile used on belly, nacelles and small parts. Real joints are filled and the rivets flush: one fine line each way and a hint of rivets is all that shows
 const panelTex = (() => {
   const dr = (x, w, h, b) => {
     x.fillStyle = b ? '#808080' : '#fff';
     x.fillRect(0, 0, w, h);
     if (!b) speck(x, w, h, ['#0000000a', '#00000006'], 160, 22);
-    x.strokeStyle = b ? '#303030' : '#00000059';
-    x.lineWidth = 3;
+    x.strokeStyle = b ? '#6a6a6a' : '#0000002b';
+    x.lineWidth = 2.5;
     for (const [a, c, d, e] of [
       [0, 0, w, 0],
-      [0, 0, 0, h],
-      [w * 0.5, 0, w * 0.5, h],
-      [0, h * 0.5, w, h * 0.5]
+      [0, 0, 0, h]
     ]) {
       x.beginPath();
       x.moveTo(a, c);
       x.lineTo(d, e);
       x.stroke();
     }
-    x.strokeStyle = b ? '#c8c8c8' : '#00000048';
+    x.strokeStyle = b ? '#8a8a8a' : '#00000014';
     x.lineCap = 'round';
-    x.lineWidth = 5;
+    x.lineWidth = 3.5;
     x.setLineDash([0.1, 16]);
-    for (const o of [11, w * 0.5 - 11, w * 0.5 + 11, w - 11]) {
+    for (const o of [11]) {
       x.beginPath();
       x.moveTo(o, 8);
       x.lineTo(o, h);
@@ -6302,11 +6316,6 @@ const panelTex = (() => {
       x.stroke();
     }
     x.setLineDash([]);
-    x.strokeStyle = b ? '#404040' : '#00000050';
-    x.lineWidth = 2.5;
-    x.beginPath();
-    x.roundRect(w * 0.62, h * 0.14, w * 0.24, h * 0.18, 14);
-    x.stroke();
   };
   return [tex(512, 512, (x, w, h) => dr(x, w, h, 0)), tex(512, 512, (x, w, h) => dr(x, w, h, 1), { data: 1 })];
 })();
@@ -6453,13 +6462,13 @@ function liveryArt(S, li, W) {
       q.stroke();
       q.setLineDash([]);
     };
-    const lt = l.dark ? '#00000088' : '#1a24304a',
+    const lt = l.dark ? '#00000050' : '#1a243026',
       lt2 = l.dark ? '#ffffff1c' : '#1a243044';
     // joints between the skin panels. The rivets are flush: from outside only a fine line shows
     const seam = pts => {
-      line(x, lt, 1.5, pts);
-      line(b, '#5c5c5c', 2.2, pts);
-      line(o, 'rgb(225,150,0)', 5, pts);
+      line(x, lt, 1.3, pts);
+      line(b, '#727272', 2, pts);
+      line(o, 'rgba(225,150,0,.5)', 4, pts);
     };
     // slow changes in shine, and the film of dirt that collects low on the body
     {
@@ -6477,7 +6486,7 @@ function liveryArt(S, li, W) {
       x.fillStyle = g;
       x.fillRect(0, star * h2 + h2 * 0.7, W, h2 * 0.3);
     }
-    for (let i = 1; i < 9; i++) {
+    for (const i of [2, 4, 6, 8]) {
       const s = S.nl * 0.55 + ((S.L - S.nl * 0.6) * i) / 9;
       seam(
         [
@@ -6486,7 +6495,7 @@ function liveryArt(S, li, W) {
         ]
       );
     }
-    for (const t of [0.2, 0.36, 0.63, 0.82])
+    for (const t of [0.2, 0.82])
       seam(
         [
           [X(S.nose ? S.nose.joint : S.nl * 0.55), Yt(t)],
@@ -6638,13 +6647,11 @@ function liveryArt(S, li, W) {
     f.clip();
     f.setTransform(st ? -F / 2 : F / 2, 0, 0, F, st ? F : 0, 0);
     finArt[l.n](f);
-    f.strokeStyle = '#00000050';
-    f.lineWidth = 0.005;
+    f.strokeStyle = '#0000002e';
+    f.lineWidth = 0.004;
     f.beginPath();
     f.moveTo(0.74, 1);
     f.lineTo(0.93, 0);
-    f.moveTo(0.45, 0.55);
-    f.lineTo(1, 0.55);
     f.moveTo(0.2, 0.85);
     f.lineTo(1, 0.85);
     f.stroke();
@@ -6687,19 +6694,20 @@ const wingTex = (() => {
   const d = (x, W, H, k) => {
     x.fillStyle = k == 1 ? '#808080' : k == 2 ? 'rgb(255,120,0)' : '#c3c9d0';
     x.fillRect(0, 0, W, H);
-    const ln = (a, b, c, e, w = 3) => {
-      x.strokeStyle = k == 1 ? '#262626' : k == 2 ? 'rgb(190,180,0)' : '#39434f9c';
+    // soft 1: a joint between fixed skins, only just there. Without it: the gap around a part that moves
+    const ln = (a, b, c, e, w = 3, soft) => {
+      x.strokeStyle = k == 1 ? (soft ? '#6c6c6c' : '#4a4a4a') : k == 2 ? `rgba(190,180,0,${soft ? 0.3 : 0.8})` : soft ? '#39434f2c' : '#39434f74';
       x.lineWidth = w;
       x.beginPath();
       x.moveTo(a * W, b * H);
       x.lineTo(c * W, e * H);
       x.stroke();
-      if (k < 2) {
+      if (k < 2 && soft == 2) {
         x.save();
         x.lineCap = 'round';
         x.setLineDash([0.1, 13]);
-        x.lineWidth = 4;
-        x.strokeStyle = k == 1 ? '#d0d0d0' : '#39434f58';
+        x.lineWidth = 3;
+        x.strokeStyle = k == 1 ? '#8c8c8c' : '#39434f1c';
         x.beginPath();
         x.moveTo(a * W + (a == c ? 8 : 0), b * H + (a == c ? 0 : 8));
         x.lineTo(c * W + (a == c ? 8 : 0), e * H + (a == c ? 0 : 8));
@@ -6712,16 +6720,16 @@ const wingTex = (() => {
     x.fillRect(0, H * 0.44, W, H * 0.12);
     for (const s of [-1, 1]) {
       ln(0, 0.5 + s * 0.06, 1, 0.5 + s * 0.06, 4);
-      ln(0, 0.5 + s * 0.3, 1, 0.5 + s * 0.3);
+      ln(0, 0.5 + s * 0.3, 1, 0.5 + s * 0.3, 2, 2);
       ln(0, 0.5 + s * 0.37, 0.95, 0.5 + s * 0.37, 4);
-      for (let i = 1; i < 16; i++) ln(i / 16, 0.5 + s * 0.06, i / 16, 0.5 + s * 0.37, 2);
+      for (const i of [3, 6, 10, 13]) ln(i / 16, 0.5 + s * 0.06, i / 16, 0.5 + s * 0.37, 2, 1);
       for (const u of [0.27, 0.62, 0.78]) ln(u, 0.5 + s * 0.37, u, 0.5 + s * 0.5, 4);
     }
     if (!k) {
       x.fillStyle = '#8f99a455';
       for (let i = 0; i < 5; i++) x.fillRect(W * (0.3 + i * 0.063), H * 0.8 - H * 0.01 + 0, W * 0.058, H * 0.07);
       for (let i = 0; i < 9; i++) {
-        x.strokeStyle = '#39434f70';
+        x.strokeStyle = '#39434f2c';
         x.lineWidth = 2;
         x.beginPath();
         x.ellipse(W * (0.1 + i * 0.09), H * 0.3, 20, 13, 0, 0, 7);
@@ -9246,16 +9254,16 @@ function concArt(li, W) {
     text('CONCORDE', 12.0, S.winY - 0.72, 0.26, '600 100px "Helvetica Neue",Arial,sans-serif', '#3d4854', 18, 'center');
     text(l.reg, 48.2, S.yc + 0.15, 0.5, '700 100px "Helvetica Neue",Arial,sans-serif', l.rc || (l.fin != l.base ? '#ffffff' : '#3b4654'), 6, 'center');
     const seam = (p, dbl) => {
-      line(x, '#26303c3c', 1.5, p);
-      line(b, '#303030', 2.4, p);
+      line(x, '#26303c24', 1.3, p);
+      line(b, '#686868', 2, p);
       const v = Math.abs(p[0][0] - p[p.length - 1][0]) < 2;
-      for (const d of dbl ? [-5, 5] : [4]) {
+      if (dbl) for (const d of [5]) {
         const q = p.map(a => (v ? [a[0] + d * K, a[1]] : [a[0], a[1] + d * K]));
-        line(x, '#26303c30', 2.2, q, [0.1, 8]);
-        line(b, '#cfcfcf', 2.6, q, [0.1, 8]);
+        line(x, '#26303c12', 1.8, q, [0.1, 9]);
+        line(b, '#8c8c8c', 2, q, [0.1, 9]);
       }
     };
-    for (const s of [2.1, 4.3, 7.0, 10.2, 14.5, 18.2, 22.4, 26.2, 30.4, 34.6, 38.8, 43, 47, 51, 55.4, 58.8])
+    for (const s of [2.1, 7.0, 14.5, 22.4, 30.4, 38.8, 47, 55.4])
       seam(
         [
           [X(s), Yt(0)],
@@ -9263,7 +9271,7 @@ function concArt(li, W) {
         ],
         1
       );
-    for (const t of [0.16, 0.33, 0.6, 0.8]) {
+    for (const t of [0.16, 0.8]) {
       const p = [];
       for (let s = 8.6; s < 58; s += 1.2) p.push([X(s), Yt(t)]);
       seam(p, 0);
@@ -9304,7 +9312,7 @@ function concArt(li, W) {
       poly(b, p, '#404040');
     }
     const r = rng(12 + st);
-    for (let i = 0; i < 46; i++) {
+    for (let i = 0; i < 26; i++) {
       const s = 8.5 + r() * 47,
         y = S.yc - 1.3 + r() * 1.0;
       x.globalAlpha = 0.55;
@@ -9312,8 +9320,8 @@ function concArt(li, W) {
       x.globalAlpha = 1;
       if (i % 5 == 0) {
         const p = rect(s, y + 0.12, 0.35 + r() * 0.3, 0.22 + r() * 0.2, 0.4);
-        poly(x, p, null, '#2f3a4766', 1.7);
-        poly(b, p, null, '#3c3c3c', 2.6);
+        poly(x, p, null, '#2f3a4733', 1.5);
+        poly(b, p, null, '#6a6a6a', 2);
       }
     }
     // soft dirt and heat staining along the belly and behind the gear
@@ -9345,15 +9353,13 @@ function concArt(li, W) {
     f.clip();
     f.setTransform(st ? -F / 2 : F / 2, 0, 0, F, st ? F : 0, 0);
     finArt[l.n](f);
-    f.strokeStyle = '#2a333d66';
+    f.strokeStyle = '#2a333d3a';
     f.lineWidth = 0.004;
     f.beginPath();
     f.moveTo(0.7, 1);
     f.lineTo(0.86, 0);
     f.moveTo(0.3, 0.8);
     f.lineTo(1, 0.8);
-    f.moveTo(0.45, 0.52);
-    f.lineTo(1, 0.52);
     f.moveTo(0.62, 0.26);
     f.lineTo(1, 0.26);
     f.stroke();
@@ -9407,7 +9413,7 @@ function cwMat(li) {
               x.fillRect(r() * W, r() * H, 10 + r() * 90, 6 + r() * 40);
             }
           const ln = (a, b, c, d, w) => {
-            x.strokeStyle = k ? '#2e2e2e' : '#26303c42';
+            x.strokeStyle = k ? '#606060' : '#26303c24';
             x.lineWidth = (w * N) / 2048;
             x.setLineDash([]);
             x.beginPath();
@@ -9417,22 +9423,22 @@ function cwMat(li) {
             x.setLineDash([0.1, (9 * N) / 2048]);
             x.lineCap = 'round';
             x.lineWidth = (3 * N) / 2048;
-            x.strokeStyle = k ? '#cccccc' : '#26303c38';
+            x.strokeStyle = k ? '#8e8e8e' : '#26303c12';
             const o = 5 / 2048;
             x.beginPath();
             x.moveTo((a + (a == c ? o : 0)) * W, (b + (a == c ? 0 : o)) * H);
             x.lineTo((c + (a == c ? o : 0)) * W, (d + (a == c ? 0 : o)) * H);
             x.stroke();
           };
-          for (let i = 1; i < 18; i++) ln(i / 18, 0, i / 18, 1, 2.4);
-          for (let i = 1; i < 14; i++) ln(0, i / 14, 1, i / 14, 2.4);
-          for (let i = 0; i < 70; i++) {
+          for (let i = 1; i < 8; i++) ln(i / 8, 0, i / 8, 1, 2);
+          for (let i = 1; i < 6; i++) ln(0, i / 6, 1, i / 6, 2);
+          for (let i = 0; i < 18; i++) {
             const a = r(),
               b = r(),
               w = 0.015 + r() * 0.03,
               h = 0.01 + r() * 0.02;
             x.setLineDash([]);
-            x.strokeStyle = k ? '#3a3a3a' : '#26303c40';
+            x.strokeStyle = k ? '#686868' : '#26303c26';
             x.lineWidth = (2 * N) / 2048;
             x.strokeRect(a * W, b * H, w * W, h * H);
           }
@@ -12490,7 +12496,8 @@ function catTex(li, lo) {
       return new T.MeshPhysicalMaterial({ map: t(0), bumpMap: t(1), bumpScale: 1.1, roughnessMap: rm, roughness: 1, metalnessMap: rm, metalness: 1, clearcoat: gl * 0.9, clearcoatRoughness: 0.12, envMapIntensity: 1.05 });
     },
     ln = (q, p, w = 1.6, a = 0.42) => {
-      for (const [x, c, k] of [[q.x, `rgba(18,22,28,${a})`, 1], [q.b, '#3c3c3c', 1.5], [q.r, 'rgba(255,190,0,.5)', 3]]) {
+      // the joints are filled and painted over: fine and faint. Only wide ones, around parts that move, stay dark
+      for (const [x, c, k] of [[q.x, `rgba(18,22,28,${w > 2 ? a * 0.85 : a * 0.5})`, 1], [q.b, w > 2 ? '#505050' : '#686868', 1.5], [q.r, 'rgba(255,190,0,.3)', 3]]) {
         x.strokeStyle = c;
         x.lineWidth = w * k;
         x.beginPath();
@@ -12499,18 +12506,18 @@ function catTex(li, lo) {
       }
     },
     dots = (q, x0, y0, x1, y1, s = 9) => {
-      const n = Math.max(1, Math.hypot(x1 - x0, y1 - y0) / s);
+      const n = Math.max(1, Math.hypot(x1 - x0, y1 - y0) / s / 1.6);
       for (let i = 0; i <= n; i++) {
         const X = lerp(x0, x1, i / n),
           Y = lerp(y0, y1, i / n);
-        q.x.fillStyle = 'rgba(20,24,30,.2)';
+        q.x.fillStyle = 'rgba(20,24,30,.08)';
         q.x.fillRect(X - 1, Y - 1, 2, 2);
-        q.b.fillStyle = '#a0a0a0';
+        q.b.fillStyle = '#8a8a8a';
         q.b.fillRect(X - 1.2, Y - 1.2, 2.4, 2.4);
       }
     },
     panel = (q, x, y, w, h, o = {}) => {
-      for (const [c, s, k] of [[q.x, `rgba(18,22,28,${o.a || 0.4})`, 1.4], [q.b, '#404040', 2.2]]) {
+      for (const [c, s, k] of [[q.x, `rgba(18,22,28,${(o.a || 0.4) * 0.55})`, 1.3], [q.b, '#646464', 2]]) {
         c.strokeStyle = s;
         c.lineWidth = k;
         c.beginPath();
@@ -12663,11 +12670,11 @@ function catTex(li, lo) {
       x.lineTo(X(8.6), Y(0));
       x.fill();
       // joints
-      for (const s of [2.2, 2.95, 3.62, 4.7, 5.45, 6.2, 6.95, 7.75, 8.6, 9.6, 10.8, 12]) {
+      for (const s of [2.2, 3.62, 5.45, 7.75, 9.6, 12]) {
         ln(q, [[X(s), Y(0)], [X(s), Y(Math.PI)]], s == 2.2 ? 3 : 1.6);
         dots(q, X(s) + 7, Y(0), X(s) + 7, Y(Math.PI));
       }
-      for (const y of [1.32, 1.62, 1.98, 2.36]) {
+      for (const y of [1.62, 2.36]) {
         const p = [];
         for (let s = 2.2; s < 10; s += 0.2) if (y > tcAt(TCF, s)[1] + 0.09) p.push(P(s, y));
         if (p.length > 2) ln(q, p, 1.4, 0.34);
@@ -12753,12 +12760,12 @@ function catTex(li, lo) {
     if (l.camo && up) l.camo(x, w, h, 9);
     wear(q, up ? 5 : 6, 1, 1.5);
     const L = (a, b, c, d, k, al) => ln(q, [[X(a), Y(b)], [X(c), Y(d)]], k, al);
-    for (const s of [7.4, 8.8, 9.9, 11, 12.1, 13.2, 14.3, 15.4, 16.5]) {
+    for (const s of [7.4, 9.9, 12.1, 14.3, 16.5]) {
       L(-3.6, s, 3.6, s);
       dots(q, X(-3.6), Y(s) + 7, X(3.6), Y(s) + 7, 12);
     }
     for (const m of [-1, 1]) {
-      for (const v of [0.34, 0.82, 1.42, 2.02]) {
+      for (const v of [0.82, 2.02]) {
         L(m * v, 6, m * v, 19.2);
         dots(q, X(m * v) + 7, 0, X(m * v) + 7, h, 12);
       }
@@ -12842,13 +12849,13 @@ function catTex(li, lo) {
     x.fillRect(0, 0, w, h * 0.1);
     if (l.camo) l.camo(x, w, h, 14);
     wear(q, 31, 0, 1.2);
-    for (const s of [6.5, 7.4, 8.4, 9.5, 10.6, 11.55, 12.6, 13.7, 14.8, 15.9, 17]) {
+    for (const s of [7.4, 9.5, 11.55, 13.7, 15.9]) {
       ln(q, [[X(s), 0], [X(s), h]]);
       dots(q, X(s) + 7, 0, X(s) + 7, h, 11);
     }
-    for (const v of [0.12, 0.2, 0.3, 0.39, 0.5, 0.62, 0.8]) ln(q, [[X(6.4), Y(v)], [w, Y(v)]], 1.4, 0.36);
+    for (const v of [0.12, 0.3, 0.5, 0.8]) ln(q, [[X(6.4), Y(v)], [w, Y(v)]], 1.4, 0.36);
     const r = rng(41);
-    for (let i = 0; i < 26; i++) panel(q, X(6.6 + r() * 10), Y(0.14 + r() * 0.4), 40 + r() * 90, 30 + r() * 50, { a: 0.3, r: 6 });
+    for (let i = 0; i < 10; i++) panel(q, X(6.6 + r() * 10), Y(0.14 + r() * 0.4), 40 + r() * 90, 30 + r() * 50, { a: 0.3, r: 6 });
     // each side of the aircraft uses this picture mirrored, so letters are painted on two extra strips by catText
     // warning triangle at the intake
     x.fillStyle = l.disc ? '#b3261e' : 'rgba(150,64,52,.8)';
@@ -12892,7 +12899,7 @@ function catTex(li, lo) {
         ln(q, [[X(3.42), Y(c)], [X(9.05), Y(c)]], c == 0.13 || c == 0.73 ? 3 : 1.5);
         dots(q, X(3.42), Y(c) + 7, X(9.05), Y(c) + 7, 12);
       }
-      for (const v of [3.42, 4.4, 5.4, 6.3, 7.2, 8.1, 9.05]) {
+      for (const v of [3.42, 5.4, 6.3, 8.1, 9.05]) {
         ln(q, [[X(v), Y(0)], [X(v), Y(1)]], v == 6.3 || v == 3.42 || v == 9.05 ? 3 : 1.5);
         dots(q, X(v) + 7, Y(0), X(v) + 7, Y(1), 12);
       }
@@ -12924,8 +12931,8 @@ function catTex(li, lo) {
         x.fillStyle = l.low;
         x.fillRect(0, h / 2, w, h / 2);
         if (l.camo) l.camo(x, w, h / 2, 8);
-        for (const u of [0.2, 0.4, 0.6, 0.8]) ln(q, [[u * w, 0], [u * w, h]]);
-        for (const v of [0.08, 0.2, 0.36, 0.64, 0.8, 0.92]) ln(q, [[0, v * h], [w, v * h]]);
+        for (const u of [0.35, 0.7]) ln(q, [[u * w, 0], [u * w, h]]);
+        for (const v of [0.2, 0.64]) ln(q, [[0, v * h], [w, v * h]]);
         wear(q, 61, 0, 0.6);
         x.fillStyle = 'rgba(48,42,38,.3)';
         x.fillRect(0, 0, w * 0.16, h);
@@ -12947,9 +12954,7 @@ function catTex(li, lo) {
     for (const st of [0, 1]) {
       const X = u => (st ? w - (u * w) / 2 : (u * w) / 2);
       ln(q, [[X(0.72), h * 0.06], [X(0.6), h]], 2.6);
-      ln(q, [[X(0.45), h * 0.24], [X(1), h * 0.24]], 1.6);
       ln(q, [[X(0.3), h * 0.5], [X(1), h * 0.5]], 1.6);
-      ln(q, [[X(0.12), h * 0.78], [X(1), h * 0.78]], 1.6);
       ln(q, [[X(0.08), h], [X(0.75), h * 0.03]], 1.6);
       x.save();
       x.translate(X(0.4), h * 0.88);
@@ -38463,5 +38468,99 @@ rn.setRenderTarget(rt);
 rn.compile(sc, cam);
 $('load').classList.remove('on');
 requestAnimationFrame(frame);
+// ---------- Replay as a video file: films the replay with its sound while it plays, then hands it over as a download ----------
+// It follows what you do: another camera, slow motion or a jump are all in the film. While the replay stands still, so does the recorder.
+// The frames are taken before the glass panels are drawn (draw() in core/05-post.js), so no button is in the picture
+const VTYPES = ['video/mp4;codecs=avc1.640033,mp4a.40.2', 'video/mp4;codecs=avc1.4D0033,mp4a.40.2', 'video/mp4', 'video/webm;codecs=vp9,opus', 'video/webm'],
+  vidType = window.MediaRecorder && HTMLCanvasElement.prototype.captureStream ? VTYPES.find(t => MediaRecorder.isTypeSupported(t)) : null;
+let vid = null;
+$('rVid').hidden = !vidType;
+function vidLabel() {
+  const s = vid ? Math.floor(vid.len) : 0;
+  const t = vid ? `<i></i>Save now ${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}` : '⬇ Download video';
+  if ($('rVid').innerHTML != t) $('rVid').innerHTML = t;
+  $('rVid').classList.toggle('rec', !!vid);
+}
+const vidToast = (a, b) => {
+  toast(a, b);
+  const t = toastT;
+  setTimeout(() => toastT == t && toast(''), 4500);
+};
+function vidStart() {
+  if (vid || !rp || !vidType) return;
+  const C = rn.domElement,
+    k = Math.min(1, 1920 / Math.max(C.width, C.height)),
+    c = document.createElement('canvas');
+  c.width = Math.round((C.width * k) / 2) * 2; // video sizes are even
+  c.height = Math.round((C.height * k) / 2) * 2;
+  const st = c.captureStream(60);
+  let ear = null;
+  audio();
+  if (au) {
+    ear = au.createMediaStreamDestination();
+    vol.connect(ear);
+    st.addTrack(ear.stream.getAudioTracks()[0]);
+  }
+  let R;
+  try {
+    R = new MediaRecorder(st, { mimeType: vidType, videoBitsPerSecond: 16e6, audioBitsPerSecond: 192e3 });
+  } catch (e) {
+    if (ear) vol.disconnect(ear);
+    return vidToast('Video not possible', 'This browser cannot record the replay');
+  }
+  const v = (vid = { R, c, x: c.getContext('2d', { alpha: false }), ear, st, parts: [], len: 0, at: performance.now(), end: 0, name: `butter-landing-${plane.S.id}-${new Date().toLocaleString('sv').replace(/[ :]/g, '-')}`.toLowerCase() });
+  R.ondataavailable = e => e.data.size && v.parts.push(e.data);
+  R.onerror = () => vidStop();
+  R.onstop = () => {
+    if (ear) vol.disconnect(ear);
+    st.getTracks().forEach(t => t.stop());
+    if (vid == v) vid = null;
+    vidLabel();
+    const b = new Blob(v.parts, { type: vidType.split(';')[0] });
+    if (!b.size) return vidToast('No video made', 'Play the replay while it records');
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(b);
+    a.download = v.name + (/mp4/.test(vidType) ? '.mp4' : '.webm');
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 60000);
+    vidToast('Video ready', `${Math.round(v.len)} seconds, ${Math.max(1, Math.round(b.size / 1e6))} MB`);
+  };
+  // from where the slider stands; from the end it goes back to just before the touchdown
+  if (rp.t >= rp.b - 0.05 && rp.dir > 0) rp.play = false;
+  if (!rp.play) play();
+  vidGrab();
+  R.start(1000);
+  vidLabel();
+  vidToast('Recording the replay', 'It saves itself at the end. You can change camera and speed');
+}
+function vidStop() {
+  if (vid && vid.R.state != 'inactive') vid.R.stop();
+}
+// called for every drawn frame, before the glass
+function vidGrab() {
+  const v = vid,
+    now = performance.now();
+  if (!v || v.R.state == 'inactive' && v.len) return;
+  if (mode != 'replay') return vidStop();
+  const end = rp.t >= rp.b && rp.dir > 0;
+  if (v.R.state == 'recording') v.len += Math.min(now - v.at, 250) / 1000;
+  v.at = now;
+  if (end) {
+    v.end = v.end || now;
+    if (now - v.end > 700) return vidStop(); // the last picture stays for a moment
+  } else v.end = 0;
+  if (v.R.state == 'recording' && !rp.play && !end) v.R.pause();
+  else if (v.R.state == 'paused' && (rp.play || end)) v.R.resume();
+  const C = rn.domElement,
+    k = Math.max(v.c.width / C.width, v.c.height / C.height); // fills the film when the window changes its shape
+  v.x.drawImage(C, (v.c.width - C.width * k) / 2, (v.c.height - C.height * k) / 2, C.width * k, C.height * k);
+  vidLabel();
+}
+$('rVid').onclick = () => (vid ? vidStop() : vidStart());
+// a hidden window draws nothing: the film waits for it
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden && vid && vid.R.state == 'recording') vid.R.pause();
+});
+vidLabel();
 
 </script></body></html>

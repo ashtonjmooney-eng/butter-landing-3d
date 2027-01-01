@@ -18,6 +18,7 @@ npm run test:menu      # clicks through the menu: Play, hangar drop, livery, mod
 npm run test:carrier   # the carrier and the F-14: 4 catapults, wires, mistakes, a circuit, replay
 npm run test:voice     # the Airbus GPWS voice: every clip decodes, fallbacks, height calls on a landing
 npm run test:headbob   # the Headbob switch in the hangar: 4 aircraft, tempo, intensity; hiding the UI
+npm run test:video     # downloads a replay as a video: pause, end, leaving, picture and sound in the file
 npm run versions       # pack the older versions named in src/versions/list.json (then build)
 npm run test:versions  # every old version opens, flies and returns to the newest
 npm run test:touchdown # after touchdown no wheel folds and no tail drops by itself

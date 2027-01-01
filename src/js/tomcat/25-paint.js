@@ -44,7 +44,8 @@ function catTex(li, lo) {
       return new T.MeshPhysicalMaterial({ map: t(0), bumpMap: t(1), bumpScale: 1.1, roughnessMap: rm, roughness: 1, metalnessMap: rm, metalness: 1, clearcoat: gl * 0.9, clearcoatRoughness: 0.12, envMapIntensity: 1.05 });
     },
     ln = (q, p, w = 1.6, a = 0.42) => {
-      for (const [x, c, k] of [[q.x, `rgba(18,22,28,${a})`, 1], [q.b, '#3c3c3c', 1.5], [q.r, 'rgba(255,190,0,.5)', 3]]) {
+      // the joints are filled and painted over: fine and faint. Only wide ones, around parts that move, stay dark
+      for (const [x, c, k] of [[q.x, `rgba(18,22,28,${w > 2 ? a * 0.85 : a * 0.5})`, 1], [q.b, w > 2 ? '#505050' : '#686868', 1.5], [q.r, 'rgba(255,190,0,.3)', 3]]) {
         x.strokeStyle = c;
         x.lineWidth = w * k;
         x.beginPath();
@@ -53,18 +54,18 @@ function catTex(li, lo) {
       }
     },
     dots = (q, x0, y0, x1, y1, s = 9) => {
-      const n = Math.max(1, Math.hypot(x1 - x0, y1 - y0) / s);
+      const n = Math.max(1, Math.hypot(x1 - x0, y1 - y0) / s / 1.6);
       for (let i = 0; i <= n; i++) {
         const X = lerp(x0, x1, i / n),
           Y = lerp(y0, y1, i / n);
-        q.x.fillStyle = 'rgba(20,24,30,.2)';
+        q.x.fillStyle = 'rgba(20,24,30,.08)';
         q.x.fillRect(X - 1, Y - 1, 2, 2);
-        q.b.fillStyle = '#a0a0a0';
+        q.b.fillStyle = '#8a8a8a';
         q.b.fillRect(X - 1.2, Y - 1.2, 2.4, 2.4);
       }
     },
     panel = (q, x, y, w, h, o = {}) => {
-      for (const [c, s, k] of [[q.x, `rgba(18,22,28,${o.a || 0.4})`, 1.4], [q.b, '#404040', 2.2]]) {
+      for (const [c, s, k] of [[q.x, `rgba(18,22,28,${(o.a || 0.4) * 0.55})`, 1.3], [q.b, '#646464', 2]]) {
         c.strokeStyle = s;
         c.lineWidth = k;
         c.beginPath();
@@ -217,11 +218,11 @@ function catTex(li, lo) {
       x.lineTo(X(8.6), Y(0));
       x.fill();
       // joints
-      for (const s of [2.2, 2.95, 3.62, 4.7, 5.45, 6.2, 6.95, 7.75, 8.6, 9.6, 10.8, 12]) {
+      for (const s of [2.2, 3.62, 5.45, 7.75, 9.6, 12]) {
         ln(q, [[X(s), Y(0)], [X(s), Y(Math.PI)]], s == 2.2 ? 3 : 1.6);
         dots(q, X(s) + 7, Y(0), X(s) + 7, Y(Math.PI));
       }
-      for (const y of [1.32, 1.62, 1.98, 2.36]) {
+      for (const y of [1.62, 2.36]) {
         const p = [];
         for (let s = 2.2; s < 10; s += 0.2) if (y > tcAt(TCF, s)[1] + 0.09) p.push(P(s, y));
         if (p.length > 2) ln(q, p, 1.4, 0.34);
@@ -307,12 +308,12 @@ function catTex(li, lo) {
     if (l.camo && up) l.camo(x, w, h, 9);
     wear(q, up ? 5 : 6, 1, 1.5);
     const L = (a, b, c, d, k, al) => ln(q, [[X(a), Y(b)], [X(c), Y(d)]], k, al);
-    for (const s of [7.4, 8.8, 9.9, 11, 12.1, 13.2, 14.3, 15.4, 16.5]) {
+    for (const s of [7.4, 9.9, 12.1, 14.3, 16.5]) {
       L(-3.6, s, 3.6, s);
       dots(q, X(-3.6), Y(s) + 7, X(3.6), Y(s) + 7, 12);
     }
     for (const m of [-1, 1]) {
-      for (const v of [0.34, 0.82, 1.42, 2.02]) {
+      for (const v of [0.82, 2.02]) {
         L(m * v, 6, m * v, 19.2);
         dots(q, X(m * v) + 7, 0, X(m * v) + 7, h, 12);
       }
@@ -396,13 +397,13 @@ function catTex(li, lo) {
     x.fillRect(0, 0, w, h * 0.1);
     if (l.camo) l.camo(x, w, h, 14);
     wear(q, 31, 0, 1.2);
-    for (const s of [6.5, 7.4, 8.4, 9.5, 10.6, 11.55, 12.6, 13.7, 14.8, 15.9, 17]) {
+    for (const s of [7.4, 9.5, 11.55, 13.7, 15.9]) {
       ln(q, [[X(s), 0], [X(s), h]]);
       dots(q, X(s) + 7, 0, X(s) + 7, h, 11);
     }
-    for (const v of [0.12, 0.2, 0.3, 0.39, 0.5, 0.62, 0.8]) ln(q, [[X(6.4), Y(v)], [w, Y(v)]], 1.4, 0.36);
+    for (const v of [0.12, 0.3, 0.5, 0.8]) ln(q, [[X(6.4), Y(v)], [w, Y(v)]], 1.4, 0.36);
     const r = rng(41);
-    for (let i = 0; i < 26; i++) panel(q, X(6.6 + r() * 10), Y(0.14 + r() * 0.4), 40 + r() * 90, 30 + r() * 50, { a: 0.3, r: 6 });
+    for (let i = 0; i < 10; i++) panel(q, X(6.6 + r() * 10), Y(0.14 + r() * 0.4), 40 + r() * 90, 30 + r() * 50, { a: 0.3, r: 6 });
     // each side of the aircraft uses this picture mirrored, so letters are painted on two extra strips by catText
     // warning triangle at the intake
     x.fillStyle = l.disc ? '#b3261e' : 'rgba(150,64,52,.8)';
@@ -446,7 +447,7 @@ function catTex(li, lo) {
         ln(q, [[X(3.42), Y(c)], [X(9.05), Y(c)]], c == 0.13 || c == 0.73 ? 3 : 1.5);
         dots(q, X(3.42), Y(c) + 7, X(9.05), Y(c) + 7, 12);
       }
-      for (const v of [3.42, 4.4, 5.4, 6.3, 7.2, 8.1, 9.05]) {
+      for (const v of [3.42, 5.4, 6.3, 8.1, 9.05]) {
         ln(q, [[X(v), Y(0)], [X(v), Y(1)]], v == 6.3 || v == 3.42 || v == 9.05 ? 3 : 1.5);
         dots(q, X(v) + 7, Y(0), X(v) + 7, Y(1), 12);
       }
@@ -478,8 +479,8 @@ function catTex(li, lo) {
         x.fillStyle = l.low;
         x.fillRect(0, h / 2, w, h / 2);
         if (l.camo) l.camo(x, w, h / 2, 8);
-        for (const u of [0.2, 0.4, 0.6, 0.8]) ln(q, [[u * w, 0], [u * w, h]]);
-        for (const v of [0.08, 0.2, 0.36, 0.64, 0.8, 0.92]) ln(q, [[0, v * h], [w, v * h]]);
+        for (const u of [0.35, 0.7]) ln(q, [[u * w, 0], [u * w, h]]);
+        for (const v of [0.2, 0.64]) ln(q, [[0, v * h], [w, v * h]]);
         wear(q, 61, 0, 0.6);
         x.fillStyle = 'rgba(48,42,38,.3)';
         x.fillRect(0, 0, w * 0.16, h);
@@ -501,9 +502,7 @@ function catTex(li, lo) {
     for (const st of [0, 1]) {
       const X = u => (st ? w - (u * w) / 2 : (u * w) / 2);
       ln(q, [[X(0.72), h * 0.06], [X(0.6), h]], 2.6);
-      ln(q, [[X(0.45), h * 0.24], [X(1), h * 0.24]], 1.6);
       ln(q, [[X(0.3), h * 0.5], [X(1), h * 0.5]], 1.6);
-      ln(q, [[X(0.12), h * 0.78], [X(1), h * 0.78]], 1.6);
       ln(q, [[X(0.08), h], [X(0.75), h * 0.03]], 1.6);
       x.save();
       x.translate(X(0.4), h * 0.88);

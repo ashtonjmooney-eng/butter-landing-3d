@@ -30,7 +30,7 @@ Sky
 
 `skyMat` `dome` `envSc` `envDome` `envGround` `ENVP` `envBand` `envKey` `envPlace()` `pm` `envRT` `envHr`
 
-## `src/js/core/05-post.js` (306 lines)
+## `src/js/core/05-post.js` (307 lines)
 
 Post
 
@@ -72,9 +72,9 @@ Ten more airlines, all invented for this game
 
 `el` `poly_` `grd` `sweep` `belly_`
 
-## `src/js/aircraft/13-paint-and-parts.js` (892 lines)
+## `src/js/aircraft/13-paint-and-parts.js` (884 lines)
 
-Surface detail tile used on wings, belly and nacelles: panel lines and fasteners
+Surface detail tile used on belly, nacelles and small parts. Real joints are filled and the rivets flush: one fine line each way and a hint of rivets is all that shows
 
 `panelTex` `paintC` `paint` `metal` `lipM` `chrome` `strut` `tyre` `dark` `darkMetal` `hose` `rim` `glassM` `texCache` `liveryArt()` `liveryTex()` `wingTex` `wingMat` `CX` `naca` `foil()` `secAt` `boltRing` `tyreG` `rimG` `wheel()` `ibeam()` `scissor()` `mainGear()` `noseGear()` `PARTS` `PARENT` `STR`
 
@@ -112,7 +112,7 @@ Sounds of the F-14 and of the flight deck. All of them are made from noise and s
 
 `tSnd` `catSnd()` `catEvent()`
 
-## `src/js/concorde/20-model.js` (1370 lines)
+## `src/js/concorde/20-model.js` (1368 lines)
 
 Concorde. Metres, z=0 at the main gear, nose toward -z. Figures from the production aircraft: 61.66 m long, 25.6 m span, 12.2 m tall
 
@@ -142,7 +142,7 @@ F-14: cockpit seen from outside, wings with slats, flaps and spoilers, nozzles, 
 
 `catCockpit()` `catWing()` `catNozTex` `catNozzle()` `catLink` `catBayM` `catBay` `catDoor()` `catNac` `catMainGear()` `catNoseGear()` `catHook()` `catStores()` `_tq` `_tA` `_tB` `catLeg` `catFold()` `poseCat()`
 
-## `src/js/tomcat/25-paint.js` (741 lines)
+## `src/js/tomcat/25-paint.js` (740 lines)
 
 F-14 paint: flat navy greys with panel lines, touched-up patches, stains and invented squadron markings
 
@@ -535,3 +535,9 @@ The hangar in the menu: a big shed with a roof hatch. The chosen aircraft drops 
 Main loop
 
 `last` `slow` `frame()` `warmed` `warmAll()` `warm()` `tick()` `hudT` `hud()`
+
+## `src/js/ui/91-replay-video.js` (94 lines)
+
+Replay as a video file: films the replay with its sound while it plays, then hands it over as a download
+
+`VTYPES` `vidType` `vid` `vidLabel()` `vidToast` `vidStart()` `vidStop()` `vidGrab()`
