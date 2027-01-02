@@ -68,6 +68,14 @@ const metal = M(0xc9ced6, { metalness: 1, roughness: 0.24 }),
   rim = M(0xe4e6e8, { metalness: 0.35, roughness: 0.38 });
 const glassM = M(0x0d1622, { metalness: 0.6, roughness: 0.08 });
 const texCache = {};
+// on a phone the paint of aircraft that are not in the scene is let go. It is painted again when it is needed
+function oldPaint() {
+  if (!PHONE) return;
+  const on = new Set();
+  sc.traverse(o => o.material && [].concat(o.material).forEach(m => on.add(m)));
+  for (const q of [...Object.values(texCache).flatMap(t => [t.fuse, t.fin]), ...Object.values(catTx).flatMap(t => Object.values(t))])
+    if (q && q.isMaterial && !on.has(q)) for (const k in q) if (q[k] && q[k].isTexture) q[k].dispose();
+}
 // the painting of an airliner: colours, relief, shine and the fin
 function liveryArt(S, li, W) {
   const l = LIV[li],
@@ -80,8 +88,7 @@ function liveryArt(S, li, W) {
   const V = (s, y) => skinT(S, s, y) / Math.PI;
   const mk = () => {
       const c = document.createElement('canvas');
-      c.width = W;
-      c.height = H;
+      ctx2(c, W, H);
       return c;
     },
     cm = mk(),
@@ -397,9 +404,9 @@ function liveryArt(S, li, W) {
 }
 function liveryTex(S, li, lo) {
   if (lo && texCache[S.id + li]) return texCache[S.id + li];
-  const key = S.id + li + (lo || qual == 'low' ? 'l' : '');
+  const key = S.id + li + (PHONE && lo ? 'p' : slim(lo) ? 'l' : '');
   if (texCache[key]) return texCache[key];
-  const W = lo || qual == 'low' ? 2048 : 4096,
+  const W = PHONE && (lo || PHONE > 1) ? 1024 : slim(lo) ? 2048 : 4096,
     art = liveryArt(S, li, W),
     ct = (i, d) => {
       const t = new T.CanvasTexture(art[i]);

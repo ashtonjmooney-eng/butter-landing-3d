@@ -90,6 +90,7 @@ async function verGo(id) {
   verBusy = 0;
 }
 $('verB').querySelector('small').textContent = VER;
+if (PHONE) $('verB').style.display = 'none'; // the older versions need more memory than a phone gives
 $('verB').onclick = () => {
   audio();
   verOpen();

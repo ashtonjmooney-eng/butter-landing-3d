@@ -66,8 +66,8 @@ function warm() {
   warmed = plane;
   const v = view;
   warmAll(sc, cam); // first the big one: all shaders at once
-  if (freeOn) for (const k of SKEY) if (SHORE[k]) rn.initTexture(shoreMap(k).t); // the shallow water of every airport on the way
-  for (const q of qual == 'low' ? ['Cockpit'] : ['Cockpit', 'Cabin']) {
+  if (freeOn) for (const k of fkeys) if (SHORE[k]) rn.initTexture(shoreMap(k).t); // the shallow water of every airport on the way
+  for (const q of PHONE > 1 ? [] : slim() ? ['Cockpit'] : ['Cockpit', 'Cabin']) {
     view = q;
     tick(0, performance.now());
     if (deckSc) warmAll(deckSc, deckCam);
@@ -225,7 +225,7 @@ function tick(rdt, now) {
   if (airport && airport.userData.dish) airport.userData.dish.rotation.y = at * 1.6;
   sockStep(airport, mode == 'title' ? null : s, at);
   if (freeOn)
-    for (const k of SKEY) {
+    for (const k of fkeys) {
       if (siteA[k].userData.dish) siteA[k].userData.dish.rotation.y = at * 1.6;
       if (siteA[k].visible) sockStep(siteA[k], s, at);
     }
@@ -283,18 +283,25 @@ function hud(s, ang, dist) {
     $('brkM').style.width = s.brk * 100 + '%';
   }
 }
-setQuality(cfg.qual);
-needMap('city');
-buildAirport(len);
-demoInit();
-ui();
-applyCfg('x');
-segSync();
-fillR();
-todT();
-lensAll();
-placeAll(sc, true);
-rn.setRenderTarget(rt);
-rn.compile(sc, cam);
-$('load').classList.remove('on');
-requestAnimationFrame(frame);
+async function boot() {
+  setQuality(cfg.qual);
+  needMap('city');
+  if (PHONE) await nap();
+  buildAirport(len);
+  if (PHONE) await nap();
+  demoInit();
+  if (PHONE) await nap();
+  ui();
+  applyCfg('x');
+  segSync();
+  fillR();
+  todT();
+  lensAll();
+  placeAll(sc, true);
+  sendOff(0);
+  rn.setRenderTarget(rt);
+  rn.compile(sc, cam);
+  $('load').classList.remove('on');
+  requestAnimationFrame(frame);
+}
+boot();

@@ -366,9 +366,9 @@ function concArt(li, W) {
 }
 function concTex(li, lo) {
   const S = CS,
-    key = 'CONC' + li + (lo || qual == 'low' ? 'l' : '');
+    key = 'CONC' + li + (slim(lo) ? 'l' : '');
   if (texCache[key]) return texCache[key];
-  const W = lo || qual == 'low' ? 4096 : 8192 > rn.capabilities.maxTextureSize ? 4096 : 8192,
+  const W = slim(lo) ? (PHONE ? 2048 : 4096) : 8192 > rn.capabilities.maxTextureSize ? 4096 : 8192,
     art = concArt(li, W),
     ct = (i, d) => {
       const t = new T.CanvasTexture(art[i]);
@@ -395,7 +395,7 @@ const cwTex = {};
 function cwMat(li) {
   const l = LIV[li];
   if (cwTex[li]) return cwTex[li];
-  const N = qual == 'low' ? 1024 : 2048,
+  const N = slim() ? 1024 : 2048,
     mk = k =>
       tex(
         N,

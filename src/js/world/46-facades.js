@@ -172,7 +172,7 @@ const facade = kind => {
     s.replace('#include <common>', '#include <common>\nvarying vec3 vW;').replace(
       '#include <color_fragment>',
       `{float gl=texture2D(metalnessMap,vMetalnessMapUv).b;float a=texture2D(nzT,vec2(vW.x+vW.z,vW.y)/41.).r,b=texture2D(nzT,vec2(vW.x+vW.z,vW.y*.12)/9.).g;
-diffuseColor.rgb*=mix(vColor*mix(.82,1.12,a)*mix(.90,1.06,b),mix(vec3(1.),vColor*1.6,${glassy ? '.55' : '.12'})*1.7,smoothstep(.2,.5,gl));}`
+diffuseColor.rgb*=mix(vColor.rgb*mix(.82,1.12,a)*mix(.90,1.06,b),mix(vec3(1.),vColor.rgb*1.6,${glassy ? '.55' : '.12'})*1.7,smoothstep(.2,.5,gl));}`
     )
   );
   nightCbs.push(n => (m.emissiveIntensity = n * 1.7));

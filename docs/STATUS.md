@@ -46,6 +46,7 @@
 40. Paint with a satin gloss. The very shiny paint that came with the ten airlines was too much for the owner: now the clear coat mirrors the sky softly, like a real airliner. `COAT` in `aircraft/13-paint-and-parts.js` sets how sharp the mirror image is, for every aircraft.
 41. Soft landings feel soft: the softer the touchdown, the more slowly the struts give way, without a dip or a rebound, with less shake, a quiet long squeal instead of a thump, and thick tyre smoke that hangs over the runway. Hard landings are as before. See `g.sf` in `FLIGHT_MODEL.md`.
 42. The Airbus A380-800 and the Boeing 747-400 (`aircraft/09-jumbos.js`), types 5 and 6: real size within half a percent (the smoke test measures them), two decks of windows, four engines, four main legs with the real truck angles, four thrust levers, their own cabins, gear order, voice and flap names. All 25 airliner liveries fit them. The owner wrote that the A380's wheels tilt backwards; photos and pilots' reports show that its front wheels hang low, about 14 degrees on the wing legs and 7 on the body legs, so it is built that way. The 747's outer trucks hang at about 52 degrees with the rear wheels low, the inner ones at about 8.
+43. The game runs on an iPhone: it used about 2.7 GB at the title, too much for a phone. Phone mode needs 1.0 to 1.5 GB, measured in Safari's engine on a Mac, not on a phone (see "Phones" in `docs/ARCHITECTURE.md`). The automatic sharpness, which had stopped working in version 3.0, works again on every device.
 
 ## About this source
 

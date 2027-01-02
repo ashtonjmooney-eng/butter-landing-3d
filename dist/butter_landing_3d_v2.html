@@ -3539,6 +3539,28 @@ const $ = i => document.getElementById(i),
   T = THREE,
   V3 = T.Vector3,
   box = $('v');
+// A phone or tablet closes a page that uses too much memory, and then the browser says it cannot open the page. So there the pictures are
+// smaller and everything is let go as soon as the graphics chip has it. 2: the last start was cut short, save even more. #phone in the address tries it on a computer
+const PHONE = (() => {
+  const n = navigator;
+  if (!/iPhone|iPad|iPod|Android/.test(n.userAgent) && !(/Mac/.test(n.userAgent) && n.maxTouchPoints > 1) && !/^#phone/.test(location.hash)) return 0;
+  try {
+    const cut = localStorage.getItem('butterRun') == '1' || location.hash == '#phone2';
+    const n = +localStorage.getItem('butterCuts') + cut;
+    localStorage.setItem('butterCuts', n);
+    localStorage.setItem('butterRun', '1');
+    const seen = () => localStorage.setItem('butterRun', document.hidden ? '0' : '1');
+    document.addEventListener('visibilitychange', seen);
+    addEventListener('pagehide', () => localStorage.setItem('butterRun', '0'));
+    return cut || n > 1 ? 2 : 1; // cut short twice: stay with the light one
+  } catch (e) {
+    return 1;
+  }
+})();
+// On a phone there is a rest between the big building steps, so the browser can clear away what the last one left behind. Without it the leftovers pile up
+const nap = () => new Promise(q => setTimeout(q, 900));
+// half-size paint and panels
+const slim = lo => lo || PHONE > 0 || qual == 'low';
 const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v)),
   lerp = (a, b, t) => a + (b - a) * t,
   smooth = (a, b, v) => {
@@ -3667,6 +3689,7 @@ rn.shadowMap.type = T.PCFSoftShadowMap;
 rn.info.autoReset = false;
 rn.autoClear = false;
 box.prepend(rn.domElement);
+if (PHONE) rn.domElement.addEventListener('webglcontextrestored', () => location.reload());
 const sc = new T.Scene(),
   cam = new T.PerspectiveCamera(60, 1, 0.6, 14000),
   world = new T.Group(),
@@ -3761,8 +3784,20 @@ const rod = (p, a, b, r, m, n = 8) => {
 };
 // Once the graphics chip has a picture, the drawing behind it is dead weight: a third of a gigabyte in all. So it is let go after the upload,
 // and made again by itself if three.js ever asks for it once more, for example after a reset of the graphics chip
+const PEND = [];
+// on a phone a picture goes to the graphics chip soon after it is painted, not when it is first seen: unseen ones would pile up at full size
+function sendOff(keep) {
+  while (PEND.length > keep) {
+    const t = PEND.shift();
+    if (t.image.width) rn.initTexture(t);
+  }
+}
 const letGo = (t, again) => {
   let c = t.image;
+  if (PHONE) {
+    PEND.push(t);
+    sendOff(5); // the newest may still get their settings
+  }
   Object.defineProperty(t.source, 'data', { get: () => c || (c = again()), set: v => (c = v) });
   t.onUpdate = () => {
     c.width = c.height = 0;
@@ -3770,13 +3805,20 @@ const letGo = (t, again) => {
   };
   return t;
 };
+// the drawing side of a canvas. On a phone it stays in plain memory, which is given back at once
+const ctx2 = (c, w, h) => {
+  c.width = w;
+  c.height = h;
+  return c.getContext('2d', PHONE ? { willReadFrequently: true } : undefined);
+};
 // o.live: a picture that is drawn on again later
 const tex = (w, h, draw, o = {}) => {
   const paint = () => {
       const c = document.createElement('canvas');
-      c.width = w;
-      c.height = h;
-      draw(c.getContext('2d'), w, h);
+      const k = !PHONE || o.live || w * h < (PHONE > 1 ? 6e4 : 3e5) ? 1 : PHONE > 1 && w * h > 1e6 ? 0.25 : 0.5,
+        x = ctx2(c, w * k, h * k);
+      if (k < 1) x.scale(k, k);
+      draw(x, w, h);
       return c;
     },
     t = new T.CanvasTexture(paint());
@@ -3856,6 +3898,29 @@ const flat = a => {
   const o = new Float32Array(a.count * a.itemSize);
   for (let i = 0; i < a.count; i++) for (let k = 0; k < a.itemSize; k++) o[i * a.itemSize + k] = a.getComponent(i, k);
   return o;
+};
+// scenery never changes its shape: once the graphics chip has the numbers, the second copy is let go (after a graphics reset the page loads again)
+const gone = function () {
+  this.array = new this.array.constructor(0);
+};
+const once = g => {
+  if (!g.boundingSphere) g.computeBoundingSphere();
+  // directions and colours need fewer digits than places do
+  for (const [k, A, m] of [
+    ['normal', Int8Array, 127],
+    ['color', Uint16Array, 65535]
+  ]) {
+    const q = g.attributes[k];
+    if (!q || q.itemSize != 3 || q.array.some(x => x > 1)) continue;
+    const a = new A(q.count * 4);
+    for (let i = 0; i < q.count; i++) {
+      for (let j = 0; j < 3; j++) a[i * 4 + j] = Math.round(q.array[i * 3 + j] * m);
+      a[i * 4 + 3] = m;
+    }
+    g.setAttribute(k, new T.BufferAttribute(a, 4, true));
+  }
+  for (const k in g.attributes) g.attributes[k].onUpload(gone);
+  g.index.onUpload(gone);
 };
 const bakeMats = {},
   DEC = { depthWrite: false, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -90, side: T.DoubleSide },
@@ -4024,6 +4089,7 @@ function bake(root, chunk = 0, o = {}) {
     g.setAttribute('uv', new T.BufferAttribute(u, 2));
     if (c) g.setAttribute('color', new T.BufferAttribute(c, 3));
     g.setIndex(new T.BufferAttribute(ix, 1));
+    if (PHONE && !bakeAir) once(g);
     const o2 = L.length > 1 ? new Pieces(g, b.mat, parts) : new T.Mesh(g, b.mat);
     o2.castShadow = b.cs && b.mat !== glowMat;
     o2.receiveShadow = b.rs;
@@ -4232,6 +4298,7 @@ const Q = {
   medium: { pr: 1.25, ms: 4, sn: 2048, sf: 1024, bloom: 3, fx: 1, ao: 1 },
   high: { pr: 2, ms: 4, sn: 4096, sf: 2048, bloom: 5, fx: 1, ao: 1 }
 };
+if (PHONE) Object.assign(Q.high, { sn: 2048, sf: 1024, bloom: 3 });
 let qual = 'medium',
   ratio = 1,
   rt,
@@ -4509,7 +4576,7 @@ function adapt(ms, ok) {
   if (ad.l.length < 45) return;
   ad.l.sort((a, b) => a - b);
   // the middle, but frames that come late again and again (every third one) count too
-  const a = (fa = Math.max(ad.l[22], (ad.l[22] + ad.l[32]) / 2)),
+  const a = Math.max(ad.l[22], (ad.l[22] + ad.l[32]) / 2),
     mx = Math.min(devicePixelRatio || 1, Q[qual].pr),
     lo = a > 24 ? 0.65 : Math.min(0.85, mx);
   ad.l.length = 0;
@@ -7172,6 +7239,14 @@ const metal = M(0xc9ced6, { metalness: 1, roughness: 0.24 }),
   rim = M(0xe4e6e8, { metalness: 0.35, roughness: 0.38 });
 const glassM = M(0x0d1622, { metalness: 0.6, roughness: 0.08 });
 const texCache = {};
+// on a phone the paint of aircraft that are not in the scene is let go. It is painted again when it is needed
+function oldPaint() {
+  if (!PHONE) return;
+  const on = new Set();
+  sc.traverse(o => o.material && [].concat(o.material).forEach(m => on.add(m)));
+  for (const q of [...Object.values(texCache).flatMap(t => [t.fuse, t.fin]), ...Object.values(catTx).flatMap(t => Object.values(t))])
+    if (q && q.isMaterial && !on.has(q)) for (const k in q) if (q[k] && q[k].isTexture) q[k].dispose();
+}
 // the painting of an airliner: colours, relief, shine and the fin
 function liveryArt(S, li, W) {
   const l = LIV[li],
@@ -7184,8 +7259,7 @@ function liveryArt(S, li, W) {
   const V = (s, y) => skinT(S, s, y) / Math.PI;
   const mk = () => {
       const c = document.createElement('canvas');
-      c.width = W;
-      c.height = H;
+      ctx2(c, W, H);
       return c;
     },
     cm = mk(),
@@ -7501,9 +7575,9 @@ function liveryArt(S, li, W) {
 }
 function liveryTex(S, li, lo) {
   if (lo && texCache[S.id + li]) return texCache[S.id + li];
-  const key = S.id + li + (lo || qual == 'low' ? 'l' : '');
+  const key = S.id + li + (PHONE && lo ? 'p' : slim(lo) ? 'l' : '');
   if (texCache[key]) return texCache[key];
-  const W = lo || qual == 'low' ? 2048 : 4096,
+  const W = PHONE && (lo || PHONE > 1) ? 1024 : slim(lo) ? 2048 : 4096,
     art = liveryArt(S, li, W),
     ct = (i, d) => {
       const t = new T.CanvasTexture(art[i]);
@@ -10328,9 +10402,9 @@ function concArt(li, W) {
 }
 function concTex(li, lo) {
   const S = CS,
-    key = 'CONC' + li + (lo || qual == 'low' ? 'l' : '');
+    key = 'CONC' + li + (slim(lo) ? 'l' : '');
   if (texCache[key]) return texCache[key];
-  const W = lo || qual == 'low' ? 4096 : 8192 > rn.capabilities.maxTextureSize ? 4096 : 8192,
+  const W = slim(lo) ? (PHONE ? 2048 : 4096) : 8192 > rn.capabilities.maxTextureSize ? 4096 : 8192,
     art = concArt(li, W),
     ct = (i, d) => {
       const t = new T.CanvasTexture(art[i]);
@@ -10357,7 +10431,7 @@ const cwTex = {};
 function cwMat(li) {
   const l = LIV[li];
   if (cwTex[li]) return cwTex[li];
-  const N = qual == 'low' ? 1024 : 2048,
+  const N = slim() ? 1024 : 2048,
     mk = k =>
       tex(
         N,
@@ -13419,7 +13493,7 @@ const catPaint = c => catPM[c] || (catPM[c] = new T.MeshStandardMaterial({ color
 const catTx = {};
 function catTex(li, lo) {
   const l = LIV[li],
-    low = lo || qual == 'low',
+    low = slim(lo),
     key = li + (low ? 'l' : 'h');
   if (catTx[key]) return catTx[key];
   const K = low ? 0.5 : 1,
@@ -17195,6 +17269,7 @@ function parkMerge(kind, min, cut = 0) {
     g.setAttribute('uv', new T.Float32BufferAttribute(b.u, 2));
     if (mat.vertexColors) g.setAttribute('color', new T.Float32BufferAttribute(b.c, 3));
     g.setIndex(b.i);
+    if (PHONE) once(g);
     const m = new T.InstancedMesh(g, mat, 200);
     m.count = 0;
     m.visible = false;
@@ -22195,7 +22270,7 @@ const facade = kind => {
     s.replace('#include <common>', '#include <common>\nvarying vec3 vW;').replace(
       '#include <color_fragment>',
       `{float gl=texture2D(metalnessMap,vMetalnessMapUv).b;float a=texture2D(nzT,vec2(vW.x+vW.z,vW.y)/41.).r,b=texture2D(nzT,vec2(vW.x+vW.z,vW.y*.12)/9.).g;
-diffuseColor.rgb*=mix(vColor*mix(.82,1.12,a)*mix(.90,1.06,b),mix(vec3(1.),vColor*1.6,${glassy ? '.55' : '.12'})*1.7,smoothstep(.2,.5,gl));}`
+diffuseColor.rgb*=mix(vColor.rgb*mix(.82,1.12,a)*mix(.90,1.06,b),mix(vec3(1.),vColor.rgb*1.6,${glassy ? '.55' : '.12'})*1.7,smoothstep(.2,.5,gl));}`
     )
   );
   nightCbs.push(n => (m.emissiveIntensity = n * 1.7));
@@ -23340,6 +23415,7 @@ function cvCam(v, s, P, dt) {
 // LF carries that frame into the world; the world itself only ever slides, so sun, sky and shadows stay put.
 let freeOn = false,
   trip = { from: 'city', to: 'bay' };
+let fkeys = SKEY; // the airports that are built. A phone has room for two: the ones on the route
 const siteG = {},
   siteA = {},
   _K = new T.Matrix4(),
@@ -23376,7 +23452,12 @@ function applyFrame(s) {
 }
 // build everything once; later flights reuse it
 async function freeWorld(note) {
-  for (const k of SKEY) {
+  if (PHONE) {
+    fkeys = [trip.from, trip.to];
+    dropMaps(fkeys);
+    await nap();
+  }
+  for (const k of fkeys) {
     if (siteG[k]) continue;
     note('Building ' + names[k] + '…');
     await new Promise(q => setTimeout(q, 40));
@@ -23388,15 +23469,16 @@ async function freeWorld(note) {
     world.add(G);
     needMap(k);
     maps[k].visible = false;
+    if (PHONE) await nap();
     if (k == 'city' || k == 'valley') {
-      if (!farM[k]) farM[k] = buildFar(k);
+      if (!farM[k] && PHONE < 2) farM[k] = buildFar(k);
       s.pl = coastPlate(k);
       G.add(s.pl);
     }
     siteA[k] = siteAirport(k, s.len);
     G.add(siteA[k]);
     nightCbs.forEach(f => f(U.uNight.value));
-    await new Promise(q => setTimeout(q, 20));
+    await (PHONE ? nap() : new Promise(q => setTimeout(q, 20)));
   }
 }
 function enterFree() {
@@ -23407,7 +23489,7 @@ function enterFree() {
   ocean.visible = true;
   ocean.position.y = SEA;
   const park = [];
-  for (const k of SKEY) {
+  for (const k of fkeys) {
     const G = siteG[k],
       s = SITES[k];
     G.visible = true;
@@ -23504,7 +23586,7 @@ function siteLod(s) {
   if (!freeOn) return;
   const p = gPos(s, _fv),
     R = qual == 'low' ? 8500 : qual == 'high' ? 17000 : 12500;
-  for (const k of SKEY) {
+  for (const k of fkeys) {
     const S = SITES[k],
       m = new V3(0, 0, -1500 - S.len / 2 - 300).applyMatrix4(S.M[0]),
       d = Math.hypot(m.x - p.x, m.z - p.z);
@@ -23559,7 +23641,7 @@ function setFr(f) {
 }
 function pickFr() {
   const p = gPos(g),
-    best = SKEY.map(k => {
+    best = fkeys.map(k => {
       const S = SITES[k],
         m = new V3(0, 0, -1500 - S.len / 2).applyMatrix4(S.M[0]);
       return [Math.hypot(m.x - p.x, m.z - p.z) - (k == frK(g.fr) ? 900 : 0), k];
@@ -24041,6 +24123,33 @@ function knock() {
   const q = hit.filter(h => h[2] == 8).length ? 1 : 0.12;
   for (const b of crash.B) b.v.multiplyScalar(1 - 0.09 * q);
   for (const k in crash.dmg) if (k != 'mid') crash.dmg[k] += 0.22 * q * Math.random() * Math.min(1.5, g.v / 40);
+}
+// a phone keeps only the airports in the list keep: the others are let go, and built again when they are chosen
+function dropMaps(keep) {
+  if (!PHONE || freeOn) return;
+  const old = new Set();
+  const bin = o => {
+    if (!o) return;
+    o.removeFromParent();
+    o.traverse(q => {
+      old.add(q);
+      if (q.geometry) q.geometry.dispose();
+      if (q.isInstancedMesh) q.dispose();
+      for (const m of [].concat(q.material || [])) for (const i in m) if (m[i] && m[i].isTexture && m[i].isCanvasTexture) m[i].dispose();
+    });
+  };
+  for (const k of new Set([...Object.keys(maps), ...Object.keys(siteG)])) {
+    if (SITES[k]) SITES[k].tm = SITES[k].pl = undefined;
+    bin(siteG[k]);
+    delete siteG[k];
+    delete siteA[k];
+    if (keep.includes(k)) continue;
+    bin(maps[k]);
+    bin(farM[k]);
+    delete maps[k];
+    delete farM[k];
+  }
+  for (const L of [wets, anims]) for (let i = L.length; i--; ) if (old.has(L[i].map || L[i])) L.splice(i, 1);
 }
 function needMap(k) {
   if (!maps[k]) {
@@ -26745,7 +26854,7 @@ const kG = {
 };
 // a panel: W by H millimetres. x is the paint, e the back-lighting, b the relief
 function Pnl(par, W, H, pos, rot, col, o = {}) {
-  const k = (qual == 'low' ? 0.5 : 1) * (o.ppm || 4),
+  const k = (slim() ? 0.5 : 1) * (o.ppm || 4),
     cl = Math.min(1, 4096 / (Math.max(W, H) * k)),
     pm_ = k * cl,
     mk = f => {
@@ -36025,6 +36134,7 @@ async function verGo(id) {
   verBusy = 0;
 }
 $('verB').querySelector('small').textContent = VER;
+if (PHONE) $('verB').style.display = 'none'; // the older versions need more memory than a phone gives
 $('verB').onclick = () => {
   audio();
   verOpen();
@@ -36242,6 +36352,7 @@ const save = () => {
   } catch (e) {}
 };
 if (!Q[cfg.qual]) cfg.qual = 'medium';
+if (PHONE > 1) cfg.qual = 'low';
 if (!VOICES[cfg.voice]) cfg.voice = 'captain';
 view = VIEWS.includes(cfg.view) ? cfg.view : 'Chase';
 len = +cfg.len || 3000;
@@ -36426,6 +36537,7 @@ function loadPlane() {
   if (plane) freePlane(plane);
   plane = dryAir(clean(() => buildPlane(+cfg.type, +cfg.liv)));
   LF.add(plane.root);
+  oldPaint();
   dropDecks((plane.S.conc ? 'conc' : plane.S.id) + qual);
   $('tiltB').hidden = cfg.type == '2' || cfg.type == '4';
   $('cabB').hidden = isC() || cfg.type == '4';
@@ -36479,11 +36591,12 @@ document.querySelectorAll('.map').forEach(e => {
 if (!SITES[cfg.map]) cfg.map = 'city';
 pick(cfg.map);
 const busy = (t, f) => {
+  // f may take rests
   $('load').textContent = t;
   $('load').classList.add('on');
   requestAnimationFrame(() =>
-    setTimeout(() => {
-      f();
+    setTimeout(async () => {
+      await f();
       $('load').classList.remove('on');
     }, 30)
   );
@@ -36497,12 +36610,20 @@ function fly() {
     at = cv ? 'sea' : cfg.map;
   document.body.dataset.world = cv ? 'sea' : 'sim';
   audio();
-  busy('Preparing ' + (cv ? SITES.sea.name : names[at]) + '…', () => {
+  busy('Preparing ' + (cv ? SITES.sea.name : names[at]) + '…', async () => {
     leaveFree();
     dropDemo();
     cvOn = cv;
+    if (PHONE) {
+      dropMaps([at]);
+      await nap();
+      needMap(at);
+      await nap();
+    }
     showMap(at);
+    if (PHONE) await nap();
     loadPlane();
+    if (PHONE) await nap();
     setTime(cfg.time);
     mode = 'fly';
     paused = false;
@@ -36512,6 +36633,14 @@ function fly() {
   });
 }
 function toTitle() {
+  if (PHONE) {
+    // a phone starts the page afresh: that gives back all memory of the flight at once
+    save();
+    $('load').textContent = 'One moment…';
+    $('load').classList.add('on');
+    setTimeout(() => location.reload(), 60);
+    return;
+  }
   wheelShow(0);
   mode = 'title';
   deckSc = null; // or the cockpit stays in front of the menu
@@ -37279,7 +37408,7 @@ function drawMap(x, W, H, o) {
     x.lineTo(...B);
     x.stroke();
   }
-  for (const k of SKEY) {
+  for (const k of freeOn ? fkeys : SKEY) {
     const S = SITES[k],
       a = pt(k, 0, 0, 1500),
       b = pt(k, 0, 0, 1500 + S.len),
@@ -37594,7 +37723,9 @@ async function flyFree() {
   await new Promise(q => setTimeout(q, 30));
   worldImg();
   enterFree();
+  if (PHONE) await nap();
   loadPlane();
+  if (PHONE) await nap();
   setTime(cfg.time);
   mode = 'fly';
   paused = false;
@@ -37617,7 +37748,8 @@ $('next').onclick = () => {
   }
   const at = frK(g.fr);
   trip.from = at;
-  if (trip.to == at) trip.to = SKEY[(SKEY.indexOf(at) + 1) % SKEY.length];
+  if (PHONE) trip.to = fkeys.find(k => k != at) || at;
+  else if (trip.to == at) trip.to = SKEY[(SKEY.indexOf(at) + 1) % SKEY.length];
   saveTrip();
   trail = [];
   $('rwrap').classList.remove('on');
@@ -37818,7 +37950,7 @@ function demoInit() {
     [1, 1],
     [3, 16]
   ].forEach(([t, l]) => {
-    const p = dryAir(clean(() => buildPlane(t, l)));
+    const p = dryAir(clean(() => buildPlane(t, l, PHONE)));
     world.add(p.root);
     demo.P.push(p);
   });
@@ -39308,8 +39440,8 @@ function warm() {
   warmed = plane;
   const v = view;
   warmAll(sc, cam); // first the big one: all shaders at once
-  if (freeOn) for (const k of SKEY) if (SHORE[k]) rn.initTexture(shoreMap(k).t); // the shallow water of every airport on the way
-  for (const q of qual == 'low' ? ['Cockpit'] : ['Cockpit', 'Cabin']) {
+  if (freeOn) for (const k of fkeys) if (SHORE[k]) rn.initTexture(shoreMap(k).t); // the shallow water of every airport on the way
+  for (const q of PHONE > 1 ? [] : slim() ? ['Cockpit'] : ['Cockpit', 'Cabin']) {
     view = q;
     tick(0, performance.now());
     if (deckSc) warmAll(deckSc, deckCam);
@@ -39467,7 +39599,7 @@ function tick(rdt, now) {
   if (airport && airport.userData.dish) airport.userData.dish.rotation.y = at * 1.6;
   sockStep(airport, mode == 'title' ? null : s, at);
   if (freeOn)
-    for (const k of SKEY) {
+    for (const k of fkeys) {
       if (siteA[k].userData.dish) siteA[k].userData.dish.rotation.y = at * 1.6;
       if (siteA[k].visible) sockStep(siteA[k], s, at);
     }
@@ -39525,21 +39657,28 @@ function hud(s, ang, dist) {
     $('brkM').style.width = s.brk * 100 + '%';
   }
 }
-setQuality(cfg.qual);
-needMap('city');
-buildAirport(len);
-demoInit();
-ui();
-applyCfg('x');
-segSync();
-fillR();
-todT();
-lensAll();
-placeAll(sc, true);
-rn.setRenderTarget(rt);
-rn.compile(sc, cam);
-$('load').classList.remove('on');
-requestAnimationFrame(frame);
+async function boot() {
+  setQuality(cfg.qual);
+  needMap('city');
+  if (PHONE) await nap();
+  buildAirport(len);
+  if (PHONE) await nap();
+  demoInit();
+  if (PHONE) await nap();
+  ui();
+  applyCfg('x');
+  segSync();
+  fillR();
+  todT();
+  lensAll();
+  placeAll(sc, true);
+  sendOff(0);
+  rn.setRenderTarget(rt);
+  rn.compile(sc, cam);
+  $('load').classList.remove('on');
+  requestAnimationFrame(frame);
+}
+boot();
 // ---------- Replay as a video file: films the replay with its sound while it plays, then hands it over as a download ----------
 // It follows what you do: another camera, slow motion or a jump are all in the film. While the replay stands still, so does the recorder.
 // The frames are taken before the glass panels are drawn (draw() in core/05-post.js), so no button is in the picture

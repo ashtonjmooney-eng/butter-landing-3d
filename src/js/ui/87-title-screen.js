@@ -19,7 +19,7 @@ function demoInit() {
     [1, 1],
     [3, 16]
   ].forEach(([t, l]) => {
-    const p = dryAir(clean(() => buildPlane(t, l)));
+    const p = dryAir(clean(() => buildPlane(t, l, PHONE)));
     world.add(p.root);
     demo.P.push(p);
   });

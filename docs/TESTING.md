@@ -43,6 +43,7 @@ await open(async T => {
 | smoke (2 January) | pass: A320 202, A330 184, 777 176, A380 174, 747 154, Concorde 206 ft/min; the size of the A380 and the 747; 7 cameras; replay |
 | concorde | pass: lift-off 193 kt, Mach 2.02 at 56,098 ft, one boom, engine relight, 3 cockpit clicks |
 | crash | pass: sea, hill, gear-up runway |
+| phone | pass: phone mode, one airport in memory, two in free flight, light mode after a cut-off start. It runs in Chrome on a computer: a real iPhone still has to be tried by hand |
 | touchdown | pass: trucks and tail stay still until the player lowers the nose |
 | weather (29 December) | pass: the wheel, a landing in each of 8 weathers, crab 0 to 27 degrees, replay, Concorde in rain, free flight in rain |
 | wings (29 December) | pass: scrape, bent and burning, torn off, on 6 aircraft (2 January); a building tears a wing off |

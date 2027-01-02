@@ -5,7 +5,7 @@ const catPaint = c => catPM[c] || (catPM[c] = new T.MeshStandardMaterial({ color
 const catTx = {};
 function catTex(li, lo) {
   const l = LIV[li],
-    low = lo || qual == 'low',
+    low = slim(lo),
     key = li + (low ? 'l' : 'h');
   if (catTx[key]) return catTx[key];
   const K = low ? 0.5 : 1,

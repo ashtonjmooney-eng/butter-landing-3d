@@ -117,6 +117,7 @@ function parkMerge(kind, min, cut = 0) {
     g.setAttribute('uv', new T.Float32BufferAttribute(b.u, 2));
     if (mat.vertexColors) g.setAttribute('color', new T.Float32BufferAttribute(b.c, 3));
     g.setIndex(b.i);
+    if (PHONE) once(g);
     const m = new T.InstancedMesh(g, mat, 200);
     m.count = 0;
     m.visible = false;

@@ -44,8 +44,20 @@ const rod = (p, a, b, r, m, n = 8) => {
 };
 // Once the graphics chip has a picture, the drawing behind it is dead weight: a third of a gigabyte in all. So it is let go after the upload,
 // and made again by itself if three.js ever asks for it once more, for example after a reset of the graphics chip
+const PEND = [];
+// on a phone a picture goes to the graphics chip soon after it is painted, not when it is first seen: unseen ones would pile up at full size
+function sendOff(keep) {
+  while (PEND.length > keep) {
+    const t = PEND.shift();
+    if (t.image.width) rn.initTexture(t);
+  }
+}
 const letGo = (t, again) => {
   let c = t.image;
+  if (PHONE) {
+    PEND.push(t);
+    sendOff(5); // the newest may still get their settings
+  }
   Object.defineProperty(t.source, 'data', { get: () => c || (c = again()), set: v => (c = v) });
   t.onUpdate = () => {
     c.width = c.height = 0;
@@ -53,13 +65,20 @@ const letGo = (t, again) => {
   };
   return t;
 };
+// the drawing side of a canvas. On a phone it stays in plain memory, which is given back at once
+const ctx2 = (c, w, h) => {
+  c.width = w;
+  c.height = h;
+  return c.getContext('2d', PHONE ? { willReadFrequently: true } : undefined);
+};
 // o.live: a picture that is drawn on again later
 const tex = (w, h, draw, o = {}) => {
   const paint = () => {
       const c = document.createElement('canvas');
-      c.width = w;
-      c.height = h;
-      draw(c.getContext('2d'), w, h);
+      const k = !PHONE || o.live || w * h < (PHONE > 1 ? 6e4 : 3e5) ? 1 : PHONE > 1 && w * h > 1e6 ? 0.25 : 0.5,
+        x = ctx2(c, w * k, h * k);
+      if (k < 1) x.scale(k, k);
+      draw(x, w, h);
       return c;
     },
     t = new T.CanvasTexture(paint());
@@ -139,6 +158,29 @@ const flat = a => {
   const o = new Float32Array(a.count * a.itemSize);
   for (let i = 0; i < a.count; i++) for (let k = 0; k < a.itemSize; k++) o[i * a.itemSize + k] = a.getComponent(i, k);
   return o;
+};
+// scenery never changes its shape: once the graphics chip has the numbers, the second copy is let go (after a graphics reset the page loads again)
+const gone = function () {
+  this.array = new this.array.constructor(0);
+};
+const once = g => {
+  if (!g.boundingSphere) g.computeBoundingSphere();
+  // directions and colours need fewer digits than places do
+  for (const [k, A, m] of [
+    ['normal', Int8Array, 127],
+    ['color', Uint16Array, 65535]
+  ]) {
+    const q = g.attributes[k];
+    if (!q || q.itemSize != 3 || q.array.some(x => x > 1)) continue;
+    const a = new A(q.count * 4);
+    for (let i = 0; i < q.count; i++) {
+      for (let j = 0; j < 3; j++) a[i * 4 + j] = Math.round(q.array[i * 3 + j] * m);
+      a[i * 4 + 3] = m;
+    }
+    g.setAttribute(k, new T.BufferAttribute(a, 4, true));
+  }
+  for (const k in g.attributes) g.attributes[k].onUpload(gone);
+  g.index.onUpload(gone);
 };
 const bakeMats = {},
   DEC = { depthWrite: false, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -90, side: T.DoubleSide },
@@ -307,6 +349,7 @@ function bake(root, chunk = 0, o = {}) {
     g.setAttribute('uv', new T.BufferAttribute(u, 2));
     if (c) g.setAttribute('color', new T.BufferAttribute(c, 3));
     g.setIndex(new T.BufferAttribute(ix, 1));
+    if (PHONE && !bakeAir) once(g);
     const o2 = L.length > 1 ? new Pieces(g, b.mat, parts) : new T.Mesh(g, b.mat);
     o2.castShadow = b.cs && b.mat !== glowMat;
     o2.receiveShadow = b.rs;

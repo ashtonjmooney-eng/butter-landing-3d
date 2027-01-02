@@ -12,6 +12,7 @@
     "test:concorde": "node build.mjs && node tests/concorde.mjs",
     "test:weather": "node build.mjs && node tests/weather.mjs",
     "test:crash": "node build.mjs && node tests/crash.mjs",
+    "test:phone": "node build.mjs && node tests/phone.mjs",
     "test:touchdown": "node build.mjs && node tests/touchdown.mjs",
     "test:wings": "node build.mjs && node tests/wings.mjs",
     "test:headbob": "node build.mjs && node tests/headbob.mjs",

@@ -9,6 +9,7 @@ const save = () => {
   } catch (e) {}
 };
 if (!Q[cfg.qual]) cfg.qual = 'medium';
+if (PHONE > 1) cfg.qual = 'low';
 if (!VOICES[cfg.voice]) cfg.voice = 'captain';
 view = VIEWS.includes(cfg.view) ? cfg.view : 'Chase';
 len = +cfg.len || 3000;
@@ -193,6 +194,7 @@ function loadPlane() {
   if (plane) freePlane(plane);
   plane = dryAir(clean(() => buildPlane(+cfg.type, +cfg.liv)));
   LF.add(plane.root);
+  oldPaint();
   dropDecks((plane.S.conc ? 'conc' : plane.S.id) + qual);
   $('tiltB').hidden = cfg.type == '2' || cfg.type == '4';
   $('cabB').hidden = isC() || cfg.type == '4';
@@ -246,11 +248,12 @@ document.querySelectorAll('.map').forEach(e => {
 if (!SITES[cfg.map]) cfg.map = 'city';
 pick(cfg.map);
 const busy = (t, f) => {
+  // f may take rests
   $('load').textContent = t;
   $('load').classList.add('on');
   requestAnimationFrame(() =>
-    setTimeout(() => {
-      f();
+    setTimeout(async () => {
+      await f();
       $('load').classList.remove('on');
     }, 30)
   );
@@ -264,12 +267,20 @@ function fly() {
     at = cv ? 'sea' : cfg.map;
   document.body.dataset.world = cv ? 'sea' : 'sim';
   audio();
-  busy('Preparing ' + (cv ? SITES.sea.name : names[at]) + '…', () => {
+  busy('Preparing ' + (cv ? SITES.sea.name : names[at]) + '…', async () => {
     leaveFree();
     dropDemo();
     cvOn = cv;
+    if (PHONE) {
+      dropMaps([at]);
+      await nap();
+      needMap(at);
+      await nap();
+    }
     showMap(at);
+    if (PHONE) await nap();
     loadPlane();
+    if (PHONE) await nap();
     setTime(cfg.time);
     mode = 'fly';
     paused = false;
@@ -279,6 +290,14 @@ function fly() {
   });
 }
 function toTitle() {
+  if (PHONE) {
+    // a phone starts the page afresh: that gives back all memory of the flight at once
+    save();
+    $('load').textContent = 'One moment…';
+    $('load').classList.add('on');
+    setTimeout(() => location.reload(), 60);
+    return;
+  }
   wheelShow(0);
   mode = 'title';
   deckSc = null; // or the cockpit stays in front of the menu

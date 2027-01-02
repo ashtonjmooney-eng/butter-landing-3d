@@ -12,6 +12,7 @@ rn.shadowMap.type = T.PCFSoftShadowMap;
 rn.info.autoReset = false;
 rn.autoClear = false;
 box.prepend(rn.domElement);
+if (PHONE) rn.domElement.addEventListener('webglcontextrestored', () => location.reload());
 const sc = new T.Scene(),
   cam = new T.PerspectiveCamera(60, 1, 0.6, 14000),
   world = new T.Group(),

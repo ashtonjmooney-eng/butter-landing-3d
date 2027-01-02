@@ -4,6 +4,7 @@ const Q = {
   medium: { pr: 1.25, ms: 4, sn: 2048, sf: 1024, bloom: 3, fx: 1, ao: 1 },
   high: { pr: 2, ms: 4, sn: 4096, sf: 2048, bloom: 5, fx: 1, ao: 1 }
 };
+if (PHONE) Object.assign(Q.high, { sn: 2048, sf: 1024, bloom: 3 });
 let qual = 'medium',
   ratio = 1,
   rt,
@@ -281,7 +282,7 @@ function adapt(ms, ok) {
   if (ad.l.length < 45) return;
   ad.l.sort((a, b) => a - b);
   // the middle, but frames that come late again and again (every third one) count too
-  const a = (fa = Math.max(ad.l[22], (ad.l[22] + ad.l[32]) / 2)),
+  const a = Math.max(ad.l[22], (ad.l[22] + ad.l[32]) / 2),
     mx = Math.min(devicePixelRatio || 1, Q[qual].pr),
     lo = a > 24 ? 0.65 : Math.min(0.85, mx);
   ad.l.length = 0;

@@ -3,6 +3,7 @@
 // LF carries that frame into the world; the world itself only ever slides, so sun, sky and shadows stay put.
 let freeOn = false,
   trip = { from: 'city', to: 'bay' };
+let fkeys = SKEY; // the airports that are built. A phone has room for two: the ones on the route
 const siteG = {},
   siteA = {},
   _K = new T.Matrix4(),
@@ -39,7 +40,12 @@ function applyFrame(s) {
 }
 // build everything once; later flights reuse it
 async function freeWorld(note) {
-  for (const k of SKEY) {
+  if (PHONE) {
+    fkeys = [trip.from, trip.to];
+    dropMaps(fkeys);
+    await nap();
+  }
+  for (const k of fkeys) {
     if (siteG[k]) continue;
     note('Building ' + names[k] + '…');
     await new Promise(q => setTimeout(q, 40));
@@ -51,15 +57,16 @@ async function freeWorld(note) {
     world.add(G);
     needMap(k);
     maps[k].visible = false;
+    if (PHONE) await nap();
     if (k == 'city' || k == 'valley') {
-      if (!farM[k]) farM[k] = buildFar(k);
+      if (!farM[k] && PHONE < 2) farM[k] = buildFar(k);
       s.pl = coastPlate(k);
       G.add(s.pl);
     }
     siteA[k] = siteAirport(k, s.len);
     G.add(siteA[k]);
     nightCbs.forEach(f => f(U.uNight.value));
-    await new Promise(q => setTimeout(q, 20));
+    await (PHONE ? nap() : new Promise(q => setTimeout(q, 20)));
   }
 }
 function enterFree() {
@@ -70,7 +77,7 @@ function enterFree() {
   ocean.visible = true;
   ocean.position.y = SEA;
   const park = [];
-  for (const k of SKEY) {
+  for (const k of fkeys) {
     const G = siteG[k],
       s = SITES[k];
     G.visible = true;
@@ -167,7 +174,7 @@ function siteLod(s) {
   if (!freeOn) return;
   const p = gPos(s, _fv),
     R = qual == 'low' ? 8500 : qual == 'high' ? 17000 : 12500;
-  for (const k of SKEY) {
+  for (const k of fkeys) {
     const S = SITES[k],
       m = new V3(0, 0, -1500 - S.len / 2 - 300).applyMatrix4(S.M[0]),
       d = Math.hypot(m.x - p.x, m.z - p.z);
@@ -222,7 +229,7 @@ function setFr(f) {
 }
 function pickFr() {
   const p = gPos(g),
-    best = SKEY.map(k => {
+    best = fkeys.map(k => {
       const S = SITES[k],
         m = new V3(0, 0, -1500 - S.len / 2).applyMatrix4(S.M[0]);
       return [Math.hypot(m.x - p.x, m.z - p.z) - (k == frK(g.fr) ? 900 : 0), k];
@@ -704,6 +711,33 @@ function knock() {
   const q = hit.filter(h => h[2] == 8).length ? 1 : 0.12;
   for (const b of crash.B) b.v.multiplyScalar(1 - 0.09 * q);
   for (const k in crash.dmg) if (k != 'mid') crash.dmg[k] += 0.22 * q * Math.random() * Math.min(1.5, g.v / 40);
+}
+// a phone keeps only the airports in the list keep: the others are let go, and built again when they are chosen
+function dropMaps(keep) {
+  if (!PHONE || freeOn) return;
+  const old = new Set();
+  const bin = o => {
+    if (!o) return;
+    o.removeFromParent();
+    o.traverse(q => {
+      old.add(q);
+      if (q.geometry) q.geometry.dispose();
+      if (q.isInstancedMesh) q.dispose();
+      for (const m of [].concat(q.material || [])) for (const i in m) if (m[i] && m[i].isTexture && m[i].isCanvasTexture) m[i].dispose();
+    });
+  };
+  for (const k of new Set([...Object.keys(maps), ...Object.keys(siteG)])) {
+    if (SITES[k]) SITES[k].tm = SITES[k].pl = undefined;
+    bin(siteG[k]);
+    delete siteG[k];
+    delete siteA[k];
+    if (keep.includes(k)) continue;
+    bin(maps[k]);
+    bin(farM[k]);
+    delete maps[k];
+    delete farM[k];
+  }
+  for (const L of [wets, anims]) for (let i = L.length; i--; ) if (old.has(L[i].map || L[i])) L.splice(i, 1);
 }
 function needMap(k) {
   if (!maps[k]) {

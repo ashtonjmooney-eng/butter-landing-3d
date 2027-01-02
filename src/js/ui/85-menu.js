@@ -110,7 +110,9 @@ async function flyFree() {
   await new Promise(q => setTimeout(q, 30));
   worldImg();
   enterFree();
+  if (PHONE) await nap();
   loadPlane();
+  if (PHONE) await nap();
   setTime(cfg.time);
   mode = 'fly';
   paused = false;
@@ -133,7 +135,8 @@ $('next').onclick = () => {
   }
   const at = frK(g.fr);
   trip.from = at;
-  if (trip.to == at) trip.to = SKEY[(SKEY.indexOf(at) + 1) % SKEY.length];
+  if (PHONE) trip.to = fkeys.find(k => k != at) || at;
+  else if (trip.to == at) trip.to = SKEY[(SKEY.indexOf(at) + 1) % SKEY.length];
   saveTrip();
   trail = [];
   $('rwrap').classList.remove('on');

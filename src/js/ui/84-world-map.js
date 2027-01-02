@@ -141,7 +141,7 @@ function drawMap(x, W, H, o) {
     x.lineTo(...B);
     x.stroke();
   }
-  for (const k of SKEY) {
+  for (const k of freeOn ? fkeys : SKEY) {
     const S = SITES[k],
       a = pt(k, 0, 0, 1500),
       b = pt(k, 0, 0, 1500 + S.len),

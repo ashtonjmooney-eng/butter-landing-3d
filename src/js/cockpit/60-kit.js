@@ -204,7 +204,7 @@ const kG = {
 };
 // a panel: W by H millimetres. x is the paint, e the back-lighting, b the relief
 function Pnl(par, W, H, pos, rot, col, o = {}) {
-  const k = (qual == 'low' ? 0.5 : 1) * (o.ppm || 4),
+  const k = (slim() ? 0.5 : 1) * (o.ppm || 4),
     cl = Math.min(1, 4096 / (Math.max(W, H) * k)),
     pm_ = k * cl,
     mk = f => {

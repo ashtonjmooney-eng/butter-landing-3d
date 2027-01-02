@@ -23,7 +23,7 @@ export const check = (ok, text) => {
   if (!ok) failed++;
 };
 
-export async function open(fn, { w = 960, h = 540, loop = false } = {}) {
+export async function open(fn, { w = 960, h = 540, loop = false, hash = '' } = {}) {
   mkdirSync(OUT, { recursive: true });
   const executablePath = process.env.CHROMIUM_PATH || undefined;
   if (executablePath && !existsSync(executablePath)) throw new Error('CHROMIUM_PATH does not exist: ' + executablePath);
@@ -66,7 +66,7 @@ export async function open(fn, { w = 960, h = 540, loop = false } = {}) {
     }
   };
   try {
-    await page.goto(GAME, { timeout: 180000 });
+    await page.goto(GAME + hash, { timeout: 180000 });
     await page.waitForTimeout(400);
     await fn(T);
   } catch (e) {
