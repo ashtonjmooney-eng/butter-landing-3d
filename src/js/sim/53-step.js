@@ -173,8 +173,8 @@ function step(dt) {
             g.pk2 = -g.q * 57.3;
             const hard = g.pk2 > 4.4;
             if (hard) downgrade(1, 'Nose dropped hard');
-            g.tr = Math.min(1, g.tr + (hard ? 0.4 : g.pk2 > 2.8 ? 0.2 : 0.05));
-            ev('thump', { k: hard ? 1.3 : g.pk2 > 2.8 ? 0.75 : 0.32 });
+            g.tr = Math.min(1, g.tr + (hard ? 0.4 : g.pk2 > 2.8 ? 0.2 : cfg.susp == 'real' ? 0.08 : 0.05));
+            ev('thump', { k: hard ? 1.3 : g.pk2 > 2.8 ? 0.75 : cfg.susp == 'real' ? 0.45 : 0.32 });
             for (let i = 0; i < 8; i++) puff('tyre', g.x, 0.3, -g.d + S.nzG, R1(1), 0.8, -g.v * 0.3, 0.45, 1);
           }
         }

@@ -55,6 +55,23 @@ await open(async T => {
     return out;
   });
   check(fx[0][0] && !fx[1][0] && fx[0][1] == fx[1][1], `wing flex on: ${fx[0][0] ? 'moves' : 'stiff'}, off: ${fx[1][0] ? 'moves' : 'stiff'}, landing ${fx[0][1]} and ${fx[1][1]} fpm`);
+  // Settings > Gear suspension: half a second after the touchdown the smooth struts are still giving way, the realistic ones have settled.
+  // The ft/min are the same
+  const su = await T.ev(() => {
+    const out = [];
+    for (const k of ['soft', 'real']) {
+      cfg.susp = k;
+      const old = step;
+      let n = 0, x = 0;
+      step = d => { old(d); if (g.phase != 'air' && ++n == 30) x = g.ext; };
+      const r = landJet();
+      step = old;
+      out.push([r.fpm, x]);
+    }
+    cfg.susp = 'soft';
+    return out;
+  });
+  check(su[0][0] == su[1][0] && su[0][1] > 0.4 && su[1][1] < 0.25, `gear suspension: ${su[0][0]} and ${su[1][0]} fpm, struts still out after half a second: smooth ${su[0][1].toFixed(2)}, realistic ${su[1][1].toFixed(2)}`);
   const gt = await T.ev(() => {
     const n = airport.userData.near, p = cam.position.clone(), out = [n.length, airport.userData.park.length];
     n[0].getWorldPosition(cam.position); cam.position.y = 20; parkStep(); out.push(n[0].visible);

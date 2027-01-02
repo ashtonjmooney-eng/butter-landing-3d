@@ -86,6 +86,10 @@ const SEL = {
     ['medium', 'Medium'],
     ['high', 'High']
   ],
+  susp: [
+    ['soft', 'Smooth'],
+    ['real', 'Realistic']
+  ],
   water: [
     ['3d', '3D Water'],
     ['og', 'OG Water']

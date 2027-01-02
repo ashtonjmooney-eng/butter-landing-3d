@@ -635,7 +635,9 @@ function touchdown() {
   g.notes = [];
   g.cap = 0;
   // soft landings: the struts take over at exactly the sink rate and give way slowly, instead of being kicked
-  const sf = (g.sf = 1 - smooth(140, 420, f));
+  // Settings > Gear suspension: Realistic has the firm struts at every touchdown
+  const firm = cfg.susp == 'real',
+    sf = (g.sf = firm ? 0 : 1 - smooth(140, 420, f));
   g.ev = lerp(-Math.max(0.4, f / 196.85) * 0.8, -f / 196.85, sf) / S.ext;
   let r = LIM.findIndex(l => f <= l);
   if (r < 0) r = 6;
@@ -676,7 +678,7 @@ function touchdown() {
   if (hurt) cap(hurt > 0.45 ? 5 : 4, g.wsN || 'Wing strike');
   const side = wxTouch(cap);
   g.r = r;
-  g.tr = clamp([0, 0.06, 0.25, 0.47, 0.67, 0.82, 1][r] * (1 - 0.5 * sf) + (f / 12e3) * (1 - 0.6 * sf) + side);
+  g.tr = clamp([0, firm ? 0.1 : 0.06, firm ? 0.27 : 0.25, 0.47, 0.67, 0.82, 1][r] * (1 - 0.5 * sf) + (f / 12e3) * (1 - 0.6 * sf) + side);
   g.redT = 0.3 * smooth(420, 1300, f);
   if (r == 6) g.redT = 0.32;
   ev('touch', { r, fpm: f, sf });
