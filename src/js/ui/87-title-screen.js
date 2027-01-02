@@ -68,7 +68,7 @@ function filmLand(P, t) {
   if (u >= 0 && !demo.hit) {
     demo.hit = 1;
     for (let i = 0; i < 34; i++)
-      for (const sd of [-1, 1]) puff('tyre', s.x + sd * S.track + R1(0.8), 0.4, -s.d + R1(1.6) + i * 0.12, R1(1.6), 0.6 + Math.random() * 1.8, -70 * (0.08 + Math.random() * 0.3), 1, 1.7);
+      for (const [x, z] of legsAt(S)) puff('tyre', s.x + x + R1(0.8), 0.4, -s.d + z + R1(1.6) + i * 0.12, R1(1.6), 0.6 + Math.random() * 1.8, -70 * (0.08 + Math.random() * 0.3), 1, 1.7);
   }
   return s;
 }

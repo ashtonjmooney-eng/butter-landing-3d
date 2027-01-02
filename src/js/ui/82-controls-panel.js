@@ -1,6 +1,6 @@
 // ---------- flaps and spoilers ----------
 const flMax = () => (isC() ? 3 : cvOn ? 2 : 4),
-  flN = () => FL_A[isC() ? 'C' : cvOn ? 'T' : plane && plane.type == 1 ? 'B' : 'A'],
+  flN = () => FL_A[isC() ? 'C' : cvOn ? 'T' : plane && plane.type == 6 ? 'J' : plane && plane.type == 1 ? 'B' : 'A'],
   vref = s => (plane.S.conc ? cVref(s) : HV[plane.S.id].v * (1 + 0.22 * (1 - (s.fl === undefined ? 1 : s.fl))));
 function setFlap(n) {
   if (mode != 'fly' || paused || g.crashed || g.done) return;

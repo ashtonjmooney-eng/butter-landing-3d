@@ -29,6 +29,23 @@ function posePlane(P, s, cruise) {
   }
   P.P.gearN.visible = !P.hideNose;
   setGear(P, cruise ? 0 : s.gr === undefined ? 1 : s.gr);
+  if (S.bg) {
+    // four legs: the strut of the leg that is higher above the runway stretches, as far as it has travel left, so that all wheels stand on it
+    const t = trucks(S, s),
+      cp = Math.cos(s.p),
+      sp = Math.sin(s.p),
+      y = t.map(q => truckLow(S, q, cp, sp)),
+      m = Math.min(...y),
+      free = Math.max(0, 1 - s.ext) * S.ext + 0.12;
+    for (const n of ['gearL', 'gearR']) {
+      const u = P.P[n].children[0].userData,
+        up = [u, u.body];
+      up.forEach((q, i) => {
+        q.mv.position.y = -s.ext * S.ext - Math.min(y[i] - m, free) * smooth(0.9, 0.99, s.gr === undefined ? 1 : s.gr);
+        q.tk.rotation.x = t[i][4] - (i ? q.a : 0);
+      });
+    }
+  }
   const nu = P.P.gearN.children[0].userData;
   nu.mv.position.y = -s.next * S.ext * 0.6;
   nu.fold(nu.mv.position.y);

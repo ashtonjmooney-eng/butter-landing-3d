@@ -520,6 +520,8 @@ const n1Of = s =>
       : s.down
         ? 22 + s.rev * 58
         : clamp(46 + (s.p - 0.05) * 150 - Math.max(0, HV[plane.S.id].v - s.v) * 3, 24, 80);
+// the A380 has reversers on the inner engines only
+const revAt = i => plane.S.revOut || i == 1 || i == 2;
 function dEW(s, b7, f) {
   const x = duGo('ew', 130, f);
   if (!x) return;
@@ -568,11 +570,29 @@ function dEW(s, b7, f) {
         x.strokeRect(X - 104, Y - 26, 112, 50);
       }
     };
-  [
-    [250, 0],
-    [b7 ? 620 : 774, 1]
-  ].forEach(([X, i]) => {
-    const v = n1 + i * 0.1;
+  const E4 = !!plane.S.eng2,
+    EX = E4 ? (b7 ? [96, 243, 507, 654] : [126, 334, 690, 898]) : [250, b7 ? 620 : 774];
+  EX.forEach((X, i) => {
+    const v = n1 + [0, 0.1, 0.2, 0.1][i];
+    if (E4) {
+      // four engines: smaller dials with the figure below (Airbus) or above (Boeing)
+      const R = b7 ? 62 : 84,
+        eg = 380 + n1 * 3.4 + [0, 4, 7, 2][i],
+        nb = (t, y, z = 34, c = b7 ? W : G) => {
+          x.textAlign = 'center';
+          sans(x, z, 600);
+          x.fillStyle = c;
+          x.fillText(t, X, y);
+        };
+      arc(X, b7 ? 168 : 150, v, 110, 0.95, R);
+      nb(v.toFixed(1), b7 ? 70 : 206, 36);
+      arc(X, b7 ? 388 : 366, eg, 1000, 0.93, b7 ? 56 : 66);
+      nb(String(Math.round(eg)), b7 ? 300 : 412, 34);
+      nb((60 + n1 * 0.36 + (i % 3) * 0.1).toFixed(1), 498);
+      nb(b7 ? ((700 + n1 * 30) / 1000).toFixed(1) : String(Math.round((700 + n1 * 34) / 20) * 20), b7 ? 540 : 548);
+      if (s.rev > 0.1 && revAt(i)) nb('REV', b7 ? 30 : 104, 32, s.rev > 0.9 ? G : A);
+      return;
+    }
     arc(X, 150, v, 110, 0.95);
     bx(v.toFixed(1), X + 118, b7 ? 100 : 196);
     const eg = 380 + n1 * 3.4 + i * 4;
@@ -598,7 +618,7 @@ function dEW(s, b7, f) {
       x.fillText(((700 + n1 * 38) / 1000).toFixed(1), X, 540);
     }
   });
-  const MX = b7 ? 436 : 512;
+  const MX = E4 && b7 ? 375 : b7 ? 436 : 512;
   x.textAlign = 'center';
   for (const [t, u, y] of [
     ['N1', '%', 160],
@@ -672,7 +692,7 @@ function dEW(s, b7, f) {
     x.textAlign = 'left';
     x.fillStyle = W;
     sans(x, 32, 600);
-    ['TOTAL FUEL   18.4  KGS x1000', 'TAT  +21c       GR WT 201.0', 'DUCT PRESS  31    31', 'CAB ALT 1200   RATE 0   ΔP 2.1'].forEach((t, i) =>
+    [E4 ? 'TOTAL FUEL   24.6  KGS x1000' : 'TOTAL FUEL   18.4  KGS x1000', E4 ? 'TAT  +21c       GR WT 260.0' : 'TAT  +21c       GR WT 201.0', 'DUCT PRESS  31    31', 'CAB ALT 1200   RATE 0   ΔP 2.1'].forEach((t, i) =>
       x.fillText(t, 60, 690 + i * 74)
     );
   } else {
@@ -685,7 +705,7 @@ function dEW(s, b7, f) {
     x.fillStyle = W;
     x.fillText('FOB :', 28, 944);
     x.fillStyle = G;
-    x.fillText(plane.S.id == 'A330' ? '16 480' : '5 860', 126, 944);
+    x.fillText({ A330: '16 480', A380: '38 200' }[plane.S.id] || '5 860', 126, 944);
     x.fillStyle = C;
     x.fillText('KG', 262, 944);
     x.textAlign = 'center';
@@ -734,17 +754,17 @@ function dSD(s, b7, f) {
   x.lineWidth = 5;
   if (wh) {
     const ax = plane.S.ax;
+    const bg = plane.S.bg;
     for (const [X, Y, n] of [
       [512, 190, 1],
-      [230, 430, ax],
-      [794, 430, ax]
+      ...(bg ? [[150, 430, ax], [874, 430, ax], [396, 430, bg.ax], [628, 430, bg.ax]] : [[230, 430, ax], [794, 430, ax]])
     ]) {
       x.strokeStyle = s.gr >= 1 ? G : A;
       tri(((x.fillStyle = s.gr >= 1 ? G : '#ff3528'), x), X - 36, Y - 84, X + 36, Y - 84, X, Y - 54);
       for (let j = 0; j < n; j++)
         for (const m of [-1, 1]) {
           x.strokeStyle = W;
-          x.strokeRect(X + m * 86 - 24, Y + j * 104 - 36, 48, 76);
+          x.strokeRect(X + m * (bg ? 72 : 86) - 24, Y + j * 104 - 36, 48, 76);
           if (n > 1 || X != 512) {
             x.fillStyle = G;
             sans(x, 30, 600);
@@ -777,7 +797,7 @@ function dSD(s, b7, f) {
     sans(x, 28, 600);
     x.fillText('GND SPLRS / SPD BRK', 512, 864);
     x.fillStyle = G;
-    x.fillText('AUTO BRK  MED', 512, 330);
+    x.fillText('AUTO BRK  MED', 512, 300);
   } else {
     sans(x, 34, 600);
     [
@@ -825,7 +845,7 @@ function dSD(s, b7, f) {
   x.fillStyle = W;
   x.fillText('GW', 780, 940);
   x.fillStyle = G;
-  x.fillText(b7 ? '201 000' : plane.S.id == 'A330' ? '178 000' : '64 500', 960, 940);
+  x.fillText({ B777: '201 000', B747: '260 000', A330: '178 000', A380: '386 000' }[plane.S.id] || '64 500', 960, 940);
   DU.sd[1].needsUpdate = true;
 }
 {

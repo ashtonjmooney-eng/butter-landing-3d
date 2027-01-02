@@ -3,7 +3,10 @@
 const CAB_L = {
     A320: { side: [1.44, 0.965, 0.49], mid: [], aisle: [0], xi: 0.8, top: 2.2, bin: 1.6 },
     A330: { side: [2.3, 1.78], mid: [-0.78, -0.26, 0.26, 0.78], aisle: [-1.28, 1.28], xi: 1.72, top: 2.42, bin: 1.66 },
-    B777: { side: [2.58, 2.07, 1.56], mid: [-0.51, 0, 0.51], aisle: [-1.04, 1.04], xi: 1.9, top: 2.5, bin: 1.68 }
+    B777: { side: [2.58, 2.07, 1.56], mid: [-0.51, 0, 0.51], aisle: [-1.04, 1.04], xi: 1.9, top: 2.5, bin: 1.68 },
+    // main decks: three, four and three seats beside each other
+    A380: { side: [2.92, 2.4, 1.88], mid: [-0.78, -0.26, 0.26, 0.78], aisle: [-1.33, 1.33], xi: 2.15, top: 2.45, bin: 1.72 },
+    B747: { side: [2.72, 2.22, 1.72], mid: [-0.75, -0.25, 0.25, 0.75], aisle: [-1.24, 1.24], xi: 2, top: 2.5, bin: 1.7 }
   },
   CAB_P = 0.8; // seat pitch
 const cabAt = S => {
@@ -39,7 +42,7 @@ function cabBuild(S, l, own) {
     U0 = sc_.userData,
     L = CAB_L[S.id],
     O = cabAt(S),
-    yc = S.yc - O.y,
+    yc = (S.ym ?? S.yc) - O.y, // the widest place of the body
     ra = S.hw - 0.1,
     rb = S.hh - 0.1,
     wx = y => ra * Math.sqrt(Math.max(0, 1 - ((y - yc) / rb) ** 2)), // inside of the wall at a height

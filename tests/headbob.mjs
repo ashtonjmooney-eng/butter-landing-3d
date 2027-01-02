@@ -23,7 +23,7 @@ await open(async T => {
     stageSet('hangar');
   });
   check(await T.ev(() => $('bob').offsetHeight > 0 && $('bobS').offsetHeight == 0 && !shed.bob), 'Headbob is in the hangar, off, with its sliders put away');
-  for (const [t, n] of [['2', 'A320'], ['0', 'A330'], ['1', '777'], ['3', 'Concorde']]) {
+  for (const [t, n] of [['2', 'A320'], ['0', 'A330'], ['1', '777'], ['5', 'A380'], ['6', '747'], ['3', 'Concorde']]) {
     const r = await T.ev(t => {
       if (cfg.type != t) document.querySelector(`.hgC[data-t="${t}"]`).click(); // with Headbob still on after the first one
       run(14);

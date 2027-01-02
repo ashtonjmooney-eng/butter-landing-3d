@@ -18,7 +18,7 @@ function camFor(v, s, P) {
   const ax = x,
     z = 0;
   if (v == 'Chase') {
-    e.set(ax, h + 9.5 * k ** 0.8, 34 * k ** 0.9);
+    e.set(ax, h + (S.bg ? S.fin.y1 + 4.5 : 9.5 * k ** 0.8), 34 * k ** 0.9); // over the tall fins of the A380 and the 747, so that the runway stays in sight
     a.set(ax, h + 4.2 * k, -9 * k);
   } else if (v == 'Side') {
     e.set(ax + 37 * k, h + 4.6 * k, 3);
@@ -26,7 +26,7 @@ function camFor(v, s, P) {
   } else if (v == 'Gear cam') {
     body = true;
     const y = S.belly[2] * 0.6;
-    e.set(0, y, S.track * 2.55);
+    e.set(0, y, S.bg ? S.track * 3 : S.track * 2.55);
     a.set(0, y + 0.35 * k, -22);
     fov += 4;
   } else if (v == 'Wing') {
@@ -41,6 +41,7 @@ function camFor(v, s, P) {
       Y0 = lookS.yaw + (q.w || 0),
       jc = v == 'Cabin' && !S.conc ? cabAt(S) : null;
     if (jc) e.set(q.x, jc.y + q.y, jc.z + q.z);
+    else if (S.eye) e.set(q.x, S.eye[0], S.nz + S.eye[1]);
     else e.set(q.x, S.conc ? S.yc + (v == 'Cabin' ? 0.3 : 0.95) : S.yc + S.hh * 0.42, S.conc ? (v == 'Cabin' ? -8 : S.nz + 8.9) : S.nz + S.nl * 0.42);
     a.set(e.x - Math.sin(Y0) * Math.cos(P0) * 4, e.y + Math.sin(P0) * 4, e.z - Math.cos(Y0) * Math.cos(P0) * 4);
     fov += q.f;

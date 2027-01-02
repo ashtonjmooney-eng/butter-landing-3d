@@ -28,8 +28,9 @@ function buildPlane(type, li, lo) {
     else for (let i = 0; i <= 16; i++) ss.push(S.nl * Math.pow(i / 16, 1.7) * 0.999 + 0.0005);
     const b1 = S.nl + (S.wing[0][2] - S.nz - S.nl) * 0.62,
       b2 = S.wing[0][2] - S.nz + S.wing[0][3] + S.L * 0.055;
-    for (const s of [b1, (b1 + b2) / 2, b2]) ss.push(s);
-    for (let i = 0; i <= 26; i++) ss.push(lerp(Math.max(S.ts, b2 + 0.3), S.L, i / 26));
+    // a body with a table of its own (A380, 747) needs more rings: the hump ends over the wing, the tail cone is round
+    for (let i = 0; i <= (S.sec ? 20 : 2); i++) ss.push(lerp(b1, b2, i / (S.sec ? 20 : 2)));
+    for (let i = 0; i <= 26; i++) ss.push(lerp(Math.max(S.ts, b2 + 0.3), S.L, S.sec ? 1 - (1 - i / 26) ** 1.5 : i / 26));
     const pos = [],
       uv = [],
       idx = [],
@@ -38,8 +39,9 @@ function buildPlane(type, li, lo) {
       const q = sect(S, s);
       for (const st of [0, 1])
         for (let j = 0; j <= nt; j++) {
-          const t = ts[j];
-          pos.push((st ? 1 : -1) * Math.sin(t) * q.hw, q.yc + Math.cos(t) * q.hh, S.nz + s);
+          const t = ts[j],
+            p = skin0(S, s, t, q);
+          pos.push((st ? 1 : -1) * p.x, p.y, S.nz + s);
           uv.push(st ? 1 - s / S.L : s / S.L, skinV(st, t));
         }
     });
@@ -179,14 +181,19 @@ function buildPlane(type, li, lo) {
       uo = uvw(oo, li0);
     const uf = (sec, L) => (p, s, i) => [L[i], 0.5 + s * clamp((p[2] - sec[i][2]) / sec[i][3]) * 0.5];
     add(W, foil(ii, uf(ii, ui), m), wingMat);
-    const wl = S.id == 'A320' ? 4 : S.id == 'A330' ? 3 : 9,
+    const wl = S.wl || (S.id == 'A320' ? 4 : S.id == 'A330' ? 3 : 9),
       wing2 = oo.slice(0, Math.max(2, wl - S.cut + 1));
     add(Tp, foil(wing2, uf(wing2, uo), m), wingMat);
     if (wl < 9) add(Tp, foil(full.slice(wl), 0, m), paint(l.tip));
     add(W, Box(0.15, 0.25, S.wing[S.cut][3] * 0.6), strut, sd * (xc - 0.05), S.wing[S.cut][1], S.wing[S.cut][2] + S.wing[S.cut][3] * 0.45);
-    // engine pylon
-    const e = S.eng,
-      ws = secAt(full, e.x),
+    if (S.fence) {
+      // the arrow-shaped fence at the A380's wing tip
+      const q = full[full.length - 1];
+      add(Tp, foil(S.fence.map(f => [q[0] + 0.02, q[1] + f[0], S.nz + f[1], f[2], f[0] ? 0.09 : 0.05]), 0, m), paint(l.tip));
+    }
+    // engine pylons: the inner engine hangs on the wing, a second one on the outer wing
+    for (const [e, Wp] of S.eng2 ? [[S.eng, W], [S.eng2, Tp]] : [[S.eng, W]]) {
+    const ws = secAt(full, e.x),
       pyt = ws[1] - ws[4] * ws[3] * 0.25,
       pc = foil(
         [
@@ -195,10 +202,11 @@ function buildPlane(type, li, lo) {
         ],
         p => [p[2] / 2, p[1] / 2]
       );
-    const po = add(W, pc, paint(0xc3c9d0), sd * e.x);
+    add(Wp, pc, paint(0xc3c9d0), sd * e.x);
     for (let i = 0; i < 8; i++)
       for (const s of [-1, 1])
-        add(W, Cyl(0.02, 0.02, 0.03, 6), metal, sd * e.x + s * 0.13 * e.r, lerp(e.y + e.r, pyt, 0.35), e.z + e.l * 0.6 + i * e.l * 0.08, 0, 0, Math.PI / 2);
+        add(Wp, Cyl(0.02, 0.02, 0.03, 6), metal, sd * e.x + s * 0.13 * e.r, lerp(e.y + e.r, pyt, 0.35), e.z + e.l * 0.6 + i * e.l * 0.08, 0, 0, Math.PI / 2);
+    }
     // flap track fairings
     for (const fx of S.flapT) {
       const w = secAt(full, fx),
@@ -210,7 +218,7 @@ function buildPlane(type, li, lo) {
     // flaps, landing setting
     for (const [a, b] of [
       [full[0][0] + 0.45, full[1][0] - 0.12],
-      [full[1][0] + 0.15, lerp(full[0][0], full[3][0], 0.74)]
+      [full[1][0] + 0.15, lerp(full[0][0], full[3][0], S.flapE || 0.74)]
     ]) {
       const parts =
         b > xc
@@ -240,9 +248,11 @@ function buildPlane(type, li, lo) {
       }
     }
     // spoilers
-    for (let i = 0; i < 5; i++) {
-      const xa = lerp(full[0][0] + 1, lerp(full[0][0], full[3][0], 0.72), i / 5),
-        xb = lerp(full[0][0] + 1, lerp(full[0][0], full[3][0], 0.72), (i + 0.92) / 5),
+    const spN = S.spN || 5,
+      spE = lerp(full[0][0], full[3][0], (S.flapE || 0.74) - 0.02);
+    for (let i = 0; i < spN; i++) {
+      const xa = lerp(full[0][0] + 1, spE, i / spN),
+        xb = lerp(full[0][0] + 1, spE, (i + 0.92) / spN),
         w = secAt(full, (xa + xb) / 2),
         h = new T.Group();
       h.position.set((sd * (xa + xb)) / 2, w[1] + naca(0.7) * w[4] * w[3] * 1.1 + 0.02, w[2] + w[3] * 0.69);
@@ -264,6 +274,7 @@ function buildPlane(type, li, lo) {
     add(Tp, Ball(0.12, 8), G(m ? 0xff2020 : 0x20ff50), sd * tw[0], tw[1], tw[2] + 0.05);
     strobes.push([add(Tp, Ball(0.15, 8), new T.MeshBasicMaterial({ color: new T.Color(16, 16, 18) }), sd * (tw[0] + 0.05), tw[1], tw[2] + tw[3] * 0.9), 's']);
     P['eng' + sfx].add(engine(S, sd, li, fans, revs, lo));
+    if (S.eng2) Tp.add(engine(S, sd, li, fans, revs, lo, S.eng2));
     // tailplane
     const t = S.tp,
       ts = [
@@ -287,6 +298,12 @@ function buildPlane(type, li, lo) {
       const n0 = wheels.length;
       const [mg, ms] = mainGear(S, sd, wheels);
       P['gear' + sfx].add(mg, ms, mg.userData.ln);
+      if (S.bg) {
+        for (const o of [mg, ms, mg.userData.ln]) o.position.z = S.wz;
+        const b = bodyGear(S, sd, wheels);
+        mg.userData.body = b;
+        P['gear' + sfx].add(b.g, b.brace);
+      }
       for (let i = n0; i < wheels.length; i++) wheels[i].userData.sd = sd;
     }
   }
@@ -403,11 +420,16 @@ function buildPlane(type, li, lo) {
       [sd * 0.5, S.tp.y0 - 0.2, S.tp.r[0]],
       [sd * 0.5, S.tp.y0 - 0.2, S.tp.r[0] + S.tp.r[1]]
     ];
-    const lz = ((S.ax - 1) * S.pitch) / 2;
+    if (S.eng2) {
+      const o = S.eng2;
+      pts['tip' + q].push([sd * o.x, o.y - o.r, o.z + 0.3], [sd * o.x, o.y - o.r, o.z + o.l * 0.4]);
+    }
+    const lz = ((S.ax - 1) * S.pitch) / 2,
+      wz = S.wz || 0;
     pts['gear' + q] = [
-      [sd * S.track, -S.ext, -lz],
-      [sd * S.track, -S.ext, lz],
-      [sd * S.track, S.hip, 0]
+      [sd * S.track, -S.ext, wz - lz],
+      [sd * S.track, -S.ext, wz + lz],
+      [sd * S.track, S.hip, wz]
     ];
   }
   const com = {};

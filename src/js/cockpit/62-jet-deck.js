@@ -166,6 +166,8 @@ const N7 = {
 function jetDeck(b7, name) {
   const key = name + qual;
   if (decks[key]) return decks[key];
+  const E4 = name == 'A380' || name == 'B747', // four engines: four thrust levers, four masters, four fire handles
+    EN = E4 ? [1, 2, 3, 4] : [1, 2];
   const [S, d] = deckScene(),
     U0 = S.userData;
   const C = b7
@@ -605,10 +607,10 @@ function jetDeck(b7, name) {
     x.beginPath();
     x.roundRect(158, 262, 184, 296, 10);
     x.fill();
-    for (const X of [200, 300]) A.rr(X - 7, 270, 14, 280, '#050607', 6, '#101010');
+    for (const X of E4 ? [178, 216, 284, 322] : [200, 300]) A.rr(X - 7, 270, 14, 280, '#050607', 6, '#101010');
     (b7 ? ['TO/GA', '', '', 'IDLE', '', 'REV'] : ['TO GA', 'FLX MCT', 'CL', '0', 'REV IDLE', 'REV MAX']).forEach((t, i) => {
       A.t(t, 250, 286 + i * 47, t.length > 6 ? 6 : 9, '#f4f6f7', 'center', 800);
-      for (const X of [216, 284])
+      if (!E4) for (const X of [216, 284])
         A.line(
           [
             [X - 5, 286 + i * 47],
@@ -623,7 +625,7 @@ function jetDeck(b7, name) {
     (b7 ? ['DOWN', 'ARMED', '', 'UP'] : ['RET', '1/2', '', 'FULL']).forEach((t, i) => A.t(t, 72, 290 + i * 82, 6, '#f4f6f7', 'center', 700));
     A.sec(406, 246, 88, 330, 'FLAPS');
     A.rr(448, 272, 12, 284, '#050607', 5, '#101010');
-    (b7 ? ['UP', '5', '15', '25', '30'] : ['0', '1', '2', '3', 'FULL']).forEach((t, i) => A.t(t, 424, 290 + i * 61, 9, '#f4f6f7', 'center', 800));
+    (b7 ? FL_A[name == 'B747' ? 'J' : 'B'] : ['0', '1', '2', '3', 'FULL']).forEach((t, i) => A.t(t, 424, 290 + i * 61, 9, '#f4f6f7', 'center', 800));
     const lv = new T.Group();
     lv.userData.keep = 1;
     {
@@ -632,9 +634,19 @@ function jetDeck(b7, name) {
       A.G.add(lv);
       const Q = new T.Group();
       lv.add(Q);
-      for (const X of [-0.05, 0.05]) {
+      for (const X of E4 ? [-0.072, -0.034, 0.034, 0.072] : [-0.05, 0.05]) {
         BX(lv, 0.011, 0.026, 0.2, kM.al, X, 0, 0.1);
-        if (b7) {
+        if (E4) {
+          // narrower grips, so that one hand holds all four
+          if (b7) {
+            add(lv, Cyl(0.0165, 0.0165, 0.034, 22), kM.wht, X, 0, 0.208, 0, 0, Math.PI / 2);
+            BX(lv, 0.009, 0.05, 0.012, kM.grey, X, -0.022, 0.175, 0.5);
+          } else {
+            RS(lv, 0.034, 0.046, 0.056, kM.wht, X, 0, 0.234, 0, 0, 0, 0.013, 0.008);
+            if (Math.abs(X) < 0.05) RS(lv, 0.026, 0.012, 0.036, kM.kn, X, -0.032, 0.214, 0, 0, 0, 0.005); // reverse levers: inner engines only
+          }
+          if (Math.abs(X) > 0.05) add(lv, Cyl(0.005, 0.005, 0.006, 14), kM.red, X + (X < 0 ? -0.018 : 0.018), 0, 0.212, 0, 0, Math.PI / 2);
+        } else if (b7) {
           add(lv, Cyl(0.017, 0.017, 0.052, 22), kM.wht, X + (X < 0 ? -0.006 : 0.006), 0, 0.208, 0, 0, Math.PI / 2);
           BX(lv, 0.01, 0.05, 0.012, kM.grey, X, -0.022, 0.175, 0.5);
           RS(lv, 0.012, 0.012, 0.012, kM.red, X, 0.016, 0.215, 0, 0, 0, 0.004);
@@ -674,10 +686,10 @@ function jetDeck(b7, name) {
     }
     // engine masters, parking brake, radios, transponder, rudder trim, weather radar
     A.sec(170, 582, 160, 108, 'ENG');
-    for (const X of [205, 295]) {
-      A.t(X < 250 ? 'MASTER 1' : 'MASTER 2', X, 600, 5);
-      A.t('ON', X - 18, 622, 4.6);
-      A.t('OFF', X - 18, 664, 4.6);
+    for (const [i, X] of (E4 ? [188, 216, 284, 312] : [205, 295]).entries()) {
+      A.t(E4 ? String(i + 1) : 'MASTER ' + (i + 1), X, 600, E4 ? 7 : 5);
+      A.t('ON', X - (E4 ? 0 : 18), E4 ? 612 : 622, 4.6);
+      A.t('OFF', X - (E4 ? 0 : 18), E4 ? 674 : 664, 4.6);
       const [a, z] = A.L(X, 640);
       RS(A.G, 0.022, 0.032, 0.026, kM.wht, a, z + 0.004, 0.03, -0.28, 0, 0, 0.006, 0.003);
       BX(A.G, 0.034, 0.004, 0.02, kM.red, a, z - 0.022, 0.01);
@@ -811,7 +823,7 @@ function jetDeck(b7, name) {
       4
     );
     row(6, 110, 222, 78, 'WIPER / RAIN RPLNT', [K('WIPER'), ['RAIN RPLNT', '']], 2);
-    row(232, 110, 226, 78, 'ANTI ICE', [O('WING', 'ON'), O('ENG 1', 'ON'), O('ENG 2', 'ON'), ['PROBE HEAT', 'AUTO', '']], 4);
+    row(232, 110, 226, 78, 'ANTI ICE', [O('WING', 'ON'), ...EN.map(i => O('ENG ' + i, 'ON')), ['PROBE HEAT', 'AUTO', '']], EN.length + 2);
     row(462, 110, 222, 78, 'CABIN PRESS', [['MODE SEL', 'MAN', ''], K('LDG ELEV'), Tg('V/S CTL'), ['DITCHING', 'ON', '', 'g']], 4);
     row(
       6,
@@ -840,12 +852,14 @@ function jetDeck(b7, name) {
         O('HOT AIR'),
         O('PACK 1'),
         O('ENG 1 BLEED'),
+        ...(E4 ? [O('ENG 2 BLEED')] : []),
         O('APU BLEED', 'ON'),
         K('X BLEED'),
-        O('ENG 2 BLEED'),
+        ...(E4 ? [O('ENG 3 BLEED')] : []),
+        O(`ENG ${EN.length} BLEED`),
         O('PACK 2')
       ],
-      5
+      E4 ? 6 : 5
     );
     row(462, 192, 222, 108, 'CARGO HEAT / VENT', [K('AFT ISOL'), K('HOT AIR'), ['BLOWER', 'OVRD', ''], ['EXTRACT', 'OVRD', ''], O('CAB FANS')], 3);
     row(6, 304, 222, 122, 'EMER ELEC PWR', [['EMER GEN', '', '', 'g'], ['MAN ON', '', '', 'g'], O('GEN 1 LINE'), K('RAT')], 4);
@@ -860,13 +874,11 @@ function jetDeck(b7, name) {
         O('BAT 2'),
         ['AC ESS', 'ALTN', ''],
         ['GALY', 'OFF', ''],
-        O('IDG 1'),
-        O('GEN 1'),
+        ...(E4 ? [O('GEN 1'), O('GEN 2')] : [O('IDG 1'), O('GEN 1')]),
         ['APU GEN', 'ON', 'g'],
         ['BUS TIE', 'AUTO', ''],
         ['EXT PWR', 'AVAIL', 'g'],
-        O('GEN 2'),
-        O('IDG 2'),
+        ...(E4 ? [O('GEN 3'), O('GEN 4')] : [O('GEN 2'), O('IDG 2')]),
         ['COMMERC', 'OFF', '']
       ],
       6
@@ -886,10 +898,10 @@ function jetDeck(b7, name) {
       4
     );
     row(6, 430, 222, 100, 'GPWS', [O('TERR'), O('SYS'), O('G/S MODE'), O('FLAP MODE'), ['LDG FLAP 3', 'ON', '']], 5);
-    row(232, 430, 226, 100, 'FUEL', [O('L TK PUMP 1'), O('L TK PUMP 2'), O('CTR PUMP 1'), O('CTR PUMP 2'), O('R TK PUMP 1'), O('R TK PUMP 2')], 6);
+    row(232, 430, 226, 100, 'FUEL', (E4 ? [...EN.map(i => O('MAIN ' + i)), O('XFEED 1', 'ON'), O('XFEED 2', 'ON'), ...EN.map(i => O('AFT ' + i)), O('CTR L'), O('CTR R')] : [O('L TK PUMP 1'), O('L TK PUMP 2'), O('CTR PUMP 1'), O('CTR PUMP 2'), O('R TK PUMP 1'), O('R TK PUMP 2')]), 6);
     row(462, 430, 222, 100, 'FLT CTL 2', [O('ELAC 2'), O('SEC 2'), O('SEC 3'), O('FAC 2')], 4);
     row(6, 534, 222, 100, 'RCDR / OXYGEN', [['GND CTL', 'ON', ''], ['CVR TEST', '', ''], O('CREW SUPPLY'), ['MASK MAN', 'ON', '', 'g']], 4);
-    row(232, 534, 226, 100, 'HYD', [O('ENG 1 PUMP'), ['RAT', '', '', 'g'], O('BLUE ELEC'), ['PTU', 'OFF', ''], O('ENG 2 PUMP'), ['YELLOW ELEC', 'ON', '']], 6);
+    row(232, 534, 226, 100, 'HYD', (E4 ? [...EN.map(i => O('ENG ' + i + ' PUMP')), O('ELEC L', 'ON'), O('ELEC R', 'ON')] : [O('ENG 1 PUMP'), ['RAT', '', '', 'g'], O('BLUE ELEC'), ['PTU', 'OFF', ''], O('ENG 2 PUMP'), ['YELLOW ELEC', 'ON', '']]), 6);
     row(
       462,
       534,
@@ -899,8 +911,8 @@ function jetDeck(b7, name) {
       [
         ['ENG 1', 'ON', ''],
         ['ENG 2', 'ON', ''],
-        ['N1 MODE 1', 'ON', ''],
-        ['N1 MODE 2', 'ON', '']
+        [E4 ? 'ENG 3' : 'N1 MODE 1', 'ON', ''],
+        [E4 ? 'ENG 4' : 'N1 MODE 2', 'ON', '']
       ],
       4
     );
@@ -913,7 +925,17 @@ function jetDeck(b7, name) {
       A.t(['ADR 1', 'ADR 3', 'ADR 2'][i], 42 + i * 76, F(652), 3.2);
     }
     A.sec(232, F(766), 226, 128, 'FIRE');
-    for (let i = 0; i < 3; i++) {
+    for (let i = 0; E4 && i < 5; i++) {
+      const X = 259 + i * 43;
+      A.rr(X - 19, F(746), 38, 52, '#d8d4cc', 3);
+      A.rr(X - 17, F(743), 34, 46, '#a3130c', 2.5);
+      A.t(['ENG 1', 'ENG 2', 'APU', 'ENG 3', 'ENG 4'][i], X, F(728), 7, '#fff', 'center', 800, 0.25);
+      A.t('FIRE', X, F(716), 7, '#fff', 'center', 800, 0.25);
+      A.key(X, F(720), 34, 46, 9, kM.red);
+      A.kor(X - (i == 2 ? 0 : 9), F(666), 'AGT 1', 'DISCH', '', 12, 'SQUIB');
+      if (i != 2) A.kor(X + 9, F(666), 'AGT 2', 'DISCH', '', 12, 'SQUIB');
+    }
+    for (let i = 0; !E4 && i < 3; i++) {
       const X = [278, 345, 412][i];
       A.rr(X - 24, F(746), 48, 52, '#d8d4cc', 3);
       A.rr(X - 21, F(743), 42, 46, '#a3130c', 2.5);

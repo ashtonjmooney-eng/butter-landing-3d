@@ -4,7 +4,9 @@
 const ENG = {
   A330: { blades: 26, chord: 0.2, sweep: 0.02, comp: 0, long: 1 },
   B777: { blades: 22, chord: 0.29, sweep: 0.075, comp: 1 },
-  A320: { blades: 18, chord: 0.3, sweep: 0.06, comp: 1 }
+  A320: { blades: 18, chord: 0.3, sweep: 0.06, comp: 1 },
+  A380: { blades: 24, chord: 0.25, sweep: 0.085, comp: 0 }, // Trent 900: hollow titanium, swept
+  B747: { blades: 38, chord: 0.16, sweep: 0, comp: 0, snub: 0.66 } // CF6-80C2: many narrow blades that hold each other with a ring of snubs
 };
 // all fan blades as one mesh. v runs from the leading edge (-0.5) to the trailing edge (0.5)
 function fanBlades(R, E, lo, v0, v1, fat) {
@@ -48,9 +50,8 @@ function fanBlades(R, E, lo, v0, v1, fat) {
   g.computeVertexNormals();
   return g;
 }
-function engine(S, sd, li, fans, revs, lo) {
+function engine(S, sd, li, fans, revs, lo, e = S.eng) {
   const l = LIV[li],
-    e = S.eng,
     E = ENG[S.id] || ENG.A320,
     g = new T.Group(),
     q = new T.Group();
@@ -104,7 +105,7 @@ function engine(S, sd, li, fans, revs, lo) {
   joint(rv, Ln * 0.527, 0.022);
   joint(rv, Ln * (E.long ? 0.93 : 0.8));
   bake(rv);
-  revs.push([rv, Ln * 0.13]);
+  if (e === S.eng || S.revOut) revs.push([rv, Ln * 0.13]);
   // the grids that show when the sleeve is open
   la(q, sc([[0.95, 0.5], [0.93, 0.6], [0.9, 0.7]]), dark);
   if (!lo) for (let i = 0; i < 28; i++) {
@@ -128,10 +129,13 @@ function engine(S, sd, li, fans, revs, lo) {
     o.computeVertexNormals();
     add(q, o.rotateX(Math.PI / 2), Object.assign(metal.clone(), { side: T.DoubleSide }));
   } else {
-    la(q, smoothP(sc([[0.7, 0.5], [0.69, 0.62], [0.665, 0.74], [0.6, 0.86], [0.5, 0.98], [0.425, 1.08]]), 20), metal, 44, [4, 1]);
-    la(q, sc([[0.425, 1.08], [0.413, 1.08], [0.42, 1.0], [0.43, 0.9]]), darkMetal, 44);
-    la(q, smoothP(sc([[0.3, 0.92], [0.29, 1.02], [0.235, 1.14], [0.13, 1.26], [0.03, 1.32], [0, 1.322]]), 14), darkMetal, 28);
-    for (const k of lo ? [] : [0.8, 0.93]) la(q, [[R * lerp(0.632, 0.546, (k - 0.8) / 0.13) + 0.004, Ln * k], [R * lerp(0.63, 0.544, (k - 0.8) / 0.13) + 0.004, Ln * k + 0.02]], line_, 44);
+    // core: how far the hot end sticks out behind the cowl, 1 = like the A320
+    const cz = z => (z > 0.835 ? 0.835 + (z - 0.835) * (e.core || 1) : z),
+      hot = a => sc(a.map(p => [p[0], cz(p[1])]));
+    la(q, smoothP(hot([[0.7, 0.5], [0.69, 0.62], [0.665, 0.74], [0.6, 0.86], [0.5, 0.98], [0.425, 1.08]]), 20), metal, 44, [4, 1]);
+    la(q, hot([[0.425, 1.08], [0.413, 1.08], [0.42, 1.0], [0.43, 0.9]]), darkMetal, 44);
+    la(q, smoothP(hot([[0.3, 0.92], [0.29, 1.02], [0.235, 1.14], [0.13, 1.26], [0.03, 1.32], [0, 1.322]]), 14), darkMetal, 28);
+    for (const k of lo ? [] : e.core ? [0.8] : [0.8, 0.93]) la(q, [[R * lerp(0.632, 0.546, (k - 0.8) / 0.13) + 0.004, Ln * k], [R * lerp(0.63, 0.544, (k - 0.8) / 0.13) + 0.004, Ln * k + 0.02]], line_, 44);
   }
   add(q, Cyl(R * 0.8, R * 0.8, 0.05, 32), dark, 0, 0, Ln * 0.36, Math.PI / 2);
   add(q, Cyl(R * 0.88, R * 0.88, 0.04, 32), dark, 0, 0, Ln * 0.6, Math.PI / 2);
@@ -159,6 +163,7 @@ function engine(S, sd, li, fans, revs, lo) {
   fan.userData.keep = 1;
   add(fan, fanBlades(R, E, lo, -0.5, 0.5, 1), E.comp ? M(0x2b2f34, { metalness: 0.35, roughness: 0.36 }) : M(0x747b83, { metalness: 0.85, roughness: 0.3 }));
   if (E.comp && !lo) add(fan, fanBlades(R, E, lo, -0.508, -0.4, 1.22), M(0xb4bac0, { metalness: 0.9, roughness: 0.24 }));
+  if (E.snub && !lo) add(fan, new T.TorusGeometry(R * 0.788 * E.snub, R * 0.011, 6, 76), M(0x747b83, { metalness: 0.85, roughness: 0.3 }), 0, 0, -R * 0.01);
   const hub = [[0, -0.34], [0.045, -0.325], [0.1, -0.275], [0.165, -0.18], [0.225, -0.07], [0.262, 0.03], [0.28, 0.14]],
     hz = r => {
       for (let i = 1; i < hub.length; i++) if (hub[i][0] >= r) return lerp(hub[i - 1][1], hub[i][1], (r - hub[i - 1][0]) / (hub[i][0] - hub[i - 1][0]));

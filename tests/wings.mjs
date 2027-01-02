@@ -23,7 +23,7 @@ await open(async T => {
       return o;
     };
   });
-  for (const [t, n] of [[2, 'A320'], [0, 'A330'], [1, '777'], [3, 'Concorde']]) {
+  for (const [t, n] of [[2, 'A320'], [0, 'A330'], [1, '777'], [5, 'A380'], [6, '747'], [3, 'Concorde']]) {
     const a = await T.ev(t => strike(t, 0.03, 180), t);
     check(a.ws == 0 && a.done && a.phase == 'roll', `${n}: a nearly level landing touches no wing (${JSON.stringify(a)})`);
     const b = await T.ev(t => strike(t, 0.38, 160), t);

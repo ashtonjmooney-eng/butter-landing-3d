@@ -175,7 +175,7 @@ function tick(rdt, now) {
     }
     particles(s.t);
     if (cp || cb) {
-      const D = clean(() => (cb ? (plane.S.conc ? cabinDeck() : jetCabin()) : plane.S.conc ? concDeck() : plane.S.cat ? catDeck() : jetDeck(plane.S.id == 'B777', plane.S.id))),
+      const D = clean(() => (cb ? (plane.S.conc ? cabinDeck() : jetCabin()) : plane.S.conc ? concDeck() : plane.S.cat ? catDeck() : jetDeck(plane.S.id[0] == 'B', plane.S.id))),
         u = D.userData,
         n = U.uNight.value,
         q = seatOf(),

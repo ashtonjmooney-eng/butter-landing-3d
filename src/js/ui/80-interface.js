@@ -64,6 +64,8 @@ const SEL = {
     ['2', 'Airbus A320neo'],
     ['0', 'Airbus A330-200'],
     ['1', 'Boeing 777-200ER'],
+    ['5', 'Airbus A380-800'],
+    ['6', 'Boeing 747-400'],
     ['3', 'Concorde'],
     ['4', 'F-14 Tomcat']
   ],

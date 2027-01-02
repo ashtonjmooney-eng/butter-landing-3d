@@ -106,6 +106,17 @@ function wreckInside(S, P, l) {
           const y = co ? S.yc + 0.02 : S.winY;
           add(w, Box(0.03, co ? 0.2 : 0.36, co ? 0.14 : 0.25), drk, s * (half(y, z) + 0.005), y, z);
         }
+    // the upper deck: its floor and seats
+    const up = S.up && [Math.max(z0 + c0, S.nz + S.up.s[0] - 1), Math.min(z1 - c1, S.nz + S.up.s[1] + 1)],
+      yu = S.up ? S.up.y - 1.02 : 0;
+    if (up && up[1] - up[0] > 1.5) {
+      for (let z = up[0]; z < up[1] - 0.2; z += 1.06) {
+        const l = Math.min(1.06, up[1] - z);
+        add(w, Box(Math.min(half(yu, z), half(yu, z + l)) * 2, 0.05, l), flr, 0, yu - 0.03, z + l / 2);
+        add(w, Box(half(yu - 0.12, z) * 2, 0.14, 0.05), al, 0, yu - 0.13, z);
+      }
+      for (const s of [-1, 1]) for (let z = up[0] + 0.4; z < up[1] - 0.3; z += S.win) add(w, Box(0.03, 0.36, 0.25), drk, s * (half(S.up.y, z) + 0.005), S.up.y, z);
+    }
     // floor with its beams, the cargo hold below
     add(w, Box(half(y0) * 2, 0.05, len_ - c0 * 0.5 - c1 * 0.5), flr, 0, y0 - 0.03, zm + (c0 - c1) * 0.25);
     for (let z = z0 + 0.3; z < z1; z += 1.06) add(w, Box(half(y0 - 0.12, z) * 2, 0.14, 0.05), al, 0, y0 - 0.13, z);
@@ -205,6 +216,9 @@ function wreckInside(S, P, l) {
         if (r() < 0.45) B.push(new T.Matrix4().makeTranslation(x, bn - 0.02, z - 0.25).multiply(new T.Matrix4().makeRotationFromEuler(e.set(R1(0.25), r() * 6, R1(0.25)))));
       }
     }
+    if (up)
+      for (let z = up[0] + 1.2; z < up[1] - 0.8; z += 1)
+        for (const x of S.id == 'A380' ? [-2.1, -1.55, -0.52, 0, 0.52, 1.55, 2.1] : [-1.5, -0.98, 0.98, 1.5]) if (half(yu + 0.9, z) > Math.abs(x) + 0.3) A.push(new T.Matrix4().makeTranslation(x, yu - y0, z));
     for (const [g, M_] of [[st, A], [mk, B]])
       for (const o of g.children) {
         if (!o.isMesh || !M_.length) continue;

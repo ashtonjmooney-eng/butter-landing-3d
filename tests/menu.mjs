@@ -16,7 +16,7 @@ await open(async T => {
   }
   check(true, 'all nine film shots run');
   await go('#playB', 'hangar');
-  for (const [t, n] of [['2', 'A320'], ['0', 'A330'], ['1', '777'], ['4', 'F-14'], ['3', 'Concorde']]) {
+  for (const [t, n] of [['2', 'A320'], ['0', 'A330'], ['1', '777'], ['5', 'A380'], ['6', '747'], ['4', 'F-14'], ['3', 'Concorde']]) {
     await T.ev(t => { if (cfg.type != t) document.querySelector(`.hgC[data-t="${t}"]`).click(); }, t);
     const r = await T.ev(() => {
       let top = 0, low = 9, high = -9, hit = 0, hatch = 0, nose = 0, away = 0, door = 0, jump = 0, prv = cam.position.clone();

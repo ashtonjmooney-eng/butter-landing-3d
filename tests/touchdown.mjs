@@ -3,7 +3,7 @@ import { open, check, LAND_BOT } from './lib/harness.mjs';
 await open(async T => {
   await T.ev(LAND_BOT);
   await T.start('sim', 1, 'city');
-  for (const [t, n] of [[0, 'A330'], [1, '777'], [3, 'Concorde']]) {
+  for (const [t, n] of [[0, 'A330'], [1, '777'], [5, 'A380'], [6, '747'], [3, 'Concorde']]) {
     await T.ev(t => { cfg.type = String(t); applyCfg('type'); loadPlane(); }, t);
     const r = await T.ev(t => {
       const o = { up: 0, alone: 0, held: 0, drop: 0 };

@@ -1,10 +1,10 @@
 // About a minute or two: every aircraft lands in the landing sim, every camera draws, replay opens and closes.
 import { open, check, LAND_BOT } from './lib/harness.mjs';
-const NAMES = ['A330', '777', 'A320', 'Concorde'];
+const NAMES = ['A330', '777', 'A320', 'Concorde', 'F-14', 'A380', '747'];
 await open(async T => {
   await T.ev(LAND_BOT);
   await T.start('sim', 2, 'city');
-  for (const t of [2, 0, 1, 3]) {
+  for (const t of [2, 0, 1, 5, 6, 3]) {
     await T.ev(t => { cfg.type = String(t); applyCfg('type'); loadPlane(); }, t);
     const r = await T.ev(t == 3 ? 'landConc()' : 'landJet()');
     check(r.r <= 2 && r.left > 0, `${NAMES[t]} lands: ${r.fpm} fpm, rating ${r.r}, ${r.left} m of runway left ${r.notes.join(', ')}`);
@@ -14,7 +14,7 @@ await open(async T => {
     const n = await T.ev(v => { setView(v); for (let i = 0; i < 3; i++) tick(0.03, performance.now()); return rn.info.render.triangles + '/' + view; }, v);
     check(n.endsWith('/' + v), `camera ${v}`);
   }
-  for (const t of [2, 0, 1]) {
+  for (const t of [2, 0, 1, 5, 6]) {
     const n = await T.ev(t => {
       cfg.type = String(t); applyCfg('type'); loadPlane(); setView('Cabin');
       const o = [];
@@ -27,6 +27,18 @@ await open(async T => {
     check(n.on && n.m > 40 && !n.empty, `${NAMES[t]} has a passenger cabin (${n.m} parts)`);
   }
   await T.ev("setView('Chase')");
+  // the two giants have the size of the real ones: span, length, height in metres (Airbus AC_A380, Boeing D6-58326-1)
+  for (const [t, w, l, h] of [[5, 79.75, 72.73, 24.1], [6, 64.92, 70.67, 19.4]]) {
+    const r = await T.ev(t => {
+      cfg.type = String(t); applyCfg('type'); loadPlane();
+      const s = { ...newG(), h: 0, p: 0, roll: 0, yaw: 0, fx: 0, ext: 0, next: 0, tl: 0, gr: 1, down: 1 };
+      posePlane(plane, s, false);
+      plane.root.updateMatrixWorld(true);
+      const b = new T.Box3().setFromObject(plane.root);
+      return [b.max.x - b.min.x, b.max.z - b.min.z, b.max.y].map(v => +v.toFixed(2));
+    }, t);
+    check(Math.abs(r[0] / w - 1) < 0.01 && Math.abs(r[1] / l - 1) < 0.01 && Math.abs(r[2] / h - 1) < 0.02, `${NAMES[t]} is as big as the real one: ${r.join(' x ')} m, real ${w} x ${l} x ${h} m`);
+  }
   // Settings > Wings flex in flight: the wing moves against the body only while it is on, and flying is the same either way
   const fx = await T.ev(() => {
     const out = [];

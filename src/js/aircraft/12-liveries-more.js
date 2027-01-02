@@ -1099,6 +1099,7 @@ const realLiv = [
     font: '700 100px Optima,Candara,"Palatino Linotype",Georgia,serif',
     ls: 1,
     ty: -0.36,
+    tu: 1.5, // on two decks: between them, behind the ribbon
     th: 0.44,
     reg: 'G-BLND',
     rc: '#3b3c40',

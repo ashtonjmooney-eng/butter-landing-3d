@@ -1,5 +1,5 @@
 // ---------- the hangar in the menu: a big shed with a roof hatch. The chosen aircraft drops in on its real springs ----------
-const HGR = { W: 62, z0: -57, z1: 60, H: 26, hx: 39, hz0: -42, hz1: 45 };
+const HGR = { W: 62, z0: -57, z1: 60, H: 26, hx: 43, hz0: -42, hz1: 45 };
 let shed = null; // { G, pL, pR, P, s, ... } while the hangar has been built
 let shedOn = 0;
 const shGlow = (c, k) => {
@@ -55,7 +55,7 @@ function shedFloor() {
         for (const z of [-27, -13, 0]) line(c, l, [-3, z], [3, z]);
       }
       x.setLineDash([2.2 * px, 1.4 * px]);
-      line('#c9372c', 0.22, [-36, -40], [36, -40], [36, 42], [-36, 42], [-36, -40]);
+      line('#c9372c', 0.22, [-41, -40], [41, -40], [41, 42], [-41, 42], [-41, -40]);
       x.setLineDash([]);
       x.save();
       x.fillStyle = '#f2c230';
@@ -798,7 +798,7 @@ function shedDust() {
       sd = i % 3 - 1;
     puff(i % 5 ? 'mist' : 'dust', sd * S.track + Math.cos(a) * 1.2, 0.3, (sd ? 0 : S.nzG) + Math.sin(a) * 1.4, Math.cos(a) * v, 0.4 + Math.random() * 1.6, Math.sin(a) * v, 1.3 + Math.random() * 1.4, 1.2 + Math.random() * 1.5);
   }
-  for (let i = 0; i < 46; i++) for (const sd of [-1, 1]) puff('tyre', sd * S.track + R1(0.8), 0.3, R1(1.6), R1(4), 0.6 + Math.random() * 1.6, R1(4), 0.9, 1.4);
+  for (let i = 0; i < 46; i++) for (const [x, z] of legsAt(S)) puff('tyre', x + R1(0.8), 0.3, z + R1(1.6), R1(4), 0.6 + Math.random() * 1.6, R1(4), 0.9, 1.4);
 }
 // show or hide the hangar. Everything else in the world is hidden meanwhile
 function shedShow() {

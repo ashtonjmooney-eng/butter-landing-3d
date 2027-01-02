@@ -8,16 +8,16 @@ A 3D airliner landing and flight game. It ships as **one self-contained HTML fil
 npm run build          # src/ -> dist/butter_landing_3d_v2.html (Node only, no install needed)
 npm run watch          # rebuild on save; then refresh the browser
 npm install && npx playwright install chromium   # once, only for the tests
-npm test               # build + smoke test: 4 aircraft land, 7 cameras, replay (about 1 min)
+npm test               # build + smoke test: 6 aircraft land, 7 cameras, replay (about 1 min)
 npm run test:concorde  # takeoff, climb to Mach 2, sonic boom, engines, cockpit clicks
-npm run test:trips     # slow: a robot pilot flies 6 complete free flights
+npm run test:trips     # slow: a robot pilot flies 8 complete free flights
 npm run test:weather   # the Tab wheel, every weather, crosswind landings, replay
 npm run test:crash     # sea, hill and belly-landing crashes
 npm run test:wings     # wing strikes: scrape, bend, torn off with an explosion, building
 npm run test:menu      # clicks through the menu: Play, hangar drop, livery, mode, airport, Fly
 npm run test:carrier   # the carrier and the F-14: 4 catapults, wires, mistakes, a circuit, replay
 npm run test:voice     # the Airbus GPWS voice: every clip decodes, fallbacks, height calls on a landing
-npm run test:headbob   # the Headbob switch in the hangar: 4 aircraft, tempo, intensity; hiding the UI
+npm run test:headbob   # the Headbob switch in the hangar: 6 aircraft, tempo, intensity; hiding the UI
 npm run test:video     # downloads a replay as a video: pause, end, leaving, picture and sound in the file
 npm run versions       # pack the older versions named in src/versions/list.json (then build)
 npm run test:versions  # every old version opens, flies and returns to the newest

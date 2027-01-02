@@ -126,8 +126,8 @@ function noseSect(S, s) {
     q = Math.max(s, 0),
     top = N.tip + N.up(q),
     bot = N.tip - N.down(q),
-    ym = lerp(N.tip, S.yc, smooth(0, N.len, s));
-  return { yc: (top + bot) / 2, hh: (top - bot) / 2, hw: Math.max(0.004, N.wide(q)), ym, ht: top - ym, hb: ym - bot, k: N.pinch(s) };
+    ym = lerp(N.tip, S.ym ?? S.yc, smooth(0, N.len, s));
+  return { yc: (top + bot) / 2, hh: (top - bot) / 2, hw: Math.max(0.004, N.wide(q)), ym, ht: top - ym, hb: ym - bot, k: N.pinch(s), j: N.j || 0 };
 }
 // angle of the skin at height y, and height of the belly skin at x: used by paint, gear doors and probes
 const skinT = (S, s, y) => {
@@ -144,7 +144,8 @@ const skin0 = (S, s, t, q = sect(S, s)) => {
   const c = Math.cos(t),
     n = Math.sin(t),
     d = Math.sin(2 * t);
-  return new V3(q.hw * n * (1 - (c > 0 ? (q.k || 0) * d * d : 0)), (q.ym ?? q.yc) + c * (c > 0 ? (q.ht ?? q.hh) : (q.hb ?? q.hh)), s);
+  // k draws the shoulders in; j moves that down toward the floor of an upper deck (747)
+  return new V3(q.hw * n * (1 - (c > 0 ? (q.k || 0) * d * d * (1 + (q.j || 0) * (0.6 - c)) : 0)), (q.ym ?? q.yc) + c * (c > 0 ? (q.ht ?? q.hh) : (q.hb ?? q.hh)), s);
 };
 // flat planes of the three panes on the right side, with their outlines in plane coordinates
 function nosePanes(S) {
@@ -325,7 +326,7 @@ function noseSkin(S, lo, pos, nor, uv, idx) {
     ts = noseRows(lo),
     ss = [],
     n = ts.length,
-    seg = lo ? [6, 8, 5, 4] : S.id == 'A320' ? [14, 42, 18, 8] : [16, 46, 24, 14];
+    seg = lo ? [6, 8, 5, 4] : S.id == 'A320' ? [14, 42, 18, 8] : S.sec ? [22, 46, 24, 26] : [16, 46, 24, 14];
   const [c0, c1, c2] = N.cuts;
   for (let i = 0; i < seg[0]; i++) ss.push(c0 * (i / seg[0]) ** 2);
   for (let i = 0; i < seg[1]; i++) ss.push(lerp(c0, c1, i / seg[1]));

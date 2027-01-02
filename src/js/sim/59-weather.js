@@ -192,7 +192,7 @@ function wxTouch(cap) {
   g.cw = Math.abs(g.wX) > 1 ? 1 : 0;
   g.mref = null;
   if (c > 0.07)
-    for (let i = 0; i < 40 * c; i++) for (const s of [-1, 1]) puff('tyre', g.x + s * plane.S.track + R1(1), 0.4, -g.d + R1(3), R1(2) + g.lv, 1, -g.v * 0.2, 1.3, 1.8);
+    for (let i = 0; i < 40 * c; i++) for (const [x, z] of legsAt(plane.S)) puff('tyre', g.x + x + R1(1), 0.4, -g.d + z + R1(3), R1(2) + g.lv, 1, -g.v * 0.2, 1.3, 1.8);
   if (c > 0.2) cap(c > 0.47 ? 6 : c > 0.33 ? 5 : 4, 'Landed sideways');
   g.cb = g.sl = g.yr = 0;
   return c;
@@ -207,7 +207,7 @@ function wxGround(dt, k, S, H) {
   g.x += (g.lv - (hand ? g.v * Math.sin(t) : 0)) * dt;
   g.roll += (g.wX / 20) * 0.012 * Math.min(k, 1) * Math.min(dt * 3, 1);
   if (g.wRa + g.wSn > 0.15 && g.v > 14 && Math.random() < dt * 46)
-    for (const s of [-1, 1]) puff('mist', g.x + s * S.track + R1(0.8), 0.4, -g.d + 2, s * 3 + g.wX * 0.4 + R1(1.5), 1.6 + Math.random() * 2, -g.v * 0.3, 1.1, 0.9);
+    for (const [x, z] of legsAt(S)) puff('mist', g.x + x + R1(0.8), 0.4, -g.d + z + 2, Math.sign(x) * 3 + g.wX * 0.4 + R1(1.5), 1.6 + Math.random() * 2, -g.v * 0.3, 1.1, 0.9);
   return hand ? t : t * 0.4;
 }
 // the landing roll. The tyres push the aircraft where the nose points, as hard as the grip allows, so a crooked nose runs it off the centreline.
@@ -230,9 +230,9 @@ function wxRollout(dt, k, S, H) {
   g.x += g.lv * dt;
   g.v = Math.max(0, g.v - Math.abs(a) * Math.min(1, Math.abs(w) / V) * dt);
   g.roll += (g.wX / 20) * 0.012 * kl * Math.min(dt * 3, 1);
-  if (Math.abs(w) > 2.5 && Math.random() < dt * 40) for (const s of [-1, 1]) puff('tyre', g.x + s * S.track, 0.3, -g.d + 1, R1(0.8), 0.7, -g.v * 0.25, 0.7, 1.1);
+  if (Math.abs(w) > 2.5 && Math.random() < dt * 40) for (const [x, z] of legsAt(S)) puff('tyre', g.x + x, 0.3, -g.d + z + 1, R1(0.8), 0.7, -g.v * 0.25, 0.7, 1.1);
   if (g.wRa + g.wSn > 0.15 && g.v > 14 && Math.random() < dt * 46)
-    for (const s of [-1, 1]) puff('mist', g.x + s * S.track + R1(0.8), 0.4, -g.d + 2, s * 3 + g.wX * 0.4 + R1(1.5), 1.6 + Math.random() * 2, -g.v * 0.3, 1.1, 0.9);
+    for (const [x, z] of legsAt(S)) puff('mist', g.x + x + R1(0.8), 0.4, -g.d + z + 2, Math.sign(x) * 3 + g.wX * 0.4 + R1(1.5), 1.6 + Math.random() * 2, -g.v * 0.3, 1.1, 0.9);
 }
 // off the ground: ground speed becomes airspeed, and the crosswind is suddenly all slip
 function wxLift() {

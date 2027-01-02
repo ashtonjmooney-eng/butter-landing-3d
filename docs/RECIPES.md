@@ -11,11 +11,12 @@ Concorde liveries need `sst: 1`; their paint is drawn in `concTex()` in `concord
 
 ## Add an aircraft
 
-1. A new object in `SPEC` (`aircraft/10-specs.js`) with the same keys as the others, and handling in `HV`. The index in `SPEC` is `cfg.type`. Concorde is index 3 (added by `SPEC.push(CS)`), and code tests `cfg.type == '3'` and `plane.type`, so add new ones after it.
+1. A new object in `SPEC` (`aircraft/10-specs.js`) with the same keys as the others, and handling in `HV`. The index in `SPEC` is `cfg.type`. Concorde is index 3 (added by `SPEC.push(CS)`), 4 is the F-14, 5 the A380, 6 the 747. Code tests `cfg.type == '3'` and `plane.type`, so add new ones at the end.
 2. `buildPlane()` builds from the numbers. A very different shape needs its own builder, as `buildConc()` is.
    - Nose: an entry in `NOSE` (`aircraft/16-nose.js`), measured from a side and front drawing: outline above and below the tip, width, window corners, where the mesh must be dense. Without one the old round nose with painted windows is used.
+   - A body that is not an ellipse, with two decks or four engines: see `aircraft/09-jumbos.js`. `sec` gives the shape at every metre from a table, `up` the upper windows and doors, `eng2` the outer engines, `bg` the body legs, `tilt` the truck angle, `eye` the pilots' eyes.
    - Engines: an entry in `ENG` (`aircraft/18-engines.js`): number of blades, their width and sweep, one long duct or a bare hot end.
-3. The menu entry in `ui/80-interface.js`, a cockpit in `jetDeck()`, and a parked version in `parkKinds`.
+3. The menu entry in `ui/80-interface.js`, a card in `src/index.html` with a picture in `src/assets/menu`, a cockpit in `jetDeck()`, a cabin in `CAB_L`, and a parked version in `parkKinds`.
 4. Add it to `tests/smoke.mjs`.
 
 ## Change a cockpit

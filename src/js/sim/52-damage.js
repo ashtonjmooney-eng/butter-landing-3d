@@ -50,7 +50,7 @@ function showTyres(P, s) {
   }
 }
 // flaps slide back and rotate down about their own hinge line
-const FL_A = { T: ['UP', 'HALF', 'FULL', '', ''], C: ['UP', 'VISOR', '5°', '12.5°', ''], A: ['0', '1', '2', '3', 'FULL'], B: ['UP', '5', '15', '25', '30'] },
+const FL_A = { T: ['UP', 'HALF', 'FULL', '', ''], C: ['UP', 'VISOR', '5°', '12.5°', ''], A: ['0', '1', '2', '3', 'FULL'], B: ['UP', '5', '15', '25', '30'], J: ['UP', '5', '10', '20', '30'] },
   SP_N = ['OFF', 'LAND', 'HALF', 'FULL'];
 const _fA = new T.Matrix4(),
   _fB = new T.Matrix4(),
@@ -537,7 +537,10 @@ function gearFx(dt) {
         }
     }
     if (!on) {
-      if (g.brk > 0.6 && g.v > 8) mark('w' + sd, x, z, S.sp * 0.5 + 0.2, RUB, 0.28);
+      if (g.brk > 0.6 && g.v > 8) {
+        mark('w' + sd, x, z + (S.wz || 0), S.sp * 0.5 + 0.2, RUB, 0.28);
+        if (S.bg) mark('b' + sd, g.x + sd * S.bg.x, z + S.bg.z, S.sp * 0.5 + 0.2, RUB, 0.28);
+      }
       continue;
     }
     let w = L ? g.wl : g.wr;
@@ -701,10 +704,11 @@ function touchdown() {
       f,
       LIM.findIndex(l => f <= l)
     );
-  for (const s of [-1, 1]) {
-    mark('w' + s, g.x + s * S.track, -g.d + 3, S.sp * 0.5 + 0.2, RUB, 0.1);
-    mark('w' + s, g.x + s * S.track, -g.d - 1, S.sp * 0.5 + 0.2, RUB, 0.75);
-  }
+  legsAt(S).forEach(([x, z]) => {
+    const k = (Math.abs(x) < S.track ? 'b' : 'w') + Math.sign(x);
+    mark(k, g.x + x, -g.d + z + 3, S.sp * 0.5 + 0.2, RUB, 0.1);
+    mark(k, g.x + x, -g.d + z - 1, S.sp * 0.5 + 0.2, RUB, 0.75);
+  });
   if (r == 6) startCrash(0, 1, ro > 0.21 ? Math.sign(g.roll) : 0);
   else {
     card(`<b style="color:${RAT[r][1]}">${RAT[r][0]}</b><small>${f} ft/min${g.notes.length ? ' · ' + g.notes.join(' · ') : ''}</small>`, RAT[r][1], r < 2);

@@ -363,7 +363,7 @@ function reset() {
   wipeDamage();
   cfgHud(g, 1);
   mx = 0.5;
-  g.tl = +cfg.type == 2 || !g.gr ? 0 : (cfg.tilt * Math.PI) / 180;
+  g.tl = !g.gr ? 0 : hangTilt(SPEC[+cfg.type]);
   g.last = (g.h + low(g)) * 3.2808;
   ready = false;
   partG = 0;
@@ -407,24 +407,41 @@ const ev = (id, o = {}) => {
 };
 // where the main legs stand: [x, z]. The A380 and the 747 have four of them
 const legsAt = S => (S.bg ? [-1, 1].flatMap(s => [[s * S.track, S.wz], [s * S.bg.x, S.bg.z]]) : [-1, 1].map(s => [s * S.track, 0]));
+// the angle at which the wheels of an aircraft hang, for the Settings slider: 14 is the normal place of the slider
+const hangTilt = S => (S.ax < 2 ? 0 : S.tilt ? clamp((S.tilt * cfg.tilt) / 14, -62, 62) : cfg.tilt) * (Math.PI / 180);
+// the main trucks on one side: [x, z, axles, axle distance, angle]. The steep outer trucks of the 747 come level as the weight comes on
+const trucks = (S, s) => {
+  const t = [[S.track, S.wz || 0, S.ax, S.pitch, s.tl * (S.tkG ? lerp(S.tkG, 1, smooth(0, 1, s.ext)) : 1)]];
+  if (S.bg) t.push([S.bg.x, S.bg.z, S.bg.ax, S.bg.pitch, s.tl * S.bg.tilt]);
+  return t;
+};
+// how far a truck's lowest wheel is under the tyre line of a level aircraft, in the aircraft's own frame
+const truckLow = (S, [x, z0, ax, pitch, tl], cp, sp) => {
+  let m = 1e9;
+  for (let i = 0; i < ax; i++) {
+    const a = (i - (ax - 1) / 2) * pitch;
+    m = Math.min(m, (S.tr - a * Math.sin(tl)) * cp - (z0 + a * Math.cos(tl)) * sp - S.tr);
+  }
+  return m;
+};
 // lowest wheel relative to the plane's origin
 function low(s, which) {
   const S = plane.S,
     cr = Math.cos(s.roll),
     sr = Math.sin(s.roll),
     cp = Math.cos(s.p),
-    sp = Math.sin(s.p),
-    L = ((S.ax - 1) * S.pitch) / 2;
+    sp = Math.sin(s.p);
   let m = 1e9;
   if (which != 'n')
-    for (const sd of [-1, 1])
-      for (let i = 0; i < S.ax; i++) {
-        const a = i * S.pitch - L,
-          y = S.tr - a * Math.sin(s.tl) - s.ext * S.ext,
-          z = a * Math.cos(s.tl),
-          x = sd * S.track;
-        m = Math.min(m, (y * cr - x * sr) * cp - z * sp - S.tr + tyreD(sd < 0 ? s.wl : s.wr) * S.tr);
-      }
+    for (const [X, z0, ax, pitch, tl] of trucks(S, s))
+      for (const sd of [-1, 1])
+        for (let i = 0; i < ax; i++) {
+          const a = (i - (ax - 1) / 2) * pitch,
+            y = S.tr - a * Math.sin(tl) - s.ext * S.ext,
+            z = z0 + a * Math.cos(tl),
+            x = sd * X;
+          m = Math.min(m, (y * cr - x * sr) * cp - z * sp - S.tr + tyreD(sd < 0 ? s.wl : s.wr) * S.tr);
+        }
   if (which != 'm') m = Math.min(m, (S.nr - s.next * S.ext * 0.6) * cr * cp - S.nzG * sp - S.nr);
   if (s.gr < 0.985) {
     const e = S.eng,

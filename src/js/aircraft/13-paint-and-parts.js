@@ -142,10 +142,17 @@ function liveryArt(S, li, W) {
       return o;
     };
     // title and registration
-    const text = (str, s, y, h, font, col, ls = 0, al = 'left', word) => {
+    const text = (str, s, y, h, font, col, ls = 0, al = 'left', word, sl) => {
       x.save();
-      x.translate(X(s), Y(s, y));
-      x.scale((px * h) / 100, (py * h) / 100);
+      if (sl) {
+        // one narrow slice of a name that has to stay level where the body still grows: [its start and end, its place]
+        x.beginPath();
+        x.rect(Math.min(X(sl[0]), X(sl[1])) - 0.6, star * h2, Math.abs(X(sl[1]) - X(sl[0])) + 1.2, h2);
+        x.clip();
+      }
+      const q = sl ? (sl[0] + sl[1]) / 2 : s;
+      x.translate(X(s), Y(q, y));
+      x.scale((px * h) / 100, sl ? (Y(q, y - h / 2) - Y(q, y + h / 2)) / 100 : (py * h) / 100);
       x.font = font;
       x.letterSpacing = ls + 'px';
       x.fillStyle = col;
@@ -159,11 +166,18 @@ function liveryArt(S, li, W) {
       } else x.fillText(str, 0, 0);
       x.restore();
     };
-    text(l.tt || l.t, S.doors[0][0] + S.R * 1.5 + 0.4 + (l.tx || 0) * S.hh, S.winY + S.hh * (l.ty ?? 0.37), S.hh * (l.th || 0.56), l.font, l.tc, l.ls, 'left', l.word);
+    // with two decks the name stands between the two rows of windows
+    const two = S.up && (l.tu || (l.ty ?? 0.37) > 0),
+      ts = S.doors[0][0] + (S.up ? 1.5 : S.R * 1.5 + 0.4) + ((two && l.tu) || l.tx || 0) * S.hh,
+      ty = two ? (S.winY + S.up.y) / 2 - 0.07 : S.winY + S.hh * (l.ty ?? 0.37),
+      th = two ? Math.min(S.hh * (l.th || 0.56), 2.2) : S.hh * (l.th || 0.56),
+      name = sl => text(l.tt || l.t, ts, ty, th, l.font, l.tc, l.ls, 'left', l.word, sl);
+    if (S.up) for (let s = ts - 8; s < ts + 30; s += 0.5) name([s, s + 0.5]);
+    else name();
     const dk = ['Ocean', 'Sunset', 'Emerald', 'Midnight'].includes(l.n);
     text(l.reg, S.L * (l.rs || 0.835), S.yc - S.hh * 0.02, S.hh * 0.24, '700 100px Arial,sans-serif', l.rc || '#ffffff', 4, 'center');
     if (!l.clean) text(
-      S.id == 'A320' ? 'A320neo' : S.id == 'A330' ? 'A330-200' : '777-200ER',
+      S.name ? S.name : S.id == 'A320' ? 'A320neo' : S.id == 'A330' ? 'A330-200' : '777-200ER',
       S.nl * 0.98,
       S.yc - S.hh * 0.32,
       S.hh * 0.12,
@@ -224,8 +238,8 @@ function liveryArt(S, li, W) {
         ]
       );
     // doors
-    for (const [s, w, h] of S.doors) {
-      const y = S.winY - (h > 1.3 ? 0.14 : 0) * 1 + (h > 1.3 ? -0.05 : 0.02),
+    for (const [s, w, h, wy] of [...S.doors.map(d => [...d, S.winY]), ...(S.up ? S.up.doors.map(d => [...d, S.up.y]) : [])]) {
+      const y = wy - (h > 1.3 ? 0.14 : 0) * 1 + (h > 1.3 ? -0.05 : 0.02),
         p = rect(s, y, w, h, 0.15);
       o.save();
       o.filter = `blur(${7 * K}px)`;
@@ -235,7 +249,7 @@ function liveryArt(S, li, W) {
       poly(b, p, null, '#303030', 4);
       if (h > 1.3) {
         poly(x, rect(s + w * 0.3 * (star ? -1 : 1) * (star ? -1 : 1), y - 0.25, 0.22, 0.1), '#59636f');
-        poly(x, rect(s, S.winY, 0.2, 0.27), '#10161e');
+        poly(x, rect(s, wy, 0.2, 0.27), '#10161e');
       }
     }
     if (star)
@@ -245,15 +259,16 @@ function liveryArt(S, li, W) {
         poly(b, p, null, '#202020', 5);
       }
     // windows
-    for (let s = S.winS[0]; s < S.winS[1]; s += S.win) {
-      const nr = S.doors.find(d => Math.abs(d[0] - s) < d[1] / 2 + 0.22);
+    for (const [wy, a, e, dr] of [[S.winY, ...S.winS, S.doors], ...(S.up ? [[S.up.y, ...S.up.s, S.up.doors]] : [])])
+    for (let s = a; s < e; s += S.win) {
+      const nr = dr.find(d => Math.abs(d[0] - s) < d[1] / 2 + 0.22);
       if (nr && nr[2] > 1.3) continue;
       const w = 0.24,
         h = 0.35;
-      poly(x, rect(s, S.winY, w + 0.07, h + 0.08, 0.14), l.dark ? '#2b375a' : '#d3d9e0');
-      poly(x, rect(s, S.winY, w, h, 0.11), '#0c131c');
-      poly(b, rect(s, S.winY, w + 0.03, h + 0.03, 0.12), '#5a5a5a');
-      poly(o, rect(s, S.winY, w, h, 0.11), 'rgb(255,30,60)');
+      poly(x, rect(s, wy, w + 0.07, h + 0.08, 0.14), l.dark ? '#2b375a' : '#d3d9e0');
+      poly(x, rect(s, wy, w, h, 0.11), '#0c131c');
+      poly(b, rect(s, wy, w + 0.03, h + 0.03, 0.12), '#5a5a5a');
+      poly(o, rect(s, wy, w, h, 0.11), 'rgb(255,30,60)');
     }
     // cockpit glazing: black mask, six panes
     const n = S.nl / 6,
@@ -648,7 +663,8 @@ function scissor(p, a, b, wa, wb, t, m) {
     q = lerp(wa, wb, 0.42);
   rod(p, [u[0] - q, u[1], u[2]], [u[0] + q, u[1], u[2]], t * 0.8, m, 8);
 }
-function mainGear(S, sd, wheels) {
+// body = one of the legs under the body of the A380 and the 747: no side stay and no wing door
+function mainGear(S, sd, wheels, body) {
   const g = new T.Group(),
     k = S.hip / 2.85,
     f = S.fat || 1,
@@ -720,6 +736,23 @@ function mainGear(S, sd, wheels) {
     add(g, Cyl(0.016 * k, 0.016 * k, 0.04, 6), metal, x + Math.cos(a) * 0.155 * kf, y1 + 0.04, Math.sin(a) * 0.155 * kf);
   }
   const y = q => (hip * q) / 2.85;
+  if (body) {
+    // it swings on a wide cross tube, held by two braces
+    rod(g, at(0.62 * k, y(2.78), 0), at(-0.62 * k, y(2.78), 0), 0.1 * kf, strut, 16);
+    for (const s of [-1, 1]) {
+      rod(g, at(s * 0.1 * kf, y(1.75), 0), at(s * 0.56 * k, y(2.72), 0), 0.055 * kf, strut, 12);
+      rod(g, at(s * 0.56 * k, y(2.78), 0), at(s * 0.7 * k, y(2.78), 0), 0.13 * kf, metal, 18);
+    }
+    for (const o of [-0.05, 0, 0.05]) rod(g, at(o * k, y1 + 0.1, 0.14 * kf), at(o * k, hip * 0.95, 0.14 * kf), 0.013 * k, hose, 6);
+    scissor(g, at(0, y1 + 0.03, -0.14 * kf), at(0, y1 - 0.24 * k, -0.4 * k), 0.11 * kf, 0.035 * kf, 0.03 * kf, strut);
+    add(g, Box(0.17 * k, 0.13 * k, 0.07 * k), M(0xb8bdc2, { roughness: 0.5 }), x, y1 + 0.5 * k, 0.17 * kf);
+    // the small door that moves with the leg
+    add(g, Box(0.03, 0.62 * k, 0.66 * k), paint(0xc3c9d0), x + sd * 0.34 * k, y(1.72), 0);
+    for (const q of [1.55, 1.88]) rod(g, at(-0.1 * k, y(q), 0), at(-0.33 * k, y(q), 0), 0.024 * k, metal);
+    bake(g);
+    g.userData = { mv, tk, keep: 1 };
+    return g;
+  }
   ibeam(g, at(0, y(1.95), -0.05), at(0, y(2.8), -0.75 * k), 0.13 * kf, strut, 0.11 * kf);
   rod(g, at(0.13 * kf, y(1.93), -0.05), at(-0.13 * kf, y(1.93), -0.05), 0.06 * kf, metal, 14);
   const ss = new T.Group();

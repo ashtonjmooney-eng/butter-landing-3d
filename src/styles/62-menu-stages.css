@@ -101,16 +101,18 @@
 .hgT .ic {
   margin: -6px -4px -6px 0;
 }
+/* seven aircraft: two beside each other, the last one across */
 #hgP {
-  display: flex;
-  flex-direction: column;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
   gap: 8px;
 }
 .hgC {
   display: flex;
-  align-items: center;
-  gap: 12px;
-  padding: 6px;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 5px;
+  padding: 5px 5px 8px;
   border-radius: 20px;
   text-align: left;
   background: #ffffff14;
@@ -132,19 +134,35 @@
 }
 .hgC i {
   flex: none;
-  width: 124px;
-  height: 62px;
+  width: 100%;
+  height: clamp(44px, 7.4vh, 74px);
   border-radius: 15px;
   background: #33414d center/cover;
 }
+.hgC span {
+  padding: 0 6px;
+}
 .hgC b {
   display: block;
-  font-size: 16px;
+  font-size: 14px;
   letter-spacing: -0.01em;
 }
 .hgC small {
+  display: none;
   color: var(--dim);
-  font-size: 12.5px;
+  font-size: 12px;
+}
+.hgC:last-child {
+  grid-column: 1 / -1;
+  flex-direction: row;
+  align-items: center;
+  padding: 5px;
+}
+.hgC:last-child i {
+  width: calc(50% - 9px);
+}
+.hgC:last-child small {
+  display: block;
 }
 #hang h3 {
   margin: 2px 2px -2px;
@@ -372,28 +390,8 @@
     grid-template-rows: auto auto;
     column-gap: 18px;
   }
-  #hgP {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-  }
-  .hgC {
-    flex-direction: column;
-    align-items: stretch;
-    gap: 5px;
-    padding: 5px 5px 8px;
-  }
-  .hgC i {
-    width: 100%;
-    height: clamp(44px, 7.4vh, 74px);
-  }
-  .hgC span {
-    padding: 0 6px;
-  }
   .hgC b {
     font-size: 13.5px;
-  }
-  .hgC small {
-    display: none;
   }
   #hgL {
     display: flex;
@@ -421,7 +419,7 @@
   }
 }
 /* laptop windows: everything in the panel fits without scrolling */
-@media (max-height: 770px) and (min-aspect-ratio: 1/1) {
+@media (max-height: 930px) and (min-aspect-ratio: 1/1) {
   #hang {
     gap: 9px;
     padding: 14px 16px;
@@ -430,16 +428,15 @@
     gap: 6px;
   }
   .hgC {
-    padding: 5px;
+    padding: 4px 4px 6px;
     border-radius: 17px;
   }
   .hgC i {
-    width: 92px;
-    height: 46px;
-    border-radius: 12px;
+    height: 44px;
+    border-radius: 13px;
   }
   .hgC b {
-    font-size: 15px;
+    font-size: 13px;
   }
   #hgL {
     grid-template-columns: repeat(auto-fill, minmax(35px, 1fr));
@@ -468,7 +465,7 @@
     padding: 8px 12px;
   }
   #bob:has(#bobS:not([hidden])) {
-    left: 342px;
+    left: 420px;
     right: 12px;
     bottom: calc(8px + var(--sab));
     width: auto;
@@ -481,39 +478,37 @@
     column-gap: 18px;
   }
   #hang {
-    width: 318px;
+    width: 396px;
     gap: 7px;
     padding: 11px 13px;
     border-radius: 26px;
   }
   #hgP {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 6px;
+    grid-template-columns: repeat(3, 1fr);
   }
   .hgC {
-    flex-direction: column;
-    align-items: stretch;
     gap: 3px;
     padding: 4px 4px 6px;
     border-radius: 15px;
   }
   .hgC i {
-    width: 100%;
-    height: 40px;
+    height: 38px;
     border-radius: 11px;
   }
   .hgC span {
     padding: 0 5px;
   }
   .hgC b {
-    font-size: 12.5px;
+    font-size: 11.5px;
+    letter-spacing: -0.03em;
+    white-space: nowrap;
   }
   .hgC small,
   .hgT .ic {
     display: none;
   }
   #hgL {
+    flex: none;
     display: flex;
     overflow-x: auto;
     margin: -5px -13px;

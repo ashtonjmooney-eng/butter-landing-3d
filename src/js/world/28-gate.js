@@ -790,7 +790,7 @@ function gtMarks(o, zc, S, nose, no, wide) {
   // lead-in line with a dark edge, turning bar and stop marks for three types
   P((x0 - 2 + 118) / 2, zc, 120 - x0, 0.75, 0x2b2d2f, -39);
   P((x0 - 2 + 118) / 2, zc, 120 - x0, 0.22, Y, -38);
-  [[0, S.id == 'B777' ? '777' : S.id], [3.1, wide ? 'A320' : 'A319'], [-2.6, wide ? '787' : '737']].forEach(([d, t]) => {
+  [[0, S.id[0] == 'B' ? S.id.slice(1) : S.id], [3.1, wide ? 'A320' : 'A319'], [-2.6, wide ? '787' : '737']].forEach(([d, t]) => {
     P(x0 + d, zc, 0.22, 2.6, Y, -38);
     const q = gtPaint(t, Y, 1.5, 0.75);
     q.position.set(x0 + d + 0.05, 0.012, zc + 2.3);
@@ -876,7 +876,7 @@ function gtStand(o, q, k, no, r, empty) {
   // docking display on the front of the building, on the centre line
   add(o, Box(0.35, 1.3, 2.1), m.black, 23.2, 8.2, zc);
   add(o, Box(1, 0.12, 0.12), m.frame, 22.6, 8.6, zc);
-  const dg = gtSign(S.id == 'B777' ? '777' : S.id, '#0a0c0e', '#ffc93c', 1.9, 0.6);
+  const dg = gtSign(S.id[0] == 'B' ? S.id.slice(1) : S.id, '#0a0c0e', '#ffc93c', 1.9, 0.6);
   dg.position.set(23.4, 8.4, zc);
   dg.rotation.y = Math.PI / 2;
   o.add(dg);
@@ -892,11 +892,14 @@ function gtStand(o, q, k, no, r, empty) {
   // chocks at every wheel, cones at the nose, wing tips and tail
   for (const s of [-1, 1]) {
     const e = ((S.ax - 1) * S.pitch) / 2 + S.tr;
-    for (const f of [-1, 1]) add(o, Box(0.22, 0.2, 0.9), m.yel, gearX + f * (e + 0.14), 0.1, zc + s * S.track, 0, 0, 0);
+    for (const f of [-1, 1]) {
+      add(o, Box(0.22, 0.2, 0.9), m.yel, gearX + (S.wz || 0) + f * (e + 0.14), 0.1, zc + s * S.track, 0, 0, 0);
+      if (S.bg) add(o, Box(0.22, 0.2, 0.9), m.yel, gearX + S.bg.z + f * (((S.bg.ax - 1) * S.bg.pitch) / 2 + S.tr + 0.14), 0.1, zc + s * S.bg.x, 0, 0, 0);
+    }
     add(o, Box(0.18, 0.16, 0.7), m.yel, noseG + s * (S.nr + 0.1), 0.08, zc);
     const tip = S.wing[S.wing.length - 1];
     gtCone(o, nose + tip[2] - S.nz + 1, zc + s * (tip[0] + 0.6));
-    gtCone(o, nose + S.eng.z - S.nz - 1.6, zc + s * S.eng.x);
+    for (const e of [S.eng, S.eng2]) if (e) gtCone(o, nose + e.z - S.nz - 1.6, zc + s * e.x);
   }
   gtCone(o, nose - 1.6, zc);
   gtCone(o, X(S.L) + 1.5, zc);

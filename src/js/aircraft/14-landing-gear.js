@@ -101,12 +101,14 @@ function gearDoors(S, P, mt, l, lo) {
     L = S.hip - S.tr,
     sh = Math.max(0, S.track - L - stow),
     hz = ((S.ax - 1) * S.pitch) / 2 + S.tr + 0.26,
-    xo = Math.min(w * 0.955, stow + S.tr + 0.16);
-  S.gsh = sh;
+    zg = S.wz || 0, // where the wing gear stands
+    xi = S.bg ? S.track - L - S.sp / 2 - S.tw / 2 : 0.09, // four legs: the wheels lie further out and the legs need not slide
+    xo = Math.min(w * 0.955, S.bg ? S.track - L + S.tr + 0.24 : stow + S.tr + 0.16);
+  S.gsh = S.bg ? 0 : sh;
   for (const sd of [-1, 1]) {
-    const xs = [sd * 0.09, sd * xo],
-      zf = () => [-hz, hz];
-    const bay = skinPatch([sd * 0.065, sd * (xo + 0.025)], () => [-hz - 0.025, hz + 0.025], by, 0.016, bayMat);
+    const xs = [sd * xi, sd * xo],
+      zf = () => [zg - hz, zg + hz];
+    const bay = skinPatch([sd * (xi - 0.025), sd * (xo + 0.025)], () => [zg - hz - 0.025, zg + hz + 0.025], by, 0.016, bayMat);
     P.mid.add(bay);
     D.bays.push(bay);
     const g = new T.Group();
@@ -114,10 +116,39 @@ function gearDoors(S, P, mt, l, lo) {
     g.matrixAutoUpdate = false;
     P.mid.add(g);
     g.add(skinPatch(xs, zf, by, 0.034, bodyP, (x, z) => [x * 0.6, z * 0.6]));
-    g.add(skinPatch(xs, () => [-hz + 0.03, hz - 0.03], by, -0.03, doorIn));
-    for (const z of [-hz * 0.6, 0, hz * 0.6]) rod(g, [sd * 0.16, by(0.16, z) + 0.03, z], [sd * xo * 0.55, by(xo * 0.55, z) + 0.07, z], 0.03, metal, 6);
+    g.add(skinPatch(xs, () => [zg - hz + 0.03, zg + hz - 0.03], by, -0.03, doorIn));
+    for (const z of [zg - hz * 0.6, zg, zg + hz * 0.6]) rod(g, [sd * (xi + 0.07), by(xi + 0.07, z) + 0.03, z], [sd * lerp(xi, xo, 0.55), by(lerp(xi, xo, 0.55), z) + 0.07, z], 0.03, metal, 6);
     g.children.forEach(o => (o.userData.keep = 1));
-    D.main.push({ g, x: sd * 0.09, y: by(0.09, 0) - 0.03, s: -sd });
+    D.main.push({ g, x: sd * xi, y: by(xi, zg) - 0.03, s: -sd });
+    if (S.bg) {
+      // the body gear: a long door over its wheels that closes again, and an open slot round the leg
+      const b = S.bg,
+        kb = b.hip / 2.85,
+        hw = b.sp / 2 + S.tw / 2 + 0.1,
+        x0 = sd * (b.x - hw),
+        x1 = sd * Math.min(w * 0.95, b.x + hw),
+        far = b.dir > 0 ? b.z + b.hip - S.tr + ((b.ax - 1) * b.pitch) / 2 + S.tr + 0.2 : zg + hz + 0.05,
+        near = b.z + b.dir * 0.42 * kb,
+        za = Math.min(near, far),
+        zb = Math.max(near, far),
+        h = new T.Group();
+      const bb = skinPatch([x0, x1], () => [za, zb], by, 0.016, bayMat),
+        sl = skinPatch([sd * (b.x - 0.4 * kb), sd * (b.x + 0.4 * kb)], () => [b.z - 0.4 * kb, b.z + 0.4 * kb], by, 0.03, bayMat);
+      P.mid.add(bb, sl);
+      D.bays.push(bb);
+      D.slots.push(sl);
+      h.userData.keep = 1;
+      h.matrixAutoUpdate = false;
+      P.mid.add(h);
+      h.add(skinPatch([x0, x1], () => [za, zb], by, 0.034, bodyP, (x, z) => [x * 0.6, z * 0.6]));
+      h.add(skinPatch([x0, x1], () => [za + 0.03, zb - 0.03], by, -0.03, doorIn));
+      for (const t of [0.15, 0.5, 0.85]) {
+        const z = lerp(za, zb, t);
+        rod(h, [x1 * 0.97, by(Math.abs(x1 * 0.97), z) + 0.03, z], [lerp(x1, x0, 0.55), by(Math.abs(lerp(x1, x0, 0.55)), z) + 0.07, z], 0.03, metal, 6);
+      }
+      h.children.forEach(o => (o.userData.keep = 1));
+      D.main.push({ g: h, x: x1, y: by(Math.abs(x1), (za + zb) / 2) - 0.03, s: sd });
+    }
     // slot under the wing root for the leg itself
     const W = S.wing,
       yw = (x, z) => {
@@ -136,7 +167,7 @@ function gearDoors(S, P, mt, l, lo) {
       t => {
         const a = lerp(hz, 0.5 * k, smooth(0, 0.75, t)),
           xx = Math.abs(lerp(sx[0], sx[1], t));
-        return [-a, Math.min(a, zt(Math.max(W[0][0], xx)))];
+        return [zg - a, Math.min(zg + a, zt(Math.max(W[0][0], xx)))];
       },
       (x, z) => Math.min(yw(x, z), Math.abs(x) < w * 0.99 ? by(Math.min(Math.abs(x), w * 0.985), z) + 0.25 : 9),
       0.035,
@@ -238,6 +269,21 @@ function stayLinks(S, sd, x, hip, k, y) {
   };
   return g;
 }
+// a leg under the body of the A380 or the 747. It folds along the body: backward (dir 1) or forward (dir -1)
+function bodyGear(S, sd, wheels) {
+  const b = S.bg,
+    g = mainGear({ ...S, track: b.x, hip: b.hip, ax: b.ax, pitch: b.pitch, sp: b.sp }, sd, wheels, 1),
+    brace = new T.Group(),
+    k = b.hip / 2.85,
+    ln = stayLinks(S, -1, 0, b.hip, k, q => (b.hip * q) / 2.85);
+  g.position.z = b.z;
+  brace.userData.keep = 1;
+  brace.position.set(sd * b.x, 0, b.z);
+  brace.rotation.y = (-b.dir * Math.PI) / 2; // its x axis now points the way the leg folds
+  brace.add(ln);
+  ln.userData.ik(1, 0, 0);
+  return { g, brace, ln, mv: g.userData.mv, tk: g.userData.tk, a: 0 };
+}
 const _gA = new T.Matrix4(),
   _gB = new T.Matrix4(),
   _gC = new T.Matrix4();
@@ -254,7 +300,9 @@ function setGear(P, gr) {
   const S = P.S,
     D = P.doors,
     open = smooth(0, 0.17, gr) * (1 - smooth(0.83, 1, gr)),
-    w = smooth(0.15, 0.86, gr),
+    fwd = S.bg && S.bg.dir < 0, // 747: the body gear goes up first and comes down last
+    w = smooth(0.15, fwd ? 0.68 : 0.86, gr),
+    wb = smooth(fwd ? 0.34 : 0.15, 0.86, gr),
     out = gr > 0.004;
   for (const n of ['gearL', 'gearR']) {
     const sd = n == 'gearL' ? -1 : 1,
@@ -267,12 +315,23 @@ function setGear(P, gr) {
       py = S.hip,
       shf = -sd * S.gsh * (1 - w) * (1 - w);
     g.rotation.z = a;
-    g.position.set(px - (px * c - py * s) + shf, py - (px * s + py * c), 0);
+    g.position.set(px - (px * c - py * s) + shf, py - (px * s + py * c), S.wz || 0);
     g.visible = out;
     const lk = gr > 0.985;
     u.ss.visible = lk && out;
     u.ln.visible = !lk && w > 0.42;
     if (!lk) u.ln.userData.ik(c, s, shf);
+    if (u.body) {
+      const b = u.body,
+        t = ((1 - wb) * Math.PI) / 2,
+        h = S.bg.hip;
+      b.a = -S.bg.dir * t;
+      b.g.rotation.x = b.a;
+      b.g.position.set(0, h - h * Math.cos(b.a), S.bg.z - h * Math.sin(b.a));
+      b.g.visible = out;
+      b.brace.visible = out && wb > 0.3;
+      b.ln.userData.ik(Math.cos(t), Math.sin(t), 0);
+    }
   }
   {
     const g = P.P.gearN.children[0],

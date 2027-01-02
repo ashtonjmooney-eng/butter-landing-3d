@@ -54,6 +54,12 @@ Liquid Glass, drawn by the game itself
 
 `GLV` `GMAX` `gls` `glassHold` `glG` `glA` `glU` `glVS` `glQ` `glS` `glClear` `glassLook()` `glPass` `glassBlur()` `glassShow()`
 
+## `src/js/aircraft/09-jumbos.js` (278 lines)
+
+The two four-engined giants: Airbus A380-800 and Boeing 747-400
+
+`BODY` `jumboSec` `JUMBO` `JUMBO_NOSE`
+
 ## `src/js/aircraft/10-specs.js` (191 lines)
 
 Aircraft, in metres: y=0 ground, z=0 main gear axle, nose toward -z
@@ -66,41 +72,41 @@ Liveries
 
 `LIV` `art` `finArt`
 
-## `src/js/aircraft/12-liveries-more.js` (1451 lines)
+## `src/js/aircraft/12-liveries-more.js` (1452 lines)
 
 Ten more airlines, all invented for this game
 
 `el` `poly_` `grd` `sweep` `belly_` `LEAF` `rondelle` `realLiv` `taegeuk` `stamp` `onBody` `wrap` `facets`
 
-## `src/js/aircraft/13-paint-and-parts.js` (890 lines)
+## `src/js/aircraft/13-paint-and-parts.js` (923 lines)
 
 Surface detail tile used on belly, nacelles and small parts. Real joints are filled and the rivets flush: one fine line each way and a hint of rivets is all that shows
 
-`panelTex` `paintC` `paint` `metal` `lipM` `chrome` `strut` `tyre` `dark` `darkMetal` `hose` `rim` `glassM` `texCache` `liveryArt()` `liveryTex()` `wingTex` `wingMat` `CX` `naca` `foil()` `secAt` `boltRing` `tyreG` `rimG` `wheel()` `ibeam()` `scissor()` `mainGear()` `noseGear()` `PARTS` `PARENT` `STR`
+`panelTex` `paintC` `COAT` `paint` `metal` `lipM` `chrome` `strut` `tyre` `dark` `darkMetal` `hose` `rim` `glassM` `texCache` `liveryArt()` `liveryTex()` `wingTex` `wingMat` `CX` `naca` `foil()` `secAt` `boltRing` `tyreG` `rimG` `wheel()` `ibeam()` `scissor()` `mainGear()` `noseGear()` `PARTS` `PARENT` `STR`
 
-## `src/js/aircraft/14-landing-gear.js` (291 lines)
+## `src/js/aircraft/14-landing-gear.js` (350 lines)
 
 Retractable landing gear: skin panels fold open, the legs swing out and lock, and the big panels close again
 
-`bayMat` `doorIn` `skinPatch()` `gearDoors()` `stayLinks()` `_gA` `_gB` `_gC` `hinge` `setGear()`
+`bayMat` `doorIn` `skinPatch()` `gearDoors()` `stayLinks()` `bodyGear()` `_gA` `_gB` `_gC` `hinge` `setGear()`
 
-## `src/js/aircraft/15-build-plane.js` (422 lines)
+## `src/js/aircraft/15-build-plane.js` (444 lines)
 
 `buildPlane()`
 
-## `src/js/aircraft/16-nose.js` (522 lines)
+## `src/js/aircraft/16-nose.js` (523 lines)
 
 Jet noses: one shape per type, with real window openings
 
 `smax` `smin` `NOSE` `noseSect()` `skinT` `skinLow` `skin0` `nosePanes()` `polyOut` `nosePt()` `noseN` `roundPoly()` `cutTri()` `skinV` `PANE_R` `PSEAL` `noseRows` `noseSkin()` `noseGlass()` `paneRim` `paneIn` `paneGlass`
 
-## `src/js/aircraft/17-wreck-inside.js` (279 lines)
+## `src/js/aircraft/17-wreck-inside.js` (293 lines)
 
 What is inside the body when it breaks open: seats, floor, bins, frames and insulation behind a torn skin
 
 `tornSkin` `wreckInside()` `rips` `ripOpen()` `_w1` `_w2` `gapOf` `showTorn()`
 
-## `src/js/aircraft/18-engines.js` (195 lines)
+## `src/js/aircraft/18-engines.js` (200 lines)
 
 The jets' engines: nacelle with a rolled lip, twisted fan blades, spinner, vanes, exhaust
 
@@ -130,7 +136,7 @@ Sound: four jets with their own spool, the crackle of the jet blast, reheat thun
 
 `cSnd` `concSnd()` `boom()`
 
-## `src/js/tomcat/23-model.js` (717 lines)
+## `src/js/tomcat/23-model.js` (720 lines)
 
 F-14 Tomcat. Metres, z=0 at the main wheels, nose toward -z. Below, s = metres behind the tip of the nose probe (z = TCN + s)
 
@@ -160,7 +166,7 @@ Airport buildings: control towers, hangars, fire station, cargo shed, fuel tanks
 
 `kitAt` `kitWin` `kitDoor` `kitAC` `kitShutter` `atcTower()` `atcCab()` `hangar()` `fireTruck()` `fireHouse()` `cargoShed()` `fuelFarm()` `deckPark()` `radarMast()` `windSock()` `sockStep()` `signK` `signUV` `taxiSign()`
 
-## `src/js/world/28-gate.js` (1000 lines)
+## `src/js/world/28-gate.js` (1003 lines)
 
 Airport gates: the terminal front, the passenger bridge, the markings on the stand and the vehicles round the aircraft
 
@@ -190,7 +196,7 @@ Airport (rebuilt when the runway length changes)
 
 `PAVE` `rwMat` `twMat` `edgeM` `pave()` `simMap` `airport` `papi` `PA` `textM`
 
-## `src/js/world/33-parked-jets.js` (169 lines)
+## `src/js/world/33-parked-jets.js` (171 lines)
 
 Parked airliners: the same models the player flies, merged and instanced, with a lighter copy for the far gates
 
@@ -296,19 +302,19 @@ Free flight: one world, any airport to any airport
 
 `freeOn` `trip` `siteG` `siteA` `_K` `_Kq` `_fv` `_fq` `frK` `frA` `wrapA` `gPos` `gYaw` `hdgOf` `applyFrame()` `freeWorld()` `enterFree()` `leaveFree()` `sceneT` `farSea` `deckCl` `highSky()` `siteLod()` `gndL` `isSea` `gndAt` `rough` `setFr()` `pickFr()` `SPD` `vFree` `VR` `TMX` `chaseYaw` `flyAn` `initFree()` `setThrust()` `takeoffStep()` `airFree()` `hitGround()` `freeCam()` `crashYaw` `felled` `knT` `_z0` `_km` `fellAt()` `clearFelled()` `knock()` `needMap()` `showMap()`
 
-## `src/js/sim/51-state.js` (439 lines)
+## `src/js/sim/51-state.js` (459 lines)
 
 Flight, rollout, crash and replay. State is plain numbers so it can be recorded
 
-`RAT` `LIM` `g` `plane` `mode` `paused` `my` `mx` `ready` `len` `view` `keys` `input` `cfg` `rec` `events` `puffs` `crash` `simT` `recT` `rp` `newG` `FIELDS` `STEPF` `reset()` `gearTip` `CALLS` `CALLN` `EXTRA` `ev` `low()` `puff` `partG` `R1`
+`RAT` `LIM` `g` `plane` `mode` `paused` `my` `mx` `ready` `len` `view` `keys` `input` `cfg` `rec` `events` `puffs` `crash` `simT` `recT` `rp` `newG` `FIELDS` `STEPF` `reset()` `gearTip` `CALLS` `CALLN` `EXTRA` `ev` `legsAt` `hangTilt` `trucks` `truckLow` `low()` `puff` `partG` `R1`
 
-## `src/js/sim/52-damage.js` (743 lines)
+## `src/js/sim/52-damage.js` (746 lines)
 
 Damage you can see: torn tyres, venting struts, scraped and crumpled skin, loose debris, marks on the ground
 
-`tornMemo` `tornTyre()` `tyreD` `showTyres()` `FL_A` `SP_N` `_fA` `_fB` `_fC` `setFlaps()` `PGRP` `_xm` `_xr` `_xt` `flexM()` `scarTex` `scarMesh()` `dents` `dentN` `dent()` `applyDents()` `junk` `JN` `junkM` `_jo` `scrap` `showJunk()` `marks` `MN` `markG` `mkP` `mkC` `markO` `markG` `markL` `markV` `markR` `mark()` `showMarks()` `RUB` `GOU` `wipeDamage()` `tailAt` `tailFx()` `tailHit()` `gearFx()` `gearHit()` `touchdown()` `hint()` `downgrade()` `finish()`
+`tornMemo` `tornTyre()` `tyreD` `showTyres()` `FL_A` `SP_N` `_fA` `_fB` `_fC` `setFlaps()` `PGRP` `_xm` `_xr` `_xt` `flexM()` `scarTex` `scarMesh()` `dents` `dentN` `dent()` `applyDents()` `junk` `JN` `junkM` `_jo` `scrap` `showJunk()` `marks` `MN` `markG` `mkP` `mkC` `markO` `markG` `markL` `markV` `markR` `mark()` `showMarks()` `RUB` `GOU` `wipeDamage()` `tailAt` `tailFx()` `tailHit()` `gearFx()` `gearHit()` `spinSmoke()` `touchdown()` `hint()` `downgrade()` `finish()`
 
-## `src/js/sim/53-step.js` (319 lines)
+## `src/js/sim/53-step.js` (328 lines)
 
 Pitch is a rotation with inertia (rate g.q). In the air the flight controls steer it; on the ground the aircraft pivots on the main wheels.
 
@@ -326,19 +332,19 @@ Replay
 
 `FRI` `YWI` `sample()` `startReplay()` `stopReplay()`
 
-## `src/js/sim/56-pose.js` (55 lines)
+## `src/js/sim/56-pose.js` (72 lines)
 
 Posing planes from a state
 
 `spot` `_fxm` `posePlane()`
 
-## `src/js/sim/57-particles.js` (63 lines)
+## `src/js/sim/57-particles.js` (64 lines)
 
 Particles, a pure function of time so they rewind
 
 `MAXP` `pg` `pP` `pC` `pS` `pMat` `pts` `KIND` `particles()`
 
-## `src/js/sim/58-cameras.js` (158 lines)
+## `src/js/sim/58-cameras.js` (159 lines)
 
 Cameras
 
@@ -356,13 +362,13 @@ Cockpit
 
 `cvT` `mono` `sans` `noiseTex` `wrapN` `grainT` `hideT` `woolT` `PLm` `PL` `crease()` `slab` `RS` `BX` `kM` `kG` `Pnl()` `glassF` `dblM` `dbl` `dkPatch()` `dkWin()` `glassW` `deckScene()`
 
-## `src/js/cockpit/61-displays.js` (859 lines)
+## `src/js/cockpit/61-displays.js` (879 lines)
 
 Live glass displays, 1024 px square, drawn the way each maker draws them
 
-`DU` `duT` `duGo` `duData()` `tri` `dPFD()` `dND()` `n1Of` `dEW()` `dSD()`
+`DU` `duT` `duGo` `duData()` `tri` `dPFD()` `dND()` `n1Of` `revAt` `dEW()` `dSD()`
 
-## `src/js/cockpit/62-jet-deck.js` (1124 lines)
+## `src/js/cockpit/62-jet-deck.js` (1146 lines)
 
 Airbus and Boeing flight decks
 
@@ -386,7 +392,7 @@ What surrounds the panels: moulded linings, upholstery, fittings, the wall behin
 
 `pillow()` `dkSkin()` `bump1` `slot1` `dkLining()` `pilotSeat()` `dkHeadset()` `dkFittings()` `dkBack()` `dkMats` `dkShade()` `dkLight()`
 
-## `src/js/cockpit/66-jet-cabin.js` (717 lines)
+## `src/js/cockpit/66-jet-cabin.js` (720 lines)
 
 Passenger cabins of the jets: real seat layouts, seats in the airline's colours, windows that show the wing
 
@@ -410,7 +416,7 @@ Carrier: the machines on deck. Catapult shuttles, blast deflectors, arresting wi
 
 `JBW` `JBL` `cvCat()` `tcFoilBox` `cvSteamM` `WN` `WK` `cvRope` `cvWire()` `_wA` `_wb` `_wn` `_wt` `cvWireAt()` `OLX` `OLD` `cvBall` `cvLens()` `cvMeat` `JERSEY` `cvMan()` `cvShooter()` `cvTug` `cvBar` `cvFire` `cvSignW` `cvCrane`
 
-## `src/js/audio/70-sound.js` (320 lines)
+## `src/js/audio/70-sound.js` (322 lines)
 
 Sound
 
@@ -470,7 +476,7 @@ The way through the menu: home, hangar, modes, setup. body[data-st] says which s
 
 `stBusy` `STAGES` `planeName` `stageSet()` `stageGo()` `menuSound` `hangUI()` `hangSave()`
 
-## `src/js/ui/80-interface.js` (581 lines)
+## `src/js/ui/80-interface.js` (583 lines)
 
 Interface
 

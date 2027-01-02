@@ -43,7 +43,9 @@
 38. Download video, in the replay bar: films the replay with its sound from the slider to the end and saves an MP4 (WebM where the browser cannot make MP4). Camera, speed and pauses follow the player, and no button is in the picture (`ui/91-replay-video.js`). Spoken calls made by the computer's own voice are not in the film, recorded ones are.
 
 39. Ten real airlines for the A320, A330 and 777: Air Canada, Emirates, Qantas, Etihad, Lufthansa, TAP Air Portugal, American, Korean Air, British Airways and Singapore Airlines. Drawn by hand from photos, with similar fonts and made-up registrations. The owner was told that names and logos are trademarks and chose to publish them. To take one out, give it a key such as `off: 1` and let `livOk()` skip it: removing it from the list would change the saved choice of everyone after it.
-40. Glossier paint: the clear coat mirrors the sky about four times as much, and more sharply. One line above `paint()` in `aircraft/13-paint-and-parts.js` changes three.js's own shader, so it reaches every material with a clear coat (also Concorde and parked aircraft). It went out in the same commit as the ten airlines.
+40. Paint with a satin gloss. The very shiny paint that came with the ten airlines was too much for the owner: now the clear coat mirrors the sky softly, like a real airliner. `COAT` in `aircraft/13-paint-and-parts.js` sets how sharp the mirror image is, for every aircraft.
+41. Soft landings feel soft: the softer the touchdown, the more slowly the struts give way, without a dip or a rebound, with less shake, a quiet long squeal instead of a thump, and thick tyre smoke that hangs over the runway. Hard landings are as before. See `g.sf` in `FLIGHT_MODEL.md`.
+42. The Airbus A380-800 and the Boeing 747-400 (`aircraft/09-jumbos.js`), types 5 and 6: real size within half a percent (the smoke test measures them), two decks of windows, four engines, four main legs with the real truck angles, four thrust levers, their own cabins, gear order, voice and flap names. All 25 airliner liveries fit them. The owner wrote that the A380's wheels tilt backwards; photos and pilots' reports show that its front wheels hang low, about 14 degrees on the wing legs and 7 on the body legs, so it is built that way. The 747's outer trucks hang at about 52 degrees with the rear wheels low, the inner ones at about 8.
 
 ## About this source
 
@@ -52,6 +54,9 @@ The game grew as one HTML file with very dense code. For the hand-off it was for
 ## Known limits
 
 - Many cockpit switches are decorative.
+- The flight decks of the A380 and the 747 are the game's Airbus and Boeing decks with four of everything. The real A380 has bigger screens and a keyboard table, the real 747 a narrower room.
+- No A380 or 747 is parked at the gates: the stands are too narrow for them.
+- That the 747's body gear folds forward comes from general knowledge, no clear source was found.
 - Time compression is offered only for Concorde.
 - The trip time shown in the menu is worked out for jets, not Concorde.
 - Concorde's descent from Mach 2 has no autopilot help, and the whole trip has not been flown start to finish in a test.

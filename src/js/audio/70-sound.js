@@ -290,10 +290,10 @@ function sound(s, on) {
   if (performance.now() - lastSay > 900) duck = 1;
   S(vol.gain, cfg.snd && on ? cfg.vol / 100 : 0, 0.05);
   S(eng.gain, duck * (s.crashed ? 0.35 : 1));
-  const b7 = plane && plane.type == 1,
+  const ty = plane ? plane.type : 0,
     k = s.crashed ? 0 : freeOn && s.rev < 0.05 ? 0.14 + s.th * 1.25 : s.down ? lerp(0.35, 1.1, s.rev) : 0.62 + (s.p - 0.05) * 1.6;
-  S(lp.frequency, (b7 ? 420 : 560) + k * 620);
-  S(whine.frequency, (b7 ? 95 : 140) * (1 + k * 1.2));
+  S(lp.frequency, [560, 420, 560, 560, 560, 390, 500][ty] + k * 620);
+  S(whine.frequency, [140, 95, 140, 140, 140, 88, 118][ty] * (1 + k * 1.2));
   S(wg.gain, 0.012 * k);
   S(rg.gain, s.rev * 1.1);
   const gm = s.gr > 0 && s.gr < 1 && !s.crashed;

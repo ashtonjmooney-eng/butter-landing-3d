@@ -58,6 +58,9 @@ const TS = {
   pv: [2.72, 0.05] // wing pivot: x, z
 };
 SPEC.push(TS);
+// types 5 and 6: the A380 and the 747, measured in aircraft/09-jumbos.js
+for (const S of JUMBO) S.nose = JUMBO_NOSE[S.id];
+SPEC.push(...JUMBO);
 // smooth curve through a table of rows [s, a, b, c...], without overshoot
 function tcAt(tab, s) {
   let i = 1;

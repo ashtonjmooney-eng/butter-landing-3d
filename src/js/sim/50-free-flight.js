@@ -235,7 +235,7 @@ function pickFr() {
 const SPD = [152, 112, 90],
   vFree = s => (plane.S.conc ? cTarget(s) : s.fs < 3 ? Math.min(SPD[s.fs] * (HV[plane.S.id].v / 72), s.gs ? 122 : 999) : vref(s)),
   VR = () => vref(g) * (plane.S.conc ? 0.985 : 1),
-  TMX = { A320: 3.1, A330: 2.75, B777: 3.0, CONC: 3.4 };
+  TMX = { A320: 3.1, A330: 2.75, B777: 3.0, CONC: 3.4, A380: 2.5, B747: 2.8 };
 let chaseYaw = null,
   flyAn = {};
 function initFree() {
@@ -445,7 +445,7 @@ function airFree(dt, S, H, stick) {
   }
   g.ext += (1 - g.ext) * Math.min(dt * 2.5, 1);
   g.next += (1 - g.next) * Math.min(dt * 2.5, 1);
-  g.tl = S.ax > 1 ? ((cfg.tilt * Math.PI) / 180) * smooth(0.55, 1, g.gr) * clamp(simT - (g.lift || 0)) : 0;
+  g.tl = hangTilt(S) * smooth(0.55, 1, g.gr) * clamp(simT - (g.lift || 0));
   g.spin += ((g.v * dt) / S.tr) * clamp(1 - (simT - (g.lift || 0)) / 6);
   // calls and warnings
   const near = rwy < 11000 && Math.abs(g.x) < 2600;
@@ -475,7 +475,7 @@ function airFree(dt, S, H, stick) {
     for (const a of CALLS)
       if (alt <= a && L > a && L < 1e8 && near) {
         ev('call', { c: CALLN[a] || String(a) });
-        if (a == 20 && plane.type != 1 && plane.type != 3) g.retard = simT + 0.62;
+        if (a == 20 && plane.type != 1 && plane.type != 3 && plane.type != 6) g.retard = simT + 0.62;
       }
   }
   if (g.retard && simT > g.retard) {

@@ -93,7 +93,7 @@ function step(dt) {
     g.h = Math.min(g.hm, g.h + g.vs * 0.00508 * dt);
     g.d += (g.v * Math.cos(g.cb) + g.sl * Math.sin(g.cb) - g.wH) * dt;
     g.x = clamp(g.x + (Math.sin(g.roll) * g.v * 0.6 + g.dl) * dt, -150, 150);
-    g.tl = S.ax > 1 ? ((cfg.tilt * Math.PI) / 180) * smooth(0.55, 1, g.gr) : 0;
+    g.tl = hangTilt(S) * smooth(0.55, 1, g.gr);
     if (alt < 700 && !g.gs && simT > g.gw) {
       g.gw = simT + 4.2;
       if (alt < 500) ev('call', { c: 'gear' });
@@ -102,7 +102,7 @@ function step(dt) {
     for (const a of CALLS)
       if (alt <= a && g.last > a) {
         ev('call', { c: CALLN[a] || String(a) });
-        if (a == 20 && plane.type != 1 && plane.type != 3) g.retard = simT + 0.62;
+        if (a == 20 && plane.type != 1 && plane.type != 3 && plane.type != 6) g.retard = simT + 0.62;
       }
     if (g.retard && simT > g.retard) {
       g.retard = 0;
@@ -153,7 +153,7 @@ function step(dt) {
         g.truck = 1;
         if (bog) {
           ev('thump', { k: 0.4 - 0.22 * g.sf });
-          for (const s of [-1, 1]) for (let i = 0; i < 8; i++) puff('tyre', g.x + s * S.track, 0.4, -g.d - 1.5, R1(1), 0.8, -g.v * 0.3, 0.7, 1.1);
+          for (const [x, z] of legsAt(S)) for (let i = 0; i < 8; i++) puff('tyre', g.x + x, 0.4, -g.d + z - 1.5, R1(1), 0.8, -g.v * 0.3, 0.7, 1.1);
         }
       }
     }
@@ -251,7 +251,7 @@ function step(dt) {
     g.spin += (g.v * dt) / S.tr;
     if (off && g.v > 4) {
       g.tr = Math.max(g.tr, 0.3 * clamp(g.v / 40));
-      if (Math.random() < dt * 50) for (const s of [-1, 1]) puff('dust', g.x + s * S.track, 0.3, -g.d, R1(2), 1 + Math.random() * 2, -g.v * 0.25, 1.2, 1.8);
+      if (Math.random() < dt * 50) for (const [x, z] of legsAt(S)) puff('dust', g.x + x, 0.3, -g.d + z, R1(2), 1 + Math.random() * 2, -g.v * 0.25, 1.2, 1.8);
       if (!g.offN && (!g.free || g.landed) && (past > 0 || Math.abs(g.x) > 31)) {
         g.offN = 1;
         g.r = Math.max(g.r, 5);
@@ -275,9 +275,13 @@ function step(dt) {
     }
     if (g.rev > 0.3 && Math.random() < dt * 26)
       for (const s of [-1, 1])
-        puff('mist', g.x + s * S.eng.x + R1(1), S.eng.y * 0.6, -g.d + S.eng.z + S.eng.l * 0.5, s * 3 + R1(2), 1, -g.v * 0.9 - 9, 0.9, 0.7);
-    if (g.brk > 0.5 && g.v > 18 && Math.random() < dt * 14)
-      puff('tyre', g.x + (Math.random() < 0.5 ? -1 : 1) * S.track, 0.3, -g.d + 1, R1(0.5), 0.6, -g.v * 0.3, 0.5, 0.8);
+        for (const e of S.revOut ? [S.eng, S.eng2] : [S.eng])
+          puff('mist', g.x + s * e.x + R1(1), e.y * 0.6, -g.d + e.z + e.l * 0.5, s * 3 + R1(2), 1, -g.v * 0.9 - 9, 0.9, 0.7);
+    if (g.brk > 0.5 && g.v > 18 && Math.random() < dt * 14) {
+      const q = legsAt(S),
+        [x, z] = q[(Math.random() * q.length) | 0];
+      puff('tyre', g.x + x, 0.3, -g.d + z + 1, R1(0.5), 0.6, -g.v * 0.3, 0.5, 0.8);
+    }
 
     g.h = -Math.min(low(g, 'm'), g.p < 0.02 ? low(g, 'n') : 1e9);
     g.h = Math.max(g.h, -low(g, 'm'));
