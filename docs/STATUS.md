@@ -43,6 +43,7 @@
 38. Download video, in the replay bar: films the replay with its sound from the slider to the end and saves an MP4 (WebM where the browser cannot make MP4). Camera, speed and pauses follow the player, and no button is in the picture (`ui/91-replay-video.js`). Spoken calls made by the computer's own voice are not in the film, recorded ones are.
 
 39. Ten real airlines for the A320, A330 and 777: Air Canada, Emirates, Qantas, Etihad, Lufthansa, TAP Air Portugal, American, Korean Air, British Airways and Singapore Airlines. Drawn by hand from photos, with similar fonts and made-up registrations. The owner was told that names and logos are trademarks and chose to publish them. To take one out, give it a key such as `off: 1` and let `livOk()` skip it: removing it from the list would change the saved choice of everyone after it.
+40. Glossier paint: the clear coat mirrors the sky about four times as much, and more sharply. One line above `paint()` in `aircraft/13-paint-and-parts.js` changes three.js's own shader, so it reaches every material with a clear coat (also Concorde and parked aircraft). It went out in the same commit as the ten airlines.
 
 ## About this source
 
