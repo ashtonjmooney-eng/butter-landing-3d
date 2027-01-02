@@ -119,6 +119,7 @@ const newG = () => ({
   down: 0,
   crashed: 0,
   ev: 0,
+  sf: 0, // how soft the touchdown was, 1 = butter: the struts give way slowly and nothing bangs
   t: 0,
   phase: 'air',
   q: 0,
@@ -404,6 +405,8 @@ const ev = (id, o = {}) => {
   events.push(e);
   onEvent(e);
 };
+// where the main legs stand: [x, z]. The A380 and the 747 have four of them
+const legsAt = S => (S.bg ? [-1, 1].flatMap(s => [[s * S.track, S.wz], [s * S.bg.x, S.bg.z]]) : [-1, 1].map(s => [s * S.track, 0]));
 // lowest wheel relative to the plane's origin
 function low(s, which) {
   const S = plane.S,

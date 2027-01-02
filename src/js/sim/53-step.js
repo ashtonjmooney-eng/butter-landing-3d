@@ -43,7 +43,7 @@ function step(dt) {
   }
   {
     const t = g.sm == 0 ? 0 : g.sm == 1 ? (g.down && (!g.free || g.landed) ? 1 : 0) : g.sm == 2 ? 0.5 : 1;
-    g.sp += (t - g.sp) * Math.min(dt * 1.8, 1);
+    g.sp += (t - g.sp) * Math.min(dt * lerp(1.8, 1.15, g.down ? g.sf : 0), 1); // after a soft touchdown they rise gently too
   }
   // wing: springs under lift and landing loads
   g.fv += (-(g.fx - 0.024 * (1 - g.sp * 0.8) * Math.min(1.2, (g.v / Vt) ** 2) * (g.down ? 0.35 : 1)) * 150 - g.fv * 3) * dt;
@@ -152,7 +152,7 @@ function step(dt) {
       if (!g.tl) {
         g.truck = 1;
         if (bog) {
-          ev('thump', { k: 0.4 });
+          ev('thump', { k: 0.4 - 0.22 * g.sf });
           for (const s of [-1, 1]) for (let i = 0; i < 8; i++) puff('tyre', g.x + s * S.track, 0.4, -g.d - 1.5, R1(1), 0.8, -g.v * 0.3, 0.7, 1.1);
         }
       }
@@ -173,8 +173,8 @@ function step(dt) {
             g.pk2 = -g.q * 57.3;
             const hard = g.pk2 > 4.4;
             if (hard) downgrade(1, 'Nose dropped hard');
-            g.tr = Math.min(1, g.tr + (hard ? 0.4 : g.pk2 > 2.8 ? 0.2 : 0.08));
-            ev('thump', { k: hard ? 1.3 : g.pk2 > 2.8 ? 0.75 : 0.45 });
+            g.tr = Math.min(1, g.tr + (hard ? 0.4 : g.pk2 > 2.8 ? 0.2 : 0.05));
+            ev('thump', { k: hard ? 1.3 : g.pk2 > 2.8 ? 0.75 : 0.32 });
             for (let i = 0; i < 8; i++) puff('tyre', g.x, 0.3, -g.d + S.nzG, R1(1), 0.8, -g.v * 0.3, 0.45, 1);
           }
         }
@@ -214,7 +214,12 @@ function step(dt) {
       }
     }
     // main struts: spring and damper, carrying more as the spoilers dump the lift. The nose strut follows the nose wheel on the ground
-    g.ev += (-(g.ext - 0.5 * k * (1 - g.sp) + (g.kL || g.kR ? 0.3 * (1 - g.lk) : 0)) * 70 - g.ev * 10) * dt;
+    // after a soft touchdown (g.sf) the spring is slack and well damped, and the weight comes onto it over two seconds: no dip, no rebound
+    const td = simT - g.tdT,
+      hold = g.sf * (1 - smooth(0, 2.4, td)) * 0.85,
+      rest = 0.5 * k * (1 - g.sp) - (g.kL || g.kR ? 0.3 * (1 - g.lk) : 0);
+    g.ev += (-(g.ext - lerp(rest, 1, hold)) * lerp(70, 16, g.sf) - g.ev * lerp(10, 8.4, g.sf)) * dt;
+    if (td < 1.3 && !(g.free && !g.landed)) for (const [lx, lz] of legsAt(S)) for (let n = dt * (S.bg ? 110 : 170) * (1 - td / 1.3); n > 0; n--) if (Math.random() < n) spinSmoke(lx, lz, S);
     g.lk = Math.max(0, g.lk - dt * 0.085);
     gearFx(dt);
     g.ext = clamp(g.ext + g.ev * dt, -0.45, 1);

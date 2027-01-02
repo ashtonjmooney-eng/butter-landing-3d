@@ -615,6 +615,11 @@ function gearHit(f, r) {
       }
   }
 }
+// the tyres are dragged up to speed: thick, slow clouds that hang over the runway behind the aircraft
+function spinSmoke(lx, lz, S) {
+  const n = Math.random();
+  puff('spin', g.x + lx + R1(S.sp * 0.5), 0.3 + n * 0.5, -g.d + lz + R1(1.4), R1(1.1) + Math.sign(lx) * 0.6, 0.6 + n * 1.8, -g.v * (0.12 + n * 0.3), S.tr * (1.7 + Math.random() * 1.7), 2.6 + n * 1.8);
+}
 function touchdown() {
   const S = plane.S,
     f = (g.fpm = Math.round(Math.max(0, -g.vs)));
@@ -626,7 +631,9 @@ function touchdown() {
   g.el = g.el0 = clamp((0.5 - my) * 2.2, -1, 1);
   g.notes = [];
   g.cap = 0;
-  g.ev = (-Math.max(0.4, f / 196.85) / S.ext) * 0.8;
+  // soft landings: the struts take over at exactly the sink rate and give way slowly, instead of being kicked
+  const sf = (g.sf = 1 - smooth(140, 420, f));
+  g.ev = lerp(-Math.max(0.4, f / 196.85) * 0.8, -f / 196.85, sf) / S.ext;
   let r = LIM.findIndex(l => f <= l);
   if (r < 0) r = 6;
   const cap = (n, t) => {
@@ -666,24 +673,16 @@ function touchdown() {
   if (hurt) cap(hurt > 0.45 ? 5 : 4, g.wsN || 'Wing strike');
   const side = wxTouch(cap);
   g.r = r;
-  g.tr = clamp([0, 0.1, 0.27, 0.47, 0.67, 0.82, 1][r] + f / 12e3 + side);
+  g.tr = clamp([0, 0.06, 0.25, 0.47, 0.67, 0.82, 1][r] * (1 - 0.5 * sf) + (f / 12e3) * (1 - 0.6 * sf) + side);
   g.redT = 0.3 * smooth(420, 1300, f);
   if (r == 6) g.redT = 0.32;
-  ev('touch', { r, fpm: f });
-  for (let i = 0; i < 26; i++)
-    for (const s of [-1, 1])
-      puff(
-        'tyre',
-        g.x + s * S.track + R1(0.8),
-        0.4,
-        -g.d + R1(1.5) + i * 0.15,
-        R1(1.5),
-        0.6 + Math.random() * 1.6,
-        -g.v * (0.1 + Math.random() * 0.35),
-        0.7 + f / 900,
-        1.5
-      );
-  g.fv -= (f / 1000) * 0.62;
+  ev('touch', { r, fpm: f, sf });
+  for (const [lx, lz] of legsAt(S)) {
+    for (let i = 0; i < 30; i++)
+      puff('tyre', g.x + lx + R1(0.8), 0.4, -g.d + lz + R1(1.5) + i * 0.15, R1(1.5), 0.6 + Math.random() * 1.6, -g.v * (0.1 + Math.random() * 0.35), 0.7 + f / 900, 1.5);
+    for (let i = 0; i < 22; i++) spinSmoke(lx, lz, S);
+  }
+  g.fv -= (f / 1000) * 0.62 * (1 - 0.5 * sf);
   if (g.gr < 0.985) {
     g.notes = ['Landed with the gear up'];
     g.r = 6;

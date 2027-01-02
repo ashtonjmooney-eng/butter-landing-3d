@@ -254,8 +254,10 @@ function onEvent(e) {
   else if (e.id == 'start') shot('highpass', 2300, 0.6, 0.22, 2.4, { to: 3600 });
   else if (e.id == 'shut') shot('bandpass', 900, 0.8, 0.3, 2.6, { to: 120 });
   else if (e.id == 'touch') {
-    shot('bandpass', 1900, 5, 0.5 + e.r * 0.05, 0.45, { to: 900 });
-    shot('lowpass', 120 + e.r * 20, 1, 0.5 + e.r * 0.35, 0.35 + e.r * 0.1);
+    // soft landings: a longer, quieter squeal of the tyres and hardly any thump
+    const q = e.sf || 0;
+    shot('bandpass', 1900 - q * 250, 5, 0.5 + e.r * 0.05 - q * 0.12, 0.45 + q * 0.4, { to: 900 });
+    shot('lowpass', 120 + e.r * 20 - q * 30, 1, (0.5 + e.r * 0.35) * (1 - 0.72 * q), 0.35 + e.r * 0.1 + q * 0.2);
   } else if (e.id == 'thump') shot('lowpass', 110, 1, 1 * e.k, 0.35);
   else if (e.id == 'gear') {
     if (e.k) (shot('lowpass', 240, 1, 1, 0.35), shot('bandpass', 900, 3, 0.35, 0.12));

@@ -6880,8 +6880,8 @@ const panelTex = (() => {
   return [tex(512, 512, (x, w, h) => dr(x, w, h, 0)), tex(512, 512, (x, w, h) => dr(x, w, h, 1), { data: 1 })];
 })();
 const paintC = {};
-// gloss: the clear coat mirrors the sky more than three.js's own 4%. Raising envMapIntensity instead washes white aircraft out
-T.ShaderChunk.lights_physical_fragment = T.ShaderChunk.lights_physical_fragment.replace('clearcoatF0 = vec3( 0.04 )', 'clearcoatF0 = vec3( 0.18 )');
+// how shiny the paint is: real airline paint is a satin gloss. Lower COAT = sharper mirror image of the sky (0.02 looked like a toy)
+const COAT = 0.19;
 const paint = (c, o = {}) => {
   const k = c + JSON.stringify(o);
   if (paintC[k]) return paintC[k];
@@ -6891,9 +6891,9 @@ const paint = (c, o = {}) => {
         color: c,
         roughness: 0.36,
         metalness: 0.08,
-        clearcoat: 1,
-        clearcoatRoughness: 0.02,
-        envMapIntensity: 1.15,
+        clearcoat: 0.65,
+        clearcoatRoughness: COAT,
+        envMapIntensity: 1.05,
         map: panelTex[0],
         bumpMap: panelTex[1],
         bumpScale: 1.2
@@ -7248,11 +7248,11 @@ function liveryTex(S, li, lo) {
     aoMap: orm,
     roughness: 0.72,
     metalness: 1,
-    clearcoat: 1,
-    clearcoatRoughness: 0.02,
-    envMapIntensity: 1.15
+    clearcoat: 0.65,
+    clearcoatRoughness: COAT,
+    envMapIntensity: 1.05
   });
-  const fin = new T.MeshPhysicalMaterial({ map: ct(3), roughness: 0.36, clearcoat: 1, clearcoatRoughness: 0.02, envMapIntensity: 1.15 });
+  const fin = new T.MeshPhysicalMaterial({ map: ct(3), roughness: 0.36, clearcoat: 0.65, clearcoatRoughness: COAT, envMapIntensity: 1.05 });
   tornSkin(fuse);
   return (texCache[key] = { fuse, fin });
 }
@@ -9952,11 +9952,11 @@ function concTex(li, lo) {
       bumpScale: 1.4,
       roughness: 0.3,
       metalness: 0.04,
-      clearcoat: 1,
-      clearcoatRoughness: 0.05,
+      clearcoat: 0.65,
+      clearcoatRoughness: COAT,
       envMapIntensity: 1.15
     }),
-    fin = new T.MeshPhysicalMaterial({ map: ct(2), roughness: 0.32, clearcoat: 1, clearcoatRoughness: 0.05, envMapIntensity: 1.15 });
+    fin = new T.MeshPhysicalMaterial({ map: ct(2), roughness: 0.32, clearcoat: 0.65, clearcoatRoughness: COAT, envMapIntensity: 1.15 });
   tornSkin(fuse);
   return (texCache[key] = { fuse, fin });
 }
@@ -16706,8 +16706,8 @@ const parkPaint = new T.MeshPhysicalMaterial({
   vertexColors: true,
   roughness: 0.36,
   metalness: 0.08,
-  clearcoat: 1,
-  clearcoatRoughness: 0.06,
+  clearcoat: 0.65,
+  clearcoatRoughness: COAT,
   envMapIntensity: 1.15,
   map: panelTex[0],
   bumpMap: panelTex[1],
@@ -23789,6 +23789,7 @@ const newG = () => ({
   down: 0,
   crashed: 0,
   ev: 0,
+  sf: 0, // how soft the touchdown was, 1 = butter: the struts give way slowly and nothing bangs
   t: 0,
   phase: 'air',
   q: 0,
@@ -24074,6 +24075,8 @@ const ev = (id, o = {}) => {
   events.push(e);
   onEvent(e);
 };
+// where the main legs stand: [x, z]. The A380 and the 747 have four of them
+const legsAt = S => (S.bg ? [-1, 1].flatMap(s => [[s * S.track, S.wz], [s * S.bg.x, S.bg.z]]) : [-1, 1].map(s => [s * S.track, 0]));
 // lowest wheel relative to the plane's origin
 function low(s, which) {
   const S = plane.S,
@@ -24724,6 +24727,11 @@ function gearHit(f, r) {
       }
   }
 }
+// the tyres are dragged up to speed: thick, slow clouds that hang over the runway behind the aircraft
+function spinSmoke(lx, lz, S) {
+  const n = Math.random();
+  puff('spin', g.x + lx + R1(S.sp * 0.5), 0.3 + n * 0.5, -g.d + lz + R1(1.4), R1(1.1) + Math.sign(lx) * 0.6, 0.6 + n * 1.8, -g.v * (0.12 + n * 0.3), S.tr * (1.7 + Math.random() * 1.7), 2.6 + n * 1.8);
+}
 function touchdown() {
   const S = plane.S,
     f = (g.fpm = Math.round(Math.max(0, -g.vs)));
@@ -24735,7 +24743,9 @@ function touchdown() {
   g.el = g.el0 = clamp((0.5 - my) * 2.2, -1, 1);
   g.notes = [];
   g.cap = 0;
-  g.ev = (-Math.max(0.4, f / 196.85) / S.ext) * 0.8;
+  // soft landings: the struts take over at exactly the sink rate and give way slowly, instead of being kicked
+  const sf = (g.sf = 1 - smooth(140, 420, f));
+  g.ev = lerp(-Math.max(0.4, f / 196.85) * 0.8, -f / 196.85, sf) / S.ext;
   let r = LIM.findIndex(l => f <= l);
   if (r < 0) r = 6;
   const cap = (n, t) => {
@@ -24775,24 +24785,16 @@ function touchdown() {
   if (hurt) cap(hurt > 0.45 ? 5 : 4, g.wsN || 'Wing strike');
   const side = wxTouch(cap);
   g.r = r;
-  g.tr = clamp([0, 0.1, 0.27, 0.47, 0.67, 0.82, 1][r] + f / 12e3 + side);
+  g.tr = clamp([0, 0.06, 0.25, 0.47, 0.67, 0.82, 1][r] * (1 - 0.5 * sf) + (f / 12e3) * (1 - 0.6 * sf) + side);
   g.redT = 0.3 * smooth(420, 1300, f);
   if (r == 6) g.redT = 0.32;
-  ev('touch', { r, fpm: f });
-  for (let i = 0; i < 26; i++)
-    for (const s of [-1, 1])
-      puff(
-        'tyre',
-        g.x + s * S.track + R1(0.8),
-        0.4,
-        -g.d + R1(1.5) + i * 0.15,
-        R1(1.5),
-        0.6 + Math.random() * 1.6,
-        -g.v * (0.1 + Math.random() * 0.35),
-        0.7 + f / 900,
-        1.5
-      );
-  g.fv -= (f / 1000) * 0.62;
+  ev('touch', { r, fpm: f, sf });
+  for (const [lx, lz] of legsAt(S)) {
+    for (let i = 0; i < 30; i++)
+      puff('tyre', g.x + lx + R1(0.8), 0.4, -g.d + lz + R1(1.5) + i * 0.15, R1(1.5), 0.6 + Math.random() * 1.6, -g.v * (0.1 + Math.random() * 0.35), 0.7 + f / 900, 1.5);
+    for (let i = 0; i < 22; i++) spinSmoke(lx, lz, S);
+  }
+  g.fv -= (f / 1000) * 0.62 * (1 - 0.5 * sf);
   if (g.gr < 0.985) {
     g.notes = ['Landed with the gear up'];
     g.r = 6;
@@ -24895,7 +24897,7 @@ function step(dt) {
   }
   {
     const t = g.sm == 0 ? 0 : g.sm == 1 ? (g.down && (!g.free || g.landed) ? 1 : 0) : g.sm == 2 ? 0.5 : 1;
-    g.sp += (t - g.sp) * Math.min(dt * 1.8, 1);
+    g.sp += (t - g.sp) * Math.min(dt * lerp(1.8, 1.15, g.down ? g.sf : 0), 1); // after a soft touchdown they rise gently too
   }
   // wing: springs under lift and landing loads
   g.fv += (-(g.fx - 0.024 * (1 - g.sp * 0.8) * Math.min(1.2, (g.v / Vt) ** 2) * (g.down ? 0.35 : 1)) * 150 - g.fv * 3) * dt;
@@ -25004,7 +25006,7 @@ function step(dt) {
       if (!g.tl) {
         g.truck = 1;
         if (bog) {
-          ev('thump', { k: 0.4 });
+          ev('thump', { k: 0.4 - 0.22 * g.sf });
           for (const s of [-1, 1]) for (let i = 0; i < 8; i++) puff('tyre', g.x + s * S.track, 0.4, -g.d - 1.5, R1(1), 0.8, -g.v * 0.3, 0.7, 1.1);
         }
       }
@@ -25025,8 +25027,8 @@ function step(dt) {
             g.pk2 = -g.q * 57.3;
             const hard = g.pk2 > 4.4;
             if (hard) downgrade(1, 'Nose dropped hard');
-            g.tr = Math.min(1, g.tr + (hard ? 0.4 : g.pk2 > 2.8 ? 0.2 : 0.08));
-            ev('thump', { k: hard ? 1.3 : g.pk2 > 2.8 ? 0.75 : 0.45 });
+            g.tr = Math.min(1, g.tr + (hard ? 0.4 : g.pk2 > 2.8 ? 0.2 : 0.05));
+            ev('thump', { k: hard ? 1.3 : g.pk2 > 2.8 ? 0.75 : 0.32 });
             for (let i = 0; i < 8; i++) puff('tyre', g.x, 0.3, -g.d + S.nzG, R1(1), 0.8, -g.v * 0.3, 0.45, 1);
           }
         }
@@ -25066,7 +25068,12 @@ function step(dt) {
       }
     }
     // main struts: spring and damper, carrying more as the spoilers dump the lift. The nose strut follows the nose wheel on the ground
-    g.ev += (-(g.ext - 0.5 * k * (1 - g.sp) + (g.kL || g.kR ? 0.3 * (1 - g.lk) : 0)) * 70 - g.ev * 10) * dt;
+    // after a soft touchdown (g.sf) the spring is slack and well damped, and the weight comes onto it over two seconds: no dip, no rebound
+    const td = simT - g.tdT,
+      hold = g.sf * (1 - smooth(0, 2.4, td)) * 0.85,
+      rest = 0.5 * k * (1 - g.sp) - (g.kL || g.kR ? 0.3 * (1 - g.lk) : 0);
+    g.ev += (-(g.ext - lerp(rest, 1, hold)) * lerp(70, 16, g.sf) - g.ev * lerp(10, 8.4, g.sf)) * dt;
+    if (td < 1.3 && !(g.free && !g.landed)) for (const [lx, lz] of legsAt(S)) for (let n = dt * (S.bg ? 110 : 170) * (1 - td / 1.3); n > 0; n--) if (Math.random() < n) spinSmoke(lx, lz, S);
     g.lk = Math.max(0, g.lk - dt * 0.085);
     gearFx(dt);
     g.ext = clamp(g.ext + g.ev * dt, -0.45, 1);
@@ -25623,6 +25630,7 @@ pts.renderOrder = 30;
 LF.add(pts);
 const KIND = {
   tyre: [0.78, 0.78, 0.8, 0.5, 2.2, 0.12],
+  spin: [0.8, 0.81, 0.84, 0.27, 3.4, 0.1],
   dust: [0.5, 0.42, 0.3, 0.5, 2.6, 0.2],
   mist: [0.9, 0.93, 0.96, 0.16, 2, 0],
   smoke: [0.07, 0.07, 0.075, 0.62, 4.2, -0.3],
@@ -33037,8 +33045,10 @@ function onEvent(e) {
   else if (e.id == 'start') shot('highpass', 2300, 0.6, 0.22, 2.4, { to: 3600 });
   else if (e.id == 'shut') shot('bandpass', 900, 0.8, 0.3, 2.6, { to: 120 });
   else if (e.id == 'touch') {
-    shot('bandpass', 1900, 5, 0.5 + e.r * 0.05, 0.45, { to: 900 });
-    shot('lowpass', 120 + e.r * 20, 1, 0.5 + e.r * 0.35, 0.35 + e.r * 0.1);
+    // soft landings: a longer, quieter squeal of the tyres and hardly any thump
+    const q = e.sf || 0;
+    shot('bandpass', 1900 - q * 250, 5, 0.5 + e.r * 0.05 - q * 0.12, 0.45 + q * 0.4, { to: 900 });
+    shot('lowpass', 120 + e.r * 20 - q * 30, 1, (0.5 + e.r * 0.35) * (1 - 0.72 * q), 0.35 + e.r * 0.1 + q * 0.2);
   } else if (e.id == 'thump') shot('lowpass', 110, 1, 1 * e.k, 0.35);
   else if (e.id == 'gear') {
     if (e.k) (shot('lowpass', 240, 1, 1, 0.35), shot('bandpass', 900, 3, 0.35, 0.12));

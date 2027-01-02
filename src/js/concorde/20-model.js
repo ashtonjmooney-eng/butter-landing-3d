@@ -382,11 +382,11 @@ function concTex(li, lo) {
       bumpScale: 1.4,
       roughness: 0.3,
       metalness: 0.04,
-      clearcoat: 1,
-      clearcoatRoughness: 0.05,
+      clearcoat: 0.65,
+      clearcoatRoughness: COAT,
       envMapIntensity: 1.15
     }),
-    fin = new T.MeshPhysicalMaterial({ map: ct(2), roughness: 0.32, clearcoat: 1, clearcoatRoughness: 0.05, envMapIntensity: 1.15 });
+    fin = new T.MeshPhysicalMaterial({ map: ct(2), roughness: 0.32, clearcoat: 0.65, clearcoatRoughness: COAT, envMapIntensity: 1.15 });
   tornSkin(fuse);
   return (texCache[key] = { fuse, fin });
 }

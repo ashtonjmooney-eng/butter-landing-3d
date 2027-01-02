@@ -34,8 +34,8 @@ const panelTex = (() => {
   return [tex(512, 512, (x, w, h) => dr(x, w, h, 0)), tex(512, 512, (x, w, h) => dr(x, w, h, 1), { data: 1 })];
 })();
 const paintC = {};
-// gloss: the clear coat mirrors the sky more than three.js's own 4%. Raising envMapIntensity instead washes white aircraft out
-T.ShaderChunk.lights_physical_fragment = T.ShaderChunk.lights_physical_fragment.replace('clearcoatF0 = vec3( 0.04 )', 'clearcoatF0 = vec3( 0.18 )');
+// how shiny the paint is: real airline paint is a satin gloss. Lower COAT = sharper mirror image of the sky (0.02 looked like a toy)
+const COAT = 0.19;
 const paint = (c, o = {}) => {
   const k = c + JSON.stringify(o);
   if (paintC[k]) return paintC[k];
@@ -45,9 +45,9 @@ const paint = (c, o = {}) => {
         color: c,
         roughness: 0.36,
         metalness: 0.08,
-        clearcoat: 1,
-        clearcoatRoughness: 0.02,
-        envMapIntensity: 1.15,
+        clearcoat: 0.65,
+        clearcoatRoughness: COAT,
+        envMapIntensity: 1.05,
         map: panelTex[0],
         bumpMap: panelTex[1],
         bumpScale: 1.2
@@ -402,11 +402,11 @@ function liveryTex(S, li, lo) {
     aoMap: orm,
     roughness: 0.72,
     metalness: 1,
-    clearcoat: 1,
-    clearcoatRoughness: 0.02,
-    envMapIntensity: 1.15
+    clearcoat: 0.65,
+    clearcoatRoughness: COAT,
+    envMapIntensity: 1.05
   });
-  const fin = new T.MeshPhysicalMaterial({ map: ct(3), roughness: 0.36, clearcoat: 1, clearcoatRoughness: 0.02, envMapIntensity: 1.15 });
+  const fin = new T.MeshPhysicalMaterial({ map: ct(3), roughness: 0.36, clearcoat: 0.65, clearcoatRoughness: COAT, envMapIntensity: 1.05 });
   tornSkin(fuse);
   return (texCache[key] = { fuse, fin });
 }
