@@ -64,7 +64,7 @@ Metres, metres per second, radians. `g.vs` is in **feet per minute**. The HUD sh
 - In a crosswind **nothing may straighten the aircraft automatically**, not in the flare and not after touchdown. The player does it with the rudder. The one exception, which the owner asked for, is Settings > Assists (`cfg.asl`). It stays **off by default**.
 - Heavy, slow nose movement with real inertia. Do not make the aircraft twitchy. Landing feel is the core of the game.
 - New airports, aircraft and modes must match the quality of the existing ones and use the same landing physics.
-- Liveries and airlines are **invented**. Do not copy real airline logos or paint schemes (Qantas, Lufthansa and so on); this came up before.
+- Liveries: 15 invented airlines and, since January 2027, ten real ones that the owner asked for and chose to publish, knowing that the names and logos are trademarks (`realLiv` in `aircraft/12-liveries-more.js`). They are drawn by hand in code; do not embed an airline's own logo files or fonts. Ask the owner before adding more real airlines. Concorde's and the F-14's liveries stay invented.
 - Plain, short explanations in simple words.
 
 ## Publishing: the repository and the site are public

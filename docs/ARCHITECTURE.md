@@ -35,7 +35,7 @@ The build parses each script on its own (so a syntax error names its file and li
 | Folder | Numbers | What is in it |
 |---|---|---|
 | `core` | 00-07 | helpers, shader hooks and fog, renderer and lights, material and geometry tools, sky, post effects and quality levels, time of day, the mirror for water and wet ground |
-| `aircraft` | 10-18 | `SPEC` sizes, 15 airliner liveries, paint and shared parts, wheels and legs, retracting gear, `buildPlane()`, the measured noses, the cabin seen inside a wreck, the engines |
+| `aircraft` | 10-18 | `SPEC` sizes, 25 airliner liveries, paint and shared parts, wheels and legs, retracting gear, `buildPlane()`, the measured noses, the cabin seen inside a wreck, the engines |
 | `concorde` | 20-22 | model and liveries, atmosphere, engines, flight and autopilot, sound and sonic boom |
 | `world` | 27-47 | the airport kit (tower, hangars, sheds, signs), the gates, ground and building materials, terrain, airports, parked jets, road generator, landmarks, the two original areas, the wider world, the island and the bay, how weather looks. `43-ground.js` is the look of all ground (turf, woods, rock, snow, concrete, runway), `45-trees.js` the trees (leaves near, a picture of the same tree far away, switched by `treeStep()`), `46-facades.js` the building walls and shops, `47-lax.js` Los Angeles. An airport with its own coast (`ownLand(k)`) has its sea at `seaL(k)` |
 | `sim` | 50-59 | free flight, state and settings, damage, the step function, crash bodies, replay, posing, particles, cameras, wind and weather |

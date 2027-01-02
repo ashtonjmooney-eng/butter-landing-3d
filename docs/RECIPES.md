@@ -3,9 +3,9 @@
 ## Add an airliner livery
 
 1. Add an entry with `LIV.push({...})` in `aircraft/12-liveries-more.js`: `n` menu name, `t` title on the fuselage, `base` `belly` `eng` `ring` `tip` `tc` `fin` colours, `font`, `ls` letter spacing, `reg` registration.
-2. Add `art.<n>` for the fuselage and `finArt.<n>` for the fin. They draw in unit space: `x` 0 nose to 1 tail, `y` 0 top to 1 bottom.
-3. **Add it at the end of the list.** The saved setting is an index, so inserting in the middle changes everyone's choice. Indexes 15 to 19 are Concorde only (`sst: 1`), 20 to 23 are the F-14's squadrons (`navy: 1`), so liveries added now start at 24.
-4. Airlines must be invented.
+2. Add `art.<n>` for the fuselage and `finArt.<n>` for the fin. They draw in unit space: `x` 0 nose to 1 tail, `y` 0 top to 1 bottom. Both get the side as last argument (1 = right, where the picture is mirrored), for letters and shapes that must not be mirrored. `onBody()` and `wrap()` place shapes in half body heights from the front door.
+3. **Add it at the end of the list.** The saved setting is an index, so inserting in the middle changes everyone's choice. Indexes 15 to 19 are Concorde only (`sst: 1`), 20 to 23 are the F-14's squadrons (`navy: 1`), 24 to 33 are the real airlines (`realLiv`, added to the list at the end of `tomcat/25-paint.js`), so a new livery goes at the end of `realLiv` and gets 34.
+4. Invented airlines are free to add. Ask the owner before adding a real one. The optional keys (`clean`, `tt`, `word`, `cone` and so on) are explained above `realLiv`.
 
 Concorde liveries need `sst: 1`; their paint is drawn in `concTex()` in `concorde/20-model.js`.
 

@@ -295,10 +295,11 @@ function buildPlane(type, li, lo) {
     const f = S.fin,
       z0 = f.r[0],
       zw = f.t[0] + f.t[1] - z0 + 0.2,
-      uf = p => {
+      // sd says which side: at the rear edge x is 0 and its sign means nothing
+      uf = (p, sd) => {
         const a = clamp((p[2] - z0) / zw, 0.004, 0.996),
           v = clamp((p[1] - f.y0) / (f.y1 - f.y0), 0.003, 0.997);
-        return p[0] <= 0 ? [a * 0.5, v] : [1 - a * 0.5, v];
+        return sd > 0 ? [a * 0.5, v] : [1 - a * 0.5, v];
       };
     const at = k => [0, lerp(f.y0, f.y1, k), lerp(f.r[0], f.t[0], k), lerp(f.r[1], f.t[1], k), 0.1];
     const h = f.y1 - f.y0;

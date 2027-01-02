@@ -21,3 +21,5 @@ Land airliners as softly as you can, fly between five airports, take Concorde to
 ## Credits
 
 The cockpit voice "Airbus GPWS" uses sounds from the [A320-family](https://github.com/legoboyvdlp/A320-family) aircraft for FlightGear, by Josh Davidson, Jonathan Redpath, merspieler, Matthew Maring, Thorsten Herrmann and Semir Gebran, under the [GNU GPL version 2](src/assets/voices/airbus/LICENSE-GPL-2.0.txt). They were trimmed and levelled for this game: see [SOURCE.md](src/assets/voices/airbus/SOURCE.md).
+
+This is a free fan project. It is not connected to or approved by any airline or aircraft maker. Airline names and logos belong to their owners.

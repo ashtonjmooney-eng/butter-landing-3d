@@ -66,13 +66,13 @@ Liveries
 
 `LIV` `art` `finArt`
 
-## `src/js/aircraft/12-liveries-more.js` (891 lines)
+## `src/js/aircraft/12-liveries-more.js` (1451 lines)
 
 Ten more airlines, all invented for this game
 
-`el` `poly_` `grd` `sweep` `belly_`
+`el` `poly_` `grd` `sweep` `belly_` `LEAF` `rondelle` `realLiv` `taegeuk` `stamp` `onBody` `wrap` `facets`
 
-## `src/js/aircraft/13-paint-and-parts.js` (884 lines)
+## `src/js/aircraft/13-paint-and-parts.js` (890 lines)
 
 Surface detail tile used on belly, nacelles and small parts. Real joints are filled and the rivets flush: one fine line each way and a hint of rivets is all that shows
 
@@ -84,7 +84,7 @@ Retractable landing gear: skin panels fold open, the legs swing out and lock, an
 
 `bayMat` `doorIn` `skinPatch()` `gearDoors()` `stayLinks()` `_gA` `_gB` `_gC` `hinge` `setGear()`
 
-## `src/js/aircraft/15-build-plane.js` (421 lines)
+## `src/js/aircraft/15-build-plane.js` (422 lines)
 
 `buildPlane()`
 
@@ -142,7 +142,7 @@ F-14: cockpit seen from outside, wings with slats, flaps and spoilers, nozzles, 
 
 `catCockpit()` `catWing()` `catNozTex` `catNozzle()` `catLink` `catBayM` `catBay` `catDoor()` `catNac` `catMainGear()` `catNoseGear()` `catHook()` `catStores()` `_tq` `_tA` `_tB` `catLeg` `catFold()` `poseCat()`
 
-## `src/js/tomcat/25-paint.js` (740 lines)
+## `src/js/tomcat/25-paint.js` (741 lines)
 
 F-14 paint: flat navy greys with panel lines, touched-up patches, stains and invented squadron markings
 

@@ -20,7 +20,7 @@ A 3D airliner landing and flight game that runs in a web browser. The whole game
 - **Five airports:** Harbour City, Maple Suburbs, Santa Vela Island, Southern Bay and Los Angeles (LAX).
 - **Eight kinds of weather:** clear, cloudy, rain, storm, fog, snow, tornado and hurricane. Each has five crosswind strengths, from none to severe.
 - **The Tab wheel:** weather, wind, time of day and camera, chosen in flight.
-- **Also:** detailed cockpits, invented liveries, landing ratings, damage and crashes, replay, seven cameras, voice call-outs, phone layouts.
+- **Also:** detailed cockpits, invented liveries and ten real airlines, landing ratings, damage and crashes, replay, seven cameras, voice call-outs, phone layouts.
 - **Settings worth knowing:** Water (3D or the older OG Water) and Assists (straighten the plane on landing, off by default).
 
 Default keys: arrows fly, `,` and `.` rudder, `F`/`V` flaps, `R`/`E` spoilers, `G` gear, `X`/`Z` thrust, `Space` brakes, `T` reverse, `Tab` wheel, `P` pause. The full list is in `src/js/ui/81-key-bindings.js`, and players can change keys in Settings.
@@ -156,7 +156,7 @@ Good first files: `sim/51-state.js` (state and settings), `sim/53-step.js` (one 
 - **No automatic straightening in a crosswind**, except through Settings > Assists, which stays off by default.
 - OG Water stays exactly as it is. Improve only the 3D water.
 - Liquid Glass style on every HUD part, button and panel. Check 390x844 and 844x390 phone sizes.
-- Invented airlines only. No real logos or paint schemes.
+- Ten real airlines were added at the owner's request in January 2027. Ask before adding more; see `CLAUDE.md`.
 - Plain, short explanations.
 
 ## Publishing

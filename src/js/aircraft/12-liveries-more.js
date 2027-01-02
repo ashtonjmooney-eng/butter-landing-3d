@@ -889,3 +889,563 @@ Object.assign(finArt, {
     ].forEach(([c, o]) => poly_(x, c, 0.3 + o, 1.01, 0.95 + o * 0.4, 0.2 + o * 0.4, 0.95 + o * 0.4, 0.34 + o * 0.45, 0.62 + o, 1.01));
   }
 });
+// ---------- real airlines. 25-paint.js adds them to LIV after the F-14's squadrons, so their numbers start at 24 ----------
+// a red maple leaf in a ring: centre a,b; radius r; kx,ky make it round on a canvas with unequal sides
+const LEAF = new Path2D(
+  'm-90 2030 45-863a95 95 0 0 0-111-98l-859 151 116-320a65 65 0 0 0-20-73l-941-762 212-99a65 65 0 0 0 34-79l-186-572 542 115a65 65 0 0 0 73-38l105-247 423 454a65 65 0 0 0 111-57l-204-1052 327 189a65 65 0 0 0 91-27l332-652 332 652a65 65 0 0 0 91 27l327-189-204 1052a65 65 0 0 0 111 57l423-454 105 247a65 65 0 0 0 73 38l542-115-186 572a65 65 0 0 0 34 79l212 99-941 762a65 65 0 0 0-20 73l116 320-859-151a95 95 0 0 0-111 98l45 863z'
+);
+const rondelle = (x, a, b, r, kx, ky, c) => {
+  x.save();
+  x.translate(a, b);
+  x.scale(r * kx, r * ky);
+  x.strokeStyle = x.fillStyle = c;
+  x.lineWidth = 0.095;
+  x.beginPath();
+  x.arc(0, 0, 0.95, 0, 7);
+  x.stroke();
+  x.translate(0, 0.06);
+  x.scale(0.00041, 0.00041);
+  x.fill(LEAF);
+  x.restore();
+};
+// optional keys: clean = no aircraft type on the nose, tt = other text on the body than t, tx/ty/th = place and size of
+// the name in half body heights, cone = the colours run on over the nose cone, word = draws the name itself, rs = place of the registration (0 nose to 1 tail)
+const realLiv = [
+  {
+    n: 'Air Canada',
+    t: 'AIR CANADA',
+    base: '#fbfbfa',
+    belly: '#14161a',
+    eng: '#14161a',
+    ring: '#d5d9dc',
+    tip: '#14161a',
+    tc: '#14161a',
+    font: '700 112px Optima,Candara,"Segoe UI",Arial,sans-serif',
+    ls: 9,
+    reg: 'C-GBLA',
+    rc: '#14161a',
+    fin: '#14161a',
+    clean: 1
+  },
+  {
+    n: 'Emirates',
+    t: 'Emirates',
+    base: '#fbfaf7',
+    belly: '#f4f3ef',
+    eng: '#f6f5f1',
+    ring: '#d5d9dc',
+    tip: '#f6f5f1',
+    tc: '#a47f3c',
+    font: '700 136px Palatino,"Palatino Linotype","Book Antiqua",Georgia,serif',
+    ls: 0,
+    ty: 0.02,
+    th: 0.92,
+    reg: 'A6-EBL',
+    rc: '#4b4640',
+    rs: 0.87,
+    fin: '#fbfaf7',
+    clean: 1,
+    word(x, a, star) {
+      const w = x.measureText('Emirates').width;
+      x.fillText('Emirates', a, 0);
+      x.font = '600 66px "Geeza Pro","Segoe UI",Arial,sans-serif';
+      x.letterSpacing = '0px';
+      x.textAlign = star ? 'right' : 'left';
+      x.fillText('الإمارات', star ? a - 22 : a + w + 22, -40);
+    }
+  },
+  {
+    n: 'Qantas',
+    t: 'QANTAS',
+    base: '#fbfbfb',
+    belly: '#eceded',
+    eng: '#f2f3f3',
+    ring: '#d5d9dc',
+    tip: '#f2f3f3',
+    tc: '#2c2b30',
+    font: '700 104px "Avenir Next","Segoe UI","Helvetica Neue",Arial,sans-serif',
+    ls: 12,
+    reg: 'VH-QBL',
+    rc: '#2c2b30',
+    rs: 0.745,
+    fin: '#dc1a22',
+    clean: 1
+  },
+  {
+    n: 'Etihad',
+    t: 'ETIHAD',
+    base: '#dacdab',
+    belly: '#cfc19c',
+    eng: '#dedcd5',
+    ring: '#b9b7b0',
+    tip: '#dacdab',
+    tc: '#bd8418',
+    font: '600 116px Optima,Candara,"Segoe UI",Arial,sans-serif',
+    ls: 10,
+    tx: 0.85,
+    reg: 'A6-ETB',
+    rc: '#3a2a22',
+    rs: 0.72,
+    fin: '#e9e6dc',
+    clean: 1,
+    word(x, a, star) {
+      const w = x.measureText('ETIHAD').width;
+      x.fillText('ETIHAD', a, 0);
+      x.font = '600 76px "Geeza Pro","Segoe UI",Arial,sans-serif';
+      x.letterSpacing = '0px';
+      x.textAlign = star ? 'left' : 'right'; // the Arabic name is on the nose side
+      x.fillText('الاتحاد', star ? a + w + 14 : a - 22, -4);
+    }
+  },
+  {
+    n: 'Lufthansa',
+    t: 'Lufthansa',
+    base: '#f8f8f7',
+    belly: '#f1f1f0',
+    eng: '#f1f1f0',
+    ring: '#d5d9dc',
+    tip: '#f8f8f7',
+    tc: '#0b1a4a',
+    font: '700 108px "Helvetica Neue","Segoe UI",Arial,sans-serif',
+    ls: 0,
+    reg: 'D-ABLH',
+    rc: '#0b1a4a',
+    rs: 0.74,
+    fin: '#0b1a4a',
+    clean: 1
+  },
+  {
+    n: 'TAP Air Portugal',
+    t: 'TAP Air Portugal',
+    tt: 'PORTUGAL',
+    base: '#fcfcfb',
+    belly: '#f5f5f4',
+    eng: '#f5f5f4',
+    ring: '#c9cdd0',
+    tip: '#f5f5f4',
+    tc: '#3b3c40',
+    font: '400 92px "Gill Sans","Gill Sans MT","Segoe UI",Arial,sans-serif',
+    ls: 4,
+    tx: 2.75,
+    reg: 'CS-TBL',
+    rc: '#3b3c40',
+    fin: '#fcfcfb',
+    clean: 1
+  },
+  {
+    n: 'American Airlines',
+    t: 'American',
+    base: '#b4bac0',
+    belly: '#a9afb5',
+    eng: '#b4bac0',
+    ring: '#9aa0a6',
+    tip: '#b4bac0',
+    tc: '#33404e',
+    font: '600 118px "Avenir Next","Segoe UI","Helvetica Neue",Arial,sans-serif',
+    ls: -2,
+    tx: 0.5,
+    ty: 0.1,
+    th: 0.8,
+    reg: 'N320BL',
+    rc: '#46525f',
+    rs: 0.755,
+    fin: '#eceef0',
+    clean: 1,
+    word(x, a, star) {
+      const w = x.measureText('American').width,
+        m = star ? a + w + 46 : a - 46;
+      x.fillText('American', a, 0);
+      // the sign on the nose side: a blue and a red wing with the white between them
+      x.fillStyle = grd(x, m, -60, m, -28, [0, '#0c6fb4'], [1, '#5bc0e4']);
+      poly_(x, x.fillStyle, m - 2, -30, m + 12, -60, m + 38, -60, m + 24, -30);
+      poly_(x, '#c8202f', m - 38, 32, m - 10, -18, m + 20, -18, m + 24, 0, m + 4, 32);
+      poly_(x, '#e8eaec', m - 10, -18, m - 2, -30, m + 24, -30, m + 20, -18);
+    }
+  },
+  {
+    n: 'Korean Air',
+    t: 'KOREAN AIR',
+    base: '#79bfe6',
+    belly: '#d3d7da',
+    eng: '#e4e7e9',
+    ring: '#c3c8cc',
+    tip: '#e4e7e9',
+    tc: '#1c3a8c',
+    font: '900 104px Rockwell,"Rockwell Extra Bold",Georgia,"Times New Roman",serif',
+    ls: 2,
+    reg: 'HL7320',
+    rc: '#1c3a8c',
+    fin: '#79bfe6',
+    clean: 1,
+    cone: 1,
+    word(x, a) {
+      // the O is the red and blue sign
+      const k = x.measureText('K').width,
+        o = x.measureText('O').width;
+      x.fillText('K', a, 0);
+      x.fillText('REAN AIR', a + k + o, 0);
+      taegeuk(x, a + k + o / 2 - 1, -2, o * 0.49, 1, 1);
+    }
+  },
+  {
+    n: 'British Airways',
+    t: 'BRITISH AIRWAYS',
+    base: '#fbfbfa',
+    belly: '#12286a',
+    eng: '#12286a',
+    ring: '#d5d9dc',
+    tip: '#fbfbfa',
+    tc: '#12286a',
+    font: '700 100px Optima,Candara,"Palatino Linotype",Georgia,serif',
+    ls: 1,
+    ty: -0.36,
+    th: 0.44,
+    reg: 'G-BLND',
+    rc: '#3b3c40',
+    rs: 0.86,
+    fin: '#fbfbfa',
+    clean: 1
+  },
+  {
+    n: 'Singapore Airlines',
+    t: 'SINGAPORE AIRLINES',
+    base: '#fbfbfa',
+    belly: '#f3f3f2',
+    eng: '#f3f3f2',
+    ring: '#d5d9dc',
+    tip: '#f3f3f2',
+    tc: '#0d1c46',
+    font: '700 88px "Avenir Next","Segoe UI","Helvetica Neue",Arial,sans-serif',
+    ls: 5,
+    ty: 0.34,
+    th: 0.48,
+    reg: '9V-SBL',
+    rc: '#0d1c46',
+    rs: 0.8,
+    fin: '#0d1c46',
+    clean: 1
+  }
+];
+// Korean Air's sign: red above, blue below, a white wave between them
+const taegeuk = (x, a, b, r, kx, ky) => {
+  x.save();
+  x.translate(a, b);
+  x.scale(r * kx, r * ky);
+  x.fillStyle = '#fbfbfb';
+  x.beginPath();
+  x.arc(0, 0, 1, 0, 7);
+  x.fill();
+  for (const [c, q] of [['#d3202f', 0], ['#1c3a8c', Math.PI]]) {
+    x.save();
+    x.rotate(q);
+    x.fillStyle = c;
+    x.fill(new Path2D('M-1 .02A1 1 0 0 1 .97 -.24C.86 -.5 .55 -.6 .3 -.42C.05 -.24 .02 .06 -.28 .16C-.6 .26 -.9 .2 -1 .02Z'));
+    x.restore();
+  }
+  x.restore();
+};
+// path in the pixels of a picture, centre a,b, one picture pixel = k of the height; kx as in rondelle
+const stamp = (x, d, cx, cy, a, b, k, kx, c, flip = 1) => {
+  x.save();
+  x.translate(a, b);
+  x.scale(k * kx * flip, k);
+  x.translate(-cx, -cy);
+  x.fillStyle = c;
+  for (const q of [].concat(d)) x.fill(new Path2D(q));
+  x.restore();
+};
+// points on the body: u along and v up in half body heights, from the front door and the body's middle line
+const onBody = (S, s0 = S.doors[0][0]) => (u, v) => {
+  const s = s0 + u * S.hh;
+  return [s / S.L, skinT(S, s, S.yc + v * S.hh) / Math.PI];
+};
+// closed shape through points; each side is cut into small steps so that it follows the body
+const wrap = (x, c, P, pts) => {
+  x.fillStyle = c;
+  x.beginPath();
+  pts.forEach((p, i) => {
+    const q = pts[(i + 1) % pts.length];
+    for (let k = 0; k < 8; k++) {
+      const e = P(lerp(p[0], q[0], k / 8), lerp(p[1], q[1], k / 8));
+      x[i + k ? 'lineTo' : 'moveTo'](e[0], e[1]);
+    }
+  });
+  x.fill();
+};
+// Etihad's net of triangles. ok(x, y) says where; grid points are moved a little at random
+const facets = (x, seed, nx, ny, x0, y0, x1, y1, ok) => {
+  const r = rng(seed),
+    C = ['#f6f3ea', '#e4e1d7', '#cfccc1', '#f6f3ea', '#b9b4a6', '#8d6a2e', '#57392d', '#e0b13a', '#c59a3f', '#57392d'],
+    p = [];
+  for (let j = 0; j <= ny; j++)
+    for (let i = 0; i <= nx; i++) p.push([lerp(x0, x1, (i + (r() - 0.5) * 0.75) / nx), lerp(y0, y1, (j + (r() - 0.5) * 0.75) / ny)]);
+  for (let j = 0; j < ny; j++)
+    for (let i = 0; i < nx; i++) {
+      const a = p[j * (nx + 1) + i],
+        b = p[j * (nx + 1) + i + 1],
+        c = p[(j + 1) * (nx + 1) + i],
+        d = p[(j + 1) * (nx + 1) + i + 1];
+      for (const t of r() < 0.5 ? [[a, b, c], [b, d, c]] : [[a, b, d], [a, d, c]]) {
+        const col = C[(r() * C.length) | 0];
+        if (!ok((t[0][0] + t[1][0] + t[2][0]) / 3, (t[0][1] + t[1][1] + t[2][1]) / 3)) continue;
+        poly_(x, col, ...t.flat());
+      }
+    }
+};
+art['Air Canada'] = (x, r, S) => {
+  // black keel, from behind the nose wheel to the tail
+  x.fillStyle = '#14161a';
+  x.beginPath();
+  x.moveTo(0.07, 1.01);
+  x.bezierCurveTo(0.13, 0.9, 0.2, 0.875, 0.32, 0.87);
+  x.lineTo(0.68, 0.87);
+  x.bezierCurveTo(0.8, 0.875, 0.87, 0.92, 0.93, 1.01);
+  x.fill();
+  // under the first letters, below the windows
+  const s = S.doors[0][0] + S.R * 1.5 + 1.2,
+    q = S.hh * 0.27;
+  rondelle(x, s / S.L, skinT(S, s, S.winY - S.hh * 0.56) / Math.PI, q, 1 / S.L, 2 / (Math.PI * ((S.hw + S.hh) / 2) * 2), '#e0251b');
+};
+finArt['Air Canada'] = x => {
+  x.fillStyle = '#14161a';
+  x.fillRect(0, 0, 1, 1);
+  rondelle(x, 0.62, 0.62, 0.25, 1 / 1.22, 1, '#e0251b');
+};
+
+// the bands of the flag run down and forward over the fin; the red one goes on around the body
+art.Emirates = x => {
+  x.fillStyle = '#d0202c';
+  x.fill(new Path2D('M.775 -.02C.775 .3 .755 .62 .7 .9C.775 .72 .822 .4 .835 -.02Z'));
+};
+finArt.Emirates = x => {
+  x.fillStyle = '#fbfaf7';
+  x.fillRect(0, 0, 1, 1);
+  for (const [c, d] of [
+    ['#0b7a43', 'M1.04 .09C.86 .24 .74 .33 .53 .38L.34 .64C.6 .6 .74 .5 1 .34Z'],
+    ['#d0202c', 'M.535 .38C.36 .44 .18 .62 -.06 .86L-.06 1.05L.13 1.05C.18 .86 .24 .72 .345 .64Z'],
+    ['#17181b', 'M.9 .58C.72 .7 .5 .8 .2 .86L.14 1.02C.46 .99 .66 .92 .84 .78Z']
+  ]) {
+    x.fillStyle = c;
+    x.fill(new Path2D(d));
+  }
+};
+art.Qantas = x => {
+  for (const [c, d] of [
+    ['#8f9297', 'M.735 1.02C.77 .7 .79 .3 .8 -.02L1.1 -.02L1.1 1.02Z'],
+    ['#dc1a22', 'M.765 1.02C.785 .72 .795 .32 .8 -.02L.945 -.02L.93 1.02Z'],
+    ['#fbfbfb', 'M.945 -.02L1.1 -.02L1.1 1.02L.93 1.02Z']
+  ]) {
+    x.fillStyle = c;
+    x.fill(new Path2D(d));
+  }
+};
+finArt.Qantas = x => {
+  x.fillStyle = '#dc1a22';
+  x.fillRect(0, 0, 1, 1);
+  x.fillStyle = '#b9bcc0';
+  x.fill(new Path2D('M-.02 1.02L.69 -.02L.72 -.02L.03 1.02Z'));
+  // kangaroo, drawn from the tip of its tail
+  stamp(
+    x,
+    'M366 68C352 112 300 138 250 155C212 168 176 192 152 222C144 212 140 205 135 199C130 200 127 203 124 206C106 208 92 218 79 231C92 244 118 244 140 245C164 249 177 262 174 282C168 300 130 304 100 320C64 338 38 360 20 385C60 358 100 334 140 322C160 317 182 319 206 321C202 296 208 262 232 232C262 206 316 196 340 146C352 120 362 94 366 68Z',
+    366, 68, 0.9, 0.3, 0.9 / 425, 1 / 1.22, '#fbfbfb'
+  );
+};
+art.Etihad = (x, r, S, star) => {
+  facets(x, 9 + star, 17, 7, 0.56, -0.1, 1.06, 1.1, (a, b) => b > 1.02 - (a - 0.58) * 2.5 && (b > 0.56 || a > 0.9) && a > 0.6);
+};
+finArt.Etihad = x => {
+  x.fillStyle = '#e9e6dc';
+  x.fillRect(0, 0, 1, 1);
+  facets(x, 22, 6, 6, -0.1, -0.08, 1.1, 1.1, () => 1);
+  // plain front edge
+  x.fillStyle = '#eceae2';
+  x.fill(new Path2D('M-.05 1.02L-.05 .9L.67 -.02L.74 -.02L.06 1.02Z'));
+};
+art.Lufthansa = x => {
+  x.fillStyle = '#0b1a4a';
+  x.fill(new Path2D('M.787 -.02C.785 .35 .77 .7 .735 1.02L1.1 1.02L1.1 -.02Z'));
+};
+finArt.Lufthansa = x => {
+  x.fillStyle = '#0b1a4a';
+  x.fillRect(0, 0, 1, 1);
+  x.save();
+  x.translate(0.52, 0.66);
+  x.scale(1 / 1.22, 1);
+  x.strokeStyle = '#f8f8f7';
+  x.lineWidth = 0.014;
+  x.beginPath();
+  x.arc(0, 0, 0.212, 0, 7);
+  x.stroke();
+  x.restore();
+  // crane, flying towards the nose
+  stamp(
+    x,
+    'M819 690C832 689 846 690 856 693C866 697 870 705 877 711C884 714 890 711 896 706C904 699 916 696 931 690C924 697 914 699 906 707C896 716 888 724 876 729C866 733 854 732 842 734C850 730 860 727 867 722C856 720 845 716 837 711C844 713 852 714 859 713C848 711 837 708 830 704C838 706 848 707 856 706C843 704 831 701 823 697C832 699 842 700 851 699C840 696 828 694 819 690Z',
+    877, 708, 0.52, 0.66, 0.212 / 65, 1 / 1.22, '#f8f8f7', -1
+  );
+};
+art['TAP Air Portugal'] = (x, r, S, star) => {
+  // the letters cover the body behind the cockpit. They read from left to right on both sides, so they are turned
+  // around on the right side, where the picture is mirrored
+  const B = onBody(S),
+    P = (X, Y) => B(star ? 2.9 - (X - 58) / 106 : (X - 58) / 106, (132 - Y) / 106),
+    arc_ = (cx, cy, rx, ry, a0, a1) => Array.from({ length: 13 }, (_, i) => [cx + Math.cos(lerp(a0, a1, i / 12)) * rx, cy + Math.sin(lerp(a0, a1, i / 12)) * ry]);
+  const H = Math.PI / 2;
+  wrap(x, '#b9d532', P, [[33, 30], [220, 30], [220, 236], [78, 236], [76, 190], [70, 140], [58, 106], [29, 96]]);
+  wrap(x, '#3da338', P, [[132, 30], [183, 30], [172, 80], [152, 150], [132, 236], [78, 236], [92, 180], [112, 110]]);
+  wrap(x, '#fcfcfb', P, [[170, 106], [180, 106], [189, 141], [158, 141]]);
+  wrap(x, '#fcfcfb', P, [[150, 200], [190, 200], [194, 240], [140, 240]]);
+  wrap(x, '#d8232c', P, [[219, 30], ...arc_(338, 80, 50, 50, -H, 0), ...arc_(338, 131, 50, 50, 0, H), [276, 181], [283, 236], [219, 236]]);
+  wrap(x, '#a3161f', P, [[219, 30], [250, 110], [268, 181], [283, 236], [219, 236]]);
+  wrap(x, '#fcfcfb', P, [[276, 91], ...arc_(318, 107, 16, 16, -H, H), [276, 123]]);
+};
+finArt['TAP Air Portugal'] = (x, st) => {
+  x.save();
+  if (st) {
+    x.translate(1, 0);
+    x.scale(-1, 1);
+  }
+  const g = st ? 0.24 : 0.5,
+    w = g + (st ? 0.23 : 0.22);
+  x.fillStyle = '#fcfcfb';
+  x.fillRect(0, 0, 1, 1);
+  x.fillStyle = grd(x, 0, 0, 0, 1, [0, '#9fcb35'], [1, '#c6dc4e']);
+  x.fillRect(0, 0, g, st ? 1 : 0.9);
+  x.fillStyle = '#d8232c';
+  x.fillRect(g, 0, 1, 0.34);
+  x.fillRect(g, 0, w - g, 1);
+  x.fillRect(g, 0.46, 1, 0.24);
+  x.fillStyle = '#a3161f';
+  x.fillRect(g, 0, 0.085, 1);
+  // the name runs up the fin
+  x.translate(g + (st ? 0.125 : 0.11), 0.93);
+  x.scale(1 / 1.22, 1);
+  x.rotate(-Math.PI / 2);
+  x.scale(0.00088, 0.00088);
+  x.fillStyle = '#fff';
+  x.textBaseline = 'middle';
+  x.textAlign = 'left';
+  x.letterSpacing = '4px';
+  x.font = '700 100px "Gill Sans","Gill Sans MT","Segoe UI",Arial,sans-serif';
+  x.fillText('TAP', 0, 0);
+  const n = x.measureText('TAP ').width;
+  x.font = '400 100px "Gill Sans","Gill Sans MT","Segoe UI",Arial,sans-serif';
+  x.fillText('PORTUGAL', n, 0);
+  x.letterSpacing = '0px';
+  x.restore();
+};
+art['American Airlines'] = x => {
+  for (const [c, d] of [
+    ['#eceef0', 'M.79 -.02L.95 -.02L.95 .62L.795 .5Z'],
+    ['#cf202e', 'M.79 -.02L.79 .1C.84 .16 .9 .2 .945 .22L.945 -.02Z'],
+    ['#cf202e', 'M.79 .58C.81 .5 .822 .43 .832 .36C.87 .41 .91 .45 .95 .47C.945 .56 .935 .64 .92 .72C.87 .68 .83 .63 .79 .58Z']
+  ]) {
+    x.fillStyle = c;
+    x.fill(new Path2D(d));
+  }
+};
+finArt['American Airlines'] = x => {
+  x.fillStyle = '#eceef0';
+  x.fillRect(0, 0, 1, 1);
+  const h = 0.088,
+    sl = 0.07, // the stripes fall a little towards the rear
+    bx = y => lerp(0.87, 0.4, y / 0.8);
+  for (let i = 0; i < 9; i++) {
+    const y = i * h - 0.03,
+      a = bx(y),
+      b = bx(y + h);
+    x.fillStyle = grd(x, a - 0.34, 0, a, 0, [0, '#8fd0ea'], [0.35, '#1f7fb8'], [0.75, '#0b3f78'], [1, '#2a8fc4']);
+    x.beginPath();
+    x.moveTo(-0.1, y - 0.1 * sl);
+    x.lineTo(a, y + a * sl);
+    x.lineTo(bx(y + h - 0.02), y + h - 0.02 + b * sl);
+    x.lineTo(-0.1, y + h - 0.02 - 0.1 * sl);
+    x.fill();
+    poly_(x, i % 2 ? '#eceef0' : '#cf202e', a, y + a * sl, 1.1, y + 1.1 * sl, 1.1, y + h + 1.1 * sl, b, y + h + b * sl);
+  }
+  const y = 9 * h - 0.03;
+  poly_(x, '#eceef0', -0.1, y, 1.1, y + 0.08, 1.1, 1.1, -0.1, 1.1);
+  poly_(x, '#cf202e', -0.1, y + 0.1, 1.1, y + 0.18, 1.1, 1.1, -0.1, 1.1);
+};
+art['Korean Air'] = (x, r, S) => {
+  // blue above, a silver line under the windows, light grey below
+  const t = skinT(S, S.L / 2, S.winY - S.hh * 0.3) / Math.PI,
+    low = (c, d) => {
+      x.fillStyle = c;
+      x.beginPath();
+      x.moveTo(-0.01, t + d);
+      x.lineTo(0.74, t + d);
+      x.bezierCurveTo(0.84, t + d, 0.9, 0.72 + d, 0.965, 1.02);
+      x.lineTo(-0.01, 1.02);
+      x.fill();
+    };
+  low('#aab2b9', 0);
+  low('#e1e5e8', 0.035);
+};
+finArt['Korean Air'] = x => {
+  x.fillStyle = '#79bfe6';
+  x.fillRect(0, 0, 1, 1);
+  taegeuk(x, 0.55, 0.62, 0.205, 1 / 1.22, 1);
+};
+art['British Airways'] = (x, r, S) => {
+  x.fillStyle = '#12286a';
+  x.fill(new Path2D('M-.01 .63C.05 .655 .1 .665 .16 .665L.72 .665C.8 .69 .87 .82 .92 1.02L-.01 1.02Z'));
+  x.fillStyle = '#d3222c';
+  x.fillRect(0.962, -0.02, 0.1, 1.05);
+  // ribbon around the front door
+  const B = onBody(S),
+    w = (S.winY - S.yc) / S.hh,
+    P = (u, v) => B(u, v + w);
+  wrap(x, '#d3222c', P, [[-0.66, 0.16], [-0.62, 0.26], [-0.5, 0.35], [-0.3, 0.38], [0.1, 0.37], [0.5, 0.33], [0.95, 0.26], [1.4, 0.17], [0.8, 0.2], [0.2, 0.21], [-0.3, 0.19]]);
+  wrap(x, '#12286a', P, [[-0.66, 0.12], [-0.3, 0.1], [0.05, 0.04], [0.3, -0.04], [0, -0.13], [-0.12, -0.19], [-0.36, -0.13], [-0.55, -0.02]]);
+};
+finArt['British Airways'] = x => {
+  x.fillStyle = '#fbfbfa';
+  x.fillRect(0, 0, 1, 1);
+  for (const [c, d] of [
+    ['#d3222c', 'M1.05 .17C.88 .13 .68 .3 .38 .33L.18 .58C.5 .58 .66 .43 1.02 .48Z'],
+    ['#12286a', 'M1.02 .6C.78 .56 .6 .7 .27 .67C.44 .76 .62 .75 .78 .84L1.02 .86Z'],
+    ['#d3222c', 'M-.05 .95L.17 .76C.3 .86 .42 .84 .62 .92C.6 1 .52 1.03 .48 1.04L-.05 1.04Z']
+  ]) {
+    x.fillStyle = c;
+    x.fill(new Path2D(d));
+  }
+};
+art['Singapore Airlines'] = (x, r, S) => {
+  const Y = q => skinT(S, S.L / 2, S.winY + q * S.hh) / Math.PI,
+    a = (S.doors[0][0] + S.R * 1.1) / S.L;
+  for (const [c, p, q] of [
+    ['#0d1c46', 0.04, -0.17],
+    ['#e39a35', -0.17, -0.2],
+    ['#c8a55c', -0.22, -0.42]
+  ]) {
+    const u = Y(p),
+      v = Y(q);
+    x.fillStyle = c;
+    x.beginPath();
+    x.moveTo(a, u);
+    x.lineTo(0.8, u);
+    x.bezierCurveTo(0.88, u + 0.01, 0.94, u + 0.06, 1.01, u + 0.13);
+    x.lineTo(1.01, v + 0.16);
+    x.bezierCurveTo(0.94, v + 0.08, 0.88, v + 0.02, 0.8, v);
+    x.lineTo(a, v);
+    x.fill();
+  }
+};
+finArt['Singapore Airlines'] = x => {
+  x.fillStyle = '#0d1c46';
+  x.fillRect(0, 0, 1, 1);
+  poly_(x, '#e39a35', 0.955, -0.02, 1.05, -0.02, 1.05, 1.02, 0.68, 1.02);
+  // bird: three feathers, then the head and the line under it
+  stamp(
+    x,
+    [
+      'M175 582L268 634C290 648 300 664 296 684L264 764L245 768L274 690C278 676 266 664 250 655L170 612Z',
+      'M165 618L244 662C262 672 272 684 268 698L240 766L221 772L244 708C248 696 238 687 225 680L160 646Z',
+      'M158 652L220 687C236 696 246 706 242 718L214 780L203 796L220 730C223 719 214 713 204 708L155 681Z',
+      'M203 796L214 777L282 766C292 764 297 760 300 751L318 704L306 703L286 752L268 755L293 694C298 686 308 683 320 685C334 687 342 694 351 702L338 712L320 764C315 778 306 784 294 786Z'
+    ],
+    253, 688, 0.5, 0.61, 0.92 / 300, 1 / 1.22, '#e3c27c', -1
+  );
+};

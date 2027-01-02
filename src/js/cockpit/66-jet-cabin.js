@@ -540,7 +540,7 @@ function cabBuild(S, l, own) {
           x.fillStyle = h1.l > 0.75 ? '#1c2733' : '#fff';
           x.textAlign = 'center';
           x.font = l.font.replace(/\d+px/, '54px');
-          x.fillText(l.t, w / 2, 236);
+          x.fillText(l.t, w / 2, 236, w - 40);
           sans(x, 20, 500);
           x.fillText('Welcome on board', w / 2, 276);
         })

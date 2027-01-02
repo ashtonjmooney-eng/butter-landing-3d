@@ -34,6 +34,8 @@ const panelTex = (() => {
   return [tex(512, 512, (x, w, h) => dr(x, w, h, 0)), tex(512, 512, (x, w, h) => dr(x, w, h, 1), { data: 1 })];
 })();
 const paintC = {};
+// gloss: the clear coat mirrors the sky more than three.js's own 4%. Raising envMapIntensity instead washes white aircraft out
+T.ShaderChunk.lights_physical_fragment = T.ShaderChunk.lights_physical_fragment.replace('clearcoatF0 = vec3( 0.04 )', 'clearcoatF0 = vec3( 0.18 )');
 const paint = (c, o = {}) => {
   const k = c + JSON.stringify(o);
   if (paintC[k]) return paintC[k];
@@ -44,7 +46,7 @@ const paint = (c, o = {}) => {
         roughness: 0.36,
         metalness: 0.08,
         clearcoat: 1,
-        clearcoatRoughness: 0.06,
+        clearcoatRoughness: 0.02,
         envMapIntensity: 1.15,
         map: panelTex[0],
         bumpMap: panelTex[1],
@@ -111,7 +113,7 @@ function liveryArt(S, li, W) {
     }
     x.save();
     x.setTransform(star ? -W : W, 0, 0, h2, star ? W : 0, star * h2);
-    art[l.n](x, rng(5 + star));
+    art[l.n](x, rng(5 + star), S, star);
     x.restore();
     const poly = (q, pts, fill, stroke, lw) => {
       q.beginPath();
@@ -140,7 +142,7 @@ function liveryArt(S, li, W) {
       return o;
     };
     // title and registration
-    const text = (str, s, y, h, font, col, ls = 0, al = 'left') => {
+    const text = (str, s, y, h, font, col, ls = 0, al = 'left', word) => {
       x.save();
       x.translate(X(s), Y(s, y));
       x.scale((px * h) / 100, (py * h) / 100);
@@ -149,13 +151,18 @@ function liveryArt(S, li, W) {
       x.fillStyle = col;
       x.textBaseline = 'middle';
       x.textAlign = star ? (al == 'left' ? 'right' : 'left') : al;
-      x.fillText(str, 0, 0);
+      if (word) {
+        // a name that is more than letters draws itself, from its left end
+        const w = x.measureText(str).width;
+        x.textAlign = 'left';
+        word(x, star ? -w : 0, star);
+      } else x.fillText(str, 0, 0);
       x.restore();
     };
-    text(l.t, S.doors[0][0] + S.R * 1.5 + 0.4, S.winY + S.hh * 0.37, S.hh * 0.56, l.font, l.tc, l.ls);
+    text(l.tt || l.t, S.doors[0][0] + S.R * 1.5 + 0.4 + (l.tx || 0) * S.hh, S.winY + S.hh * (l.ty ?? 0.37), S.hh * (l.th || 0.56), l.font, l.tc, l.ls, 'left', l.word);
     const dk = ['Ocean', 'Sunset', 'Emerald', 'Midnight'].includes(l.n);
-    text(l.reg, S.L * 0.835, S.yc - S.hh * 0.02, S.hh * 0.24, '700 100px Arial,sans-serif', l.rc || '#ffffff', 4, 'center');
-    text(
+    text(l.reg, S.L * (l.rs || 0.835), S.yc - S.hh * 0.02, S.hh * 0.24, '700 100px Arial,sans-serif', l.rc || '#ffffff', 4, 'center');
+    if (!l.clean) text(
       S.id == 'A320' ? 'A320neo' : S.id == 'A330' ? 'A330-200' : '777-200ER',
       S.nl * 0.98,
       S.yc - S.hh * 0.32,
@@ -287,7 +294,7 @@ function liveryArt(S, li, W) {
         ring = [];
       for (let i = 0; i <= 24; i++) ring.push([X(at(i / 24)), Yt(i / 24)]);
       const cone = [...ring, [X(0), Yt(1)], [X(0), Yt(0)]];
-      poly(x, cone, l.base); // no stripes on the cone: they would run to a spike at the tip
+      if (!l.cone) poly(x, cone, l.base); // no stripes on the cone: they would run to a spike at the tip
       poly(x, cone, l.dark ? '#ffffff08' : '#4a40300c');
       poly(o, cone, 'rgba(255,175,0,.5)');
       line(x, l.dark ? '#00000099' : '#28303ab0', 1.7, ring);
@@ -360,7 +367,7 @@ function liveryArt(S, li, W) {
     f.rect((st * F) / 2, 0, F / 2, F);
     f.clip();
     f.setTransform(st ? -F / 2 : F / 2, 0, 0, F, st ? F : 0, 0);
-    finArt[l.n](f);
+    finArt[l.n](f, st);
     f.strokeStyle = '#0000002e';
     f.lineWidth = 0.004;
     f.beginPath();
@@ -385,8 +392,7 @@ function liveryTex(S, li, lo) {
       if (!d) t.colorSpace = T.SRGBColorSpace;
       return letGo(t, () => liveryArt(S, li, W)[i]);
     };
-  const orm = ct(2, 1),
-    mid = LIV[li].dark;
+  const orm = ct(2, 1);
   const fuse = new T.MeshPhysicalMaterial({
     map: ct(0),
     bumpMap: ct(1, 1),
@@ -397,10 +403,10 @@ function liveryTex(S, li, lo) {
     roughness: 0.72,
     metalness: 1,
     clearcoat: 1,
-    clearcoatRoughness: mid ? 0.035 : 0.055,
+    clearcoatRoughness: 0.02,
     envMapIntensity: 1.15
   });
-  const fin = new T.MeshPhysicalMaterial({ map: ct(3), roughness: 0.36, clearcoat: 1, clearcoatRoughness: 0.05, envMapIntensity: 1.15 });
+  const fin = new T.MeshPhysicalMaterial({ map: ct(3), roughness: 0.36, clearcoat: 1, clearcoatRoughness: 0.02, envMapIntensity: 1.15 });
   tornSkin(fuse);
   return (texCache[key] = { fuse, fin });
 }

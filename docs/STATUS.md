@@ -42,7 +42,7 @@
 37. Calmer aircraft skins: about half the panel lines, the rest finer and fainter, and only a hint of rivets, on all five aircraft. Gaps around parts that move stay visible.
 38. Download video, in the replay bar: films the replay with its sound from the slider to the end and saves an MP4 (WebM where the browser cannot make MP4). Camera, speed and pauses follow the player, and no button is in the picture (`ui/91-replay-video.js`). Spoken calls made by the computer's own voice are not in the film, recorded ones are.
 
-Real airline liveries (Qantas, Lufthansa, Midwest) were requested once and not made, because those are protected designs. The game uses invented airlines.
+39. Ten real airlines for the A320, A330 and 777: Air Canada, Emirates, Qantas, Etihad, Lufthansa, TAP Air Portugal, American, Korean Air, British Airways and Singapore Airlines. Drawn by hand from photos, with similar fonts and made-up registrations. The owner was told that names and logos are trademarks and chose to publish them. To take one out, give it a key such as `off: 1` and let `livOk()` skip it: removing it from the list would change the saved choice of everyone after it.
 
 ## About this source
 

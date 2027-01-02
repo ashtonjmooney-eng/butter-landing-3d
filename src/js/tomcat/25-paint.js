@@ -738,3 +738,4 @@ LIV.push(
     }
   }
 );
+LIV.push(...realLiv); // after the squadrons: the saved livery is a number in this list
