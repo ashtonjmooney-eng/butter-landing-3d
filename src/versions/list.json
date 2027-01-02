@@ -6,5 +6,9 @@
   { "id": "2.4", "commit": "0419e1b", "date": "29 Dec 2026", "name": "New cockpits", "text": "New flight decks, steadier touchdown" },
   { "id": "2.5", "commit": "eaf3d72", "date": "29 Dec 2026", "name": "Wing strikes", "text": "New A320 nose, wings that scrape and tear off" },
   { "id": "2.6", "commit": "33001cc", "date": "29 Dec 2026", "name": "Hangar menu", "text": "Title film, hangar and mode cards" },
-  { "id": "2.7", "commit": "52f7b03", "date": "29 Dec 2026", "name": "Cabins and gates", "text": "Passenger cabins, airport gates, bigger Concorde gear" }
+  { "id": "2.7", "commit": "52f7b03", "date": "29 Dec 2026", "name": "Cabins and gates", "text": "Passenger cabins, airport gates, bigger Concorde gear" },
+  { "id": "3.0", "commit": "f83eb68", "date": "30 Dec 2026", "name": "New airports", "text": "New airports, maps and aircraft models, Airbus GPWS" },
+  { "id": "3.1", "commit": "8451ba7", "date": "30 Dec 2026", "name": "Aircraft carrier", "text": "The ship, its crew and the F-14 Tomcat" },
+  { "id": "3.2", "commit": "2100336", "date": "1 Jan 2027", "name": "Replay videos", "text": "Download a replay, calmer panel lines and rivets" },
+  { "id": "3.3", "commit": "aaef3f2", "date": "2 Jan 2027", "name": "Ten real airlines", "text": "Air Canada, Emirates, Qantas and seven more" }
 ]

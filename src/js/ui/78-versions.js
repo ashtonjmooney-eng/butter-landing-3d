@@ -1,6 +1,7 @@
 // ---------- older versions of the game: packed in the page itself, so they work without internet ----------
 // An old version runs in a frame over the whole window with its own settings. This version waits underneath, asleep
-const VER = '3.0',
+const VER = '3.4',
+  VERN = ['The giants', 'Airbus A380 and Boeing 747, softer landings'], // what this version brought: moves to list.json with the next one
   VERS = window.VERSIONS || [];
 let oldV = null, // { id, el } while an old version is on screen
   verZ = null; // the unpacked archive
@@ -23,16 +24,16 @@ async function verHtml(i) {
     return s;
   });
 }
-// added to an old version: settings of its own, and a button on its first screen that opens this list
+// added to an old version: settings of its own, and a button on its first screen that opens this list (its own Versions button goes: its list is empty)
 const verAdd = id => `<script>{const P=Storage.prototype,g=P.getItem,s=P.setItem;P.getItem=function(k){return g.call(this,k+'@${id}')};P.setItem=function(k,v){s.call(this,k+'@${id}',v)}}<${''}/script>
-<style>#verO{position:fixed;right:14px;top:calc(14px + env(safe-area-inset-top));z-index:9999;display:none;min-height:40px;padding:0 18px;border-radius:99px;border:1px solid #ffffff59;background:#0d1b2b99;color:#fff;font:600 14px system-ui,-apple-system,sans-serif;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);cursor:pointer}
+<style>#verB{display:none!important}#verO{position:fixed;right:14px;top:calc(14px + env(safe-area-inset-top));z-index:9999;display:none;min-height:40px;padding:0 18px;border-radius:99px;border:1px solid #ffffff59;background:#0d1b2b99;color:#fff;font:600 14px system-ui,-apple-system,sans-serif;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);cursor:pointer}
 [data-mode="title"]:not([data-st="hangar"]):not([data-st="modes"]):not([data-st="setup"]) #verO{display:block}</style>`,
   verBtn = id => `<button id="verO" onclick="parent.postMessage('versions','*')">Version ${id} · change</button>`;
 function verList() {
   const at = oldV ? oldV.id : VER,
     row = (id, date, name, text) =>
       `<button class="verR" data-v="${id}" aria-pressed="${id == at}"><b>${id}</b><span><strong>${name}</strong><small>${text}</small></span><em>${id == at ? 'Playing' : date}</em></button>`;
-  $('verL').innerHTML = row(VER, 'Newest', 'The newest version', 'Everything the game has now') + VERS.slice().reverse().map(v => row(v.id, v.date, v.name, v.text)).join('');
+  $('verL').innerHTML = row(VER, 'Newest', ...VERN) + VERS.slice().reverse().map(v => row(v.id, v.date, v.name, v.text)).join('');
   $('verL').querySelectorAll('.verR').forEach(b => (b.onclick = () => verGo(b.dataset.v)));
 }
 function verOpen() {
@@ -62,7 +63,9 @@ async function verGo(id) {
       verShut();
     } else {
       const i = VERS.findIndex(v => v.id == id),
-        h = (await verHtml(i)).replace('<head>', () => '<head>' + verAdd(id)).replace(/<\/body>/, () => verBtn(id) + '</body>'),
+        p = (await verHtml(i)).replace('<head>', () => '<head>' + verAdd(id)),
+        e = p.lastIndexOf('</body>'), // the last one: from 3.0 on these words also stand in the game's own code
+        h = p.slice(0, e) + verBtn(id) + p.slice(e),
         f = document.createElement('iframe');
       f.id = 'verF';
       f.title = 'Butter Landing 3D, version ' + id;
@@ -86,6 +89,7 @@ async function verGo(id) {
   }
   verBusy = 0;
 }
+$('verB').querySelector('small').textContent = VER;
 $('verB').onclick = () => {
   audio();
   verOpen();

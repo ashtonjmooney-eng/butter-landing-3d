@@ -464,11 +464,11 @@ Headbob: in the hangar the nose sinks into its gear on every beat and bounces ou
 
 `nodAt` `bobDeep` `bobOff()` `bobAdd()` `legSit()` `bobUI()`
 
-## `src/js/ui/78-versions.js` (101 lines)
+## `src/js/ui/78-versions.js` (105 lines)
 
 Older versions of the game: packed in the page itself, so they work without internet
 
-`VER` `VERS` `oldV` `verZ` `verKey` `verHtml()` `verAdd` `verBtn` `verList()` `verOpen()` `verShut` `verBusy` `verGo()`
+`VER` `VERN` `VERS` `oldV` `verZ` `verKey` `verHtml()` `verAdd` `verBtn` `verList()` `verOpen()` `verShut` `verBusy` `verGo()`
 
 ## `src/js/ui/79-menu-flow.js` (193 lines)
 

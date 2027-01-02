@@ -28,7 +28,7 @@
 23. A crash shows the cabin inside the broken body (`aircraft/17-wreck-inside.js`), and the camera glides to the crash view, it never jumps.
 24. In the hangar the old aircraft drives out through the door before the new one drops in.
 25. Wet ground is much duller; only runways mirror (`core/01-shader-hooks.js`).
-26. A small "Versions" button in the menu opens nine versions of the game, old and new, all inside the one file.
+26. A small "Versions" button in the menu opens 13 versions of the game, 2.0 to 3.4, all inside the one file.
 27. A faster game with fewer hitches: see "Speed" in `ARCHITECTURE.md`.
 28. New airports: terminals, towers, hangars, fire stations, cargo sheds, fuel depots, radar and signs, each place with its own style, and the new gates at Santa Vela and LAX too (`world/27-airport-kit.js`, `world/28-gate.js`).
 29. Maps: new clouds, farmland, concrete edges with worn soil, terraces with vines on Santa Vela, garden trees in Maple Suburbs, detailed industrial sheds at Harbour City.

@@ -1,6 +1,6 @@
 {
   "name": "butter-landing-3d",
-  "version": "3.0.0",
+  "version": "3.4.0",
   "private": true,
   "type": "module",
   "description": "Airliner landing and flight game that builds to one self-contained HTML file",

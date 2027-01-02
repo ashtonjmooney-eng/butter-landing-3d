@@ -47,7 +47,7 @@ await open(async T => {
 | weather (29 December) | pass: the wheel, a landing in each of 8 weathers, crab 0 to 27 degrees, replay, Concorde in rain, free flight in rain |
 | wings (29 December) | pass: scrape, bent and burning, torn off, on 6 aircraft (2 January); a building tears a wing off |
 | menu (29 December) | pass: title film, the old aircraft drives out and the new one drops in, 7 aircraft (2 January), liveries, modes, setup, back |
-| versions (29 December) | pass: 8 old versions start, fly and return. `node tests/versions.mjs 0/2` and `1/2` run half each |
+| versions (2 January) | pass: 12 old versions start, fly and return. `node tests/versions.mjs 0/2` and `1/2` run half each |
 | carrier (30 December) | pass: menu, 4 catapults, a wire, hook up, ramp strike, wheels up, sea, a whole circuit, replay, an airliner afterwards |
 | trips | pass: all 8 flights arrive, 152 to 225 ft/min |
 

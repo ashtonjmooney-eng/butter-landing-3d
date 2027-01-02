@@ -41,7 +41,7 @@ Concorde liveries need `sst: 1`; their paint is drawn in `concTex()` in `concord
 
 ## Keep a version of the game
 
-Before a big release: add a line to `src/versions/list.json` (id, commit that is online now, date, name, text), raise `VER` in `ui/78-versions.js` and `version` in `package.json`, run `npm run versions`, build, then `npm run test:versions`.
+Before a big release: add a line to `src/versions/list.json` (id, commit that is online now, date, name, text), raise `VER` in `ui/78-versions.js` and write in `VERN` what the new version brought (its old words go into the new line of the list), raise `version` in `package.json`, run `npm run versions`, build, then `npm run test:versions`.
 
 ## Add a setting
 

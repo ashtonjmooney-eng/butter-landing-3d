@@ -23,6 +23,7 @@ const key = s => s.length + s.slice(0, 24) + s.slice(-24);
 const out = list.map(v => {
   let h = execFileSync('git', ['show', v.commit + ':dist/butter_landing_3d_v2.html'], { cwd: ROOT, maxBuffer: 1e9 }).toString();
   if (!h.includes(three)) throw new Error(v.id + ' uses another three.js');
+  h = h.replace(/(<script id="verZ"[^>]*>)[^<]*/, '$1'); // versions from 3.0 on carry an archive themselves
   h = h.replace(three, () => '\u0001T\u0002').replace(BIG, s => {
     if (here.has(s)) return refs.add(key(s)), '\u0001' + key(s) + '\u0002';
     let i = own.indexOf(s);
